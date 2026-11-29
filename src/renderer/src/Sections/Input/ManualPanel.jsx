@@ -3,6 +3,15 @@ import Dexie from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useTranslation } from 'react-i18next';
 
+import appState from '../GlobalState/appState';
+import inputState from '../GlobalState/inputState';
+import coreState from '../GlobalState/coreState';
+import projectHistoryState from '../GlobalState/projectHistoryState';
+
+import createMainDataObject from '../Input/Excel/excelLogic/createMainDataObject';
+import sortsDisplayText from '../Input/logic/sortsDisplayText';
+import createStatementNumArray from '../Input/Zip/createStatementNumArray';
+
 // ---------- Database ----------
 const db = new Dexie('QSortDB');
 db.version(1).stores({
@@ -165,7 +174,23 @@ export default function QSortDataEntry() {
   const participantRef = useRef(null);
   const addBtnRef = useRef(null);
   const cellRefs = useRef({});
-  const importInputRef = useRef(null);
+  // const importInputRef = useRef(null);
+
+  const updateStatements = coreState((state) => state.updateStatements);
+  const updateNumQsorts = coreState((state) => state.updateNumQsorts);
+  const updateProjectName = coreState((state) => state.updateProjectName);
+  const updateProjectHistoryArray = projectHistoryState((state) => state.updateProjectHistoryArray);
+  const updateNumStatements = coreState((state) => state.updateNumStatements);
+  const updateMultiplierArray = coreState((state) => state.updateMultiplierArray);
+  const updateRespondentNames = coreState((state) => state.updateRespondentNames);
+  const updateMainDataObject = coreState((state) => state.updateMainDataObject);
+  const updateSortsDisplayText = coreState((state) => state.updateSortsDisplayText);
+  const updateQSortPattern = coreState((state) => state.updateQSortPattern);
+  const updateDataOrigin = inputState((state) => state.updateDataOrigin);
+  const updateStatementNumArray = coreState((state) => state.updateStatementNumArray);
+  const updateIsQsortPatternLoaded = inputState((state) => state.updateIsQsortPatternLoaded);
+  const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
+  const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
 
   // One-time import of data saved by the old localStorage version
   useEffect(() => {
@@ -537,8 +562,6 @@ export default function QSortDataEntry() {
 
   // KADE Zip: a zip file containing the project data in a format suitable for analysis
   const exportKadeZip = async () => {
-    // TODO: Implement the KADE Zip export functionality
-
     if (!active) return;
     const data = buildExport(active);
     const zipDataContent = {
@@ -599,19 +622,45 @@ export default function QSortDataEntry() {
 
   // Hands the project to the analysis side. Same object as the JSON download.
   const loadForAnalysis = () => {
+    // TODO: replace with the Zustand store action, e.g. useStore.getState().setAnalysisData(data)
     if (!active) return;
     const data = buildExport(active);
-    // TODO: replace with the Zustand store action, e.g. useStore.getState().setAnalysisData(data)
-    console.log('Project data for analysis:', data);
-    setAnalysisNote(true);
-    setTimeout(() => setAnalysisNote(false), 3000);
+    console.log('Project data for analysis:', JSON.stringify(data, null, 2));
+
+    const mainDataObject = createMainDataObject([...data?.participantNames], [...data?.sortValues]);
+    const sortsDisplay = sortsDisplayText([...mainDataObject]);
+    const statementNumArray = createStatementNumArray(data?.statements?.length);
+
+    console.log('Sorts Display Text:', JSON.stringify(sortsDisplay, null, 2));
+    console.log('Statement Number Array:', JSON.stringify(statementNumArray, null, 2));
+
+    updateDataOrigin('manualInput');
+    updateProjectName(data?.name);
+    updateStatements([...data?.statements]);
+    updateRespondentNames([...data?.participantNames]);
+    updateNumQsorts(data?.participants?.length);
+    updateNumStatements(data?.statements?.length);
+    updateMultiplierArray([...data?.columnCounts]);
+    updateQSortPattern([...data?.patternColumnValues]);
+    updateMainDataObject(mainDataObject);
+    updateSortsDisplayText(sortsDisplay);
+    updateStatementNumArray(statementNumArray);
+    updateIsQsortPatternLoaded(true);
+    updateAreQsortsLoaded(true);
+    updateAreStatementsLoaded(true);
+    updateProjectHistoryArray([
+      {
+        logMessage: `${t('Project')}: "${data?.name}" (${t('manual input')})`,
+        logType: 'manualInput',
+      },
+    ]);
   };
 
   // One statement per line, the same format the statements textarea accepts
-  const exportStatements = () => {
-    if (!active) return;
-    download(`${active.name}-statements.txt`, statements.join('\n') + '\n', 'text/plain');
-  };
+  // const exportStatements = () => {
+  //   if (!active) return;
+  //   download(`${active.name}-statements.txt`, statements.join('\n') + '\n', 'text/plain');
+  // };
 
   // Backup of every project in one file
   const exportAll = async () => {
