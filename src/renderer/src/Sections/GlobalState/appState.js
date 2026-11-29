@@ -15,6 +15,8 @@ const appState = create(
 
     hasDataBeenConfirmed: false,
 
+    colorDataButton: '#d6dbe0',
+
     isDataButtonGreen: false,
     isInputButtonGreen: false,
     isCorrelationsButtonGreen: false,
@@ -45,6 +47,7 @@ const appState = create(
     viewStart: true,
     viewStructure: false,
 
+    updateColorDataButton: (inputValue) => set({ colorDataButton: inputValue }),
     updateIsStructureButtonGreen: (inputValue) => set({ isStructureButtonGreen: inputValue }),
     updateViewStructure: (inputValue) => set({ viewStructure: inputValue }),
     updateActiveWindow: (inputValue) => set({ activeWindow: inputValue }),

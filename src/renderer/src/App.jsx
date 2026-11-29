@@ -97,6 +97,7 @@ const App = () => {
   const isOutputButtonGreen = appState((state) => state.isOutputButtonGreen);
   const isStructureButtonGreen = appState((state) => state.isStructureButtonGreen);
   const sortsLoaded = inputState((state) => state.sortsLoaded);
+  const colorDataButton = appState((state) => state.colorDataButton);
 
   const updateViewAttribution = appState((state) => state.updateViewAttribution);
   const updateViewData = appState((state) => state.updateViewData);
@@ -216,7 +217,7 @@ const App = () => {
               <p className="title">{`1. ${t('Import')}`}</p>
             </FileButton>
             <FileButton
-              className={`${isDataButtonGreenCombined}`}
+              className={`${colorDataButton}`}
               active={viewData ? 1 : 0}
               onClick={() => handleClick('viewData')}
             >

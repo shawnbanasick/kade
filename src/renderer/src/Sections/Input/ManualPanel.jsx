@@ -141,40 +141,51 @@ export default function QSortDataEntry() {
     [projectList]
   );
 
-  const [mode, setMode] = useState('new'); // "new" | "continue"
-  const [selectedName, setSelectedName] = useState('');
-
-  // Draft state for a project that has not been saved yet
-  const [draftName, setDraftName] = useState('');
-  const [draftType, setDraftType] = useState('forced'); // "forced" | "free"
   const [draftDesign, setDraftDesign] = useState(emptyDesign);
-  const [draftFreeCols, setDraftFreeCols] = useState([]);
-  const [showDelete, setShowDelete] = useState(false);
-  const [deleteText, setDeleteText] = useState('');
-  const [ioMessage, setIoMessage] = useState(null); // { kind: "ok" | "error", text }
   const [analysisNote, setAnalysisNote] = useState(false);
-  const [draftStmtText, setDraftStmtText] = useState('');
-
-  // Button color state for download buttons (to show that the download has been triggered)
-  const [downloadZipBtnColor, setDownloadZipBtnColor] = useState('bg-grey-button');
-  const [downloadJsonBtnColor, setDownloadJsonBtnColor] = useState('bg-grey-button');
-
-  // Statement text for the active (saved) project
-  const [stmtText, setStmtText] = useState('');
-  const [stmtStatus, setStmtStatus] = useState('');
-  const stmtTimer = useRef(null);
-
-  // Participant entry state
-  const [participant, setParticipant] = useState('');
-  const [sorts, setSorts] = useState({}); // { [col]: string[] }
-  const [editingName, setEditingName] = useState(null);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
 
   const participantRef = useRef(null);
   const addBtnRef = useRef(null);
   const cellRefs = useRef({});
-  // const importInputRef = useRef(null);
+  const stmtTimer = useRef(null);
+
+  const mode = inputState((state) => state.mode);
+  const selectedName = inputState((state) => state.selectedName);
+  const draftName = inputState((state) => state.draftName);
+  const draftType = inputState((state) => state.draftType);
+  const draftFreeCols = inputState((state) => state.draftFreeCols);
+  const showDelete = inputState((state) => state.showDelete);
+  const deleteText = inputState((state) => state.deleteText);
+  const ioMessage = inputState((state) => state.ioMessage);
+  const draftStmtText = inputState((state) => state.draftStmtText);
+  const downloadZipBtnColor = inputState((state) => state.downloadZipBtnColor);
+  const downloadJsonBtnColor = inputState((state) => state.downloadJsonBtnColor);
+  const stmtText = inputState((state) => state.stmtText);
+  const stmtStatus = inputState((state) => state.stmtStatus);
+  const participant = inputState((state) => state.participant);
+  const sorts = inputState((state) => state.sorts);
+  const editingName = inputState((state) => state.editingName);
+  const error = inputState((state) => state.error);
+  const notice = inputState((state) => state.notice);
+
+  const updateMode = inputState((state) => state.updateMode);
+  const updateSelectedName = inputState((state) => state.updateSelectedName);
+  const updateDraftName = inputState((state) => state.updateDraftName);
+  const updateDraftType = inputState((state) => state.updateDraftType);
+  const updateDraftFreeCols = inputState((state) => state.updateDraftFreeCols);
+  const updateShowDelete = inputState((state) => state.updateShowDelete);
+  const updateDeleteText = inputState((state) => state.updateDeleteText);
+  const updateIoMessage = inputState((state) => state.updateIoMessage);
+  const updateDraftStmtText = inputState((state) => state.updateDraftStmtText);
+  const updateDownloadZipBtnColor = inputState((state) => state.updateDownloadZipBtnColor);
+  const updateDownloadJsonBtnColor = inputState((state) => state.updateDownloadJsonBtnColor);
+  const updateStmtText = inputState((state) => state.updateStmtText);
+  const updateStmtStatus = inputState((state) => state.updateStmtStatus);
+  const updateParticipant = inputState((state) => state.updateParticipant);
+  const updateSorts = inputState((state) => state.updateSorts);
+  const updateEditingName = inputState((state) => state.updateEditingName);
+  const updateError = inputState((state) => state.updateError);
+  const updateNotice = inputState((state) => state.updateNotice);
 
   const updateStatements = coreState((state) => state.updateStatements);
   const updateNumQsorts = coreState((state) => state.updateNumQsorts);
@@ -191,6 +202,7 @@ export default function QSortDataEntry() {
   const updateIsQsortPatternLoaded = inputState((state) => state.updateIsQsortPatternLoaded);
   const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
   const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   // One-time import of data saved by the old localStorage version
   useEffect(() => {
@@ -215,8 +227,8 @@ export default function QSortDataEntry() {
   // Load a saved project's statements into the textarea when the project changes
   useEffect(() => {
     if (active) {
-      setStmtText((active.statements || []).join('\n'));
-      setStmtStatus('');
+      updateStmtText((active.statements || []).join('\n'));
+      updateStmtStatus('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active?.name]);
@@ -267,8 +279,8 @@ export default function QSortDataEntry() {
   const getCell = (c, i) => sorts[c]?.[i] ?? '';
 
   const setCell = (c, i, value) => {
-    setError('');
-    setSorts((prev) => {
+    updateError('');
+    updateSorts((prev) => {
       const arr = [...(prev[c] || [])];
       arr[i] = value.replace(/[^0-9]/g, '');
       return { ...prev, [c]: arr };
@@ -296,36 +308,36 @@ export default function QSortDataEntry() {
   };
 
   const resetEntry = () => {
-    setParticipant('');
-    setSorts({});
-    setEditingName(null);
-    setError('');
+    updateParticipant('');
+    updateSorts({});
+    updateEditingName(null);
+    updateError('');
   };
 
   const handleModeChange = (next) => {
-    setMode(next);
+    updateMode(next);
     resetEntry();
-    setNotice('');
+    updateNotice('');
     if (next === 'continue' && !selectedName && projectNames.length) {
-      setSelectedName(projectNames[0]);
+      updateSelectedName(projectNames[0]);
     }
   };
 
-  const handleTypeChange = (t) => {
-    setDraftType(t);
-    setSorts({});
-    setError('');
+  const handleTypeChange = (type) => {
+    updateDraftType(type);
+    updateSorts({});
+    updateError('');
   };
 
   const handleDesignChange = (c, value) => {
     const n = Math.max(0, Math.min(99, parseInt(value, 10) || 0));
     setDraftDesign((d) => ({ ...d, [c]: n }));
-    setSorts({});
+    updateSorts({});
   };
 
   const toggleFreeCol = (c) => {
-    setDraftFreeCols((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
-    setSorts({});
+    updateDraftFreeCols((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
+    updateSorts({});
   };
 
   const focusNext = (key) => {
@@ -339,46 +351,46 @@ export default function QSortDataEntry() {
   const startEdit = (p) => {
     const restored = {};
     for (const [col, stmts] of Object.entries(p.sorts)) restored[col] = stmts.map(String);
-    setSorts(restored);
-    setParticipant(p.name);
-    setEditingName(p.name);
-    setError('');
-    setNotice('');
+    updateSorts(restored);
+    updateParticipant(p.name);
+    updateEditingName(p.name);
+    updateError('');
+    updateNotice('');
     participantRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     participantRef.current?.focus();
   };
 
   const addParticipant = async () => {
-    setNotice('');
+    updateNotice('');
     const pName = participant.trim();
     const projectName = name.trim();
 
-    if (!projectName) return setError('Enter a project name first.');
+    if (!projectName) return updateError('Enter a project name first.');
     if (!active && projects[projectName])
-      return setError(
+      return updateError(
         `A project named “${projectName}” already exists. Pick it under “Continue a project”.`
       );
     if (isFree && activeCols.length === 0)
-      return setError('Select at least one column for the free distribution.');
+      return updateError('Select at least one column for the free distribution.');
     if (designSum === 0 && !(active && isFree))
-      return setError(
+      return updateError(
         isFree
           ? 'Enter the idealized sort pattern (number of statements per selected column) first.'
           : 'Enter the Q sort design (number of statements per column) first.'
       );
-    if (!pName) return setError('Enter the participant’s name.');
+    if (!pName) return updateError('Enter the participant’s name.');
     if (
       active?.participants.some(
         (p) => p.name.toLowerCase() === pName.toLowerCase() && p.name !== editingName
       )
     )
-      return setError(`“${pName}” is already in this project.`);
+      return updateError(`“${pName}” is already in this project.`);
 
     // Forced design: every slot must be filled
     if (!isFree) {
       for (const c of activeCols) {
         for (let i = 0; i < design[c]; i++) {
-          if (!sorts[c]?.[i]) return setError(`Column ${fmtCol(c)} still has empty slots.`);
+          if (!sorts[c]?.[i]) return updateError(`Column ${fmtCol(c)} still has empty slots.`);
         }
       }
     }
@@ -389,18 +401,20 @@ export default function QSortDataEntry() {
         if (!v) continue;
         const n = Number(v);
         if (n < 1 || n > maxStmt)
-          return setError(
+          return updateError(
             `Statement numbers must be between 1 and ${maxStmt} (column ${fmtCol(c)}).`
           );
         if (valueCounts[v] > 1)
-          return setError(`${t('Statement is used more than once')}:  ${v} (column ${fmtCol(c)}).`);
+          return updateError(
+            `${t('Statement is used more than once')}:  ${v} (column ${fmtCol(c)}).`
+          );
       }
     }
     // Free design: all statements must be placed
     if (isFree) {
-      if (filledCount === 0) return setError(t('Enter at least one statement number.'));
+      if (filledCount === 0) return updateError(t('Enter at least one statement number.'));
       if (expectedTotal > 0 && filledCount !== expectedTotal)
-        return setError(
+        return updateError(
           `${t('Statements placed')} ${filledCount} / ${expectedTotal} . ${t('Every statement must be placed exactly once.')}`
         );
     }
@@ -466,18 +480,19 @@ export default function QSortDataEntry() {
         }
       });
     } catch (e) {
-      return setError(`Could not save to the database: ${e.message}`);
+      return updateError(`Could not save to the database: ${e.message}`);
     }
+    updateNotice(`${t('Saved')} ${pName}.`);
 
     if (!active) {
-      setStmtText(draftStmtText);
-      setDraftStmtText('');
-      setMode(t('continue'));
-      setSelectedName(projectName);
+      updateStmtText(draftStmtText);
+      updateDraftStmtText('');
+      updateMode('continue');
+      updateSelectedName(projectName);
     }
     const wasEditing = !!editingName;
     resetEntry();
-    setNotice(wasEditing ? `${t('Updated')} ${pName}.` : `${t('Saved')} ${pName}.`);
+    updateNotice(wasEditing ? `${t('Updated')} ${pName}.` : `${t('Saved')} ${pName}.`);
     setTimeout(() => participantRef.current?.focus(), 0);
   };
 
@@ -494,7 +509,7 @@ export default function QSortDataEntry() {
     if (!active) return;
     resetEntry();
     await updateProject(active.name, (p) => ({ ...p, complete: value }));
-    setNotice(
+    updateNotice(
       value
         ? `${t('Project data input marked complete.')}`
         : `${t('Project reopened for data entry.')}`
@@ -502,41 +517,41 @@ export default function QSortDataEntry() {
   };
 
   const openDelete = () => {
-    setDeleteText('');
-    setShowDelete(true);
+    updateDeleteText('');
+    updateShowDelete(true);
   };
 
   const deleteProject = async () => {
     if (!active || deleteText !== active.name) return;
     clearTimeout(stmtTimer.current);
     await db.projects.delete(active.name);
-    setShowDelete(false);
-    setDeleteText('');
-    setSelectedName('');
-    setStmtText('');
-    setMode('new');
+    updateShowDelete(false);
+    updateDeleteText('');
+    updateSelectedName('');
+    updateStmtText('');
+    updateMode('new');
     resetEntry();
   };
 
   // ----- Statements textarea (auto-saves to the project) -----
   const saveStatements = async (projectName, text) => {
-    setStmtStatus(t('Saving…'));
+    updateStmtStatus(t('Saving…'));
     try {
       await updateProject(projectName, (p) => ({ ...p, statements: parseStatements(text) }));
-      setStmtStatus(t('Saved'));
+      updateStmtStatus(t('Saved'));
     } catch {
-      setStmtStatus(t('Save failed'));
+      updateStmtStatus(t('Save failed'));
     }
   };
 
   const handleStmtChange = (e) => {
     const v = e.target.value;
     if (!active) {
-      setDraftStmtText(v);
+      updateDraftStmtText(v);
       return;
     }
-    setStmtText(v);
-    setStmtStatus(t('Unsaved changes…'));
+    updateStmtText(v);
+    updateStmtStatus(t('Unsaved changes…'));
     clearTimeout(stmtTimer.current);
     const projectName = active.name;
     stmtTimer.current = setTimeout(() => saveStatements(projectName, v), 600);
@@ -547,17 +562,6 @@ export default function QSortDataEntry() {
       clearTimeout(stmtTimer.current);
       saveStatements(active.name, stmtText);
     }
-  };
-
-  // ----- Export -----
-  const download = (filename, text, mime) => {
-    const blob = new Blob([text], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename.replace(/[\\/:*?"<>|]+/g, '_');
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
   // KADE Zip: a zip file containing the project data in a format suitable for analysis
@@ -576,29 +580,9 @@ export default function QSortDataEntry() {
       await window.bridge.sendLargeData('large-data', arrayBuffer, 'path');
     } catch (error) {
       console.error('Failed to export Zip Results file:', error);
-      setDownloadZipBtnColor('bg-[#ef9a9a]'); // Set to red on error
+      updateDownloadZipBtnColor('bg-[#ef9a9a]'); // Set to red on error
     }
   };
-
-  // CSV: one row per participant, one column per statement, value = column score
-  // const exportCsv = () => {
-  //   if (!active) return;
-  //   const n = projectN(active);
-  //   const header = [t('participant'), ...Array.from({ length: n }, (_, i) => `S${i + 1}`)];
-  //   const rows = active.participants.map((p) => {
-  //     const scores = new Array(n).fill('');
-  //     for (const [col, stmts] of Object.entries(p.sorts)) {
-  //       stmts.forEach((s) => (scores[s - 1] = col));
-  //     }
-  //     return [p.name, ...scores];
-  //   });
-  //   const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
-  //   download(
-  //     `${active.name}.csv`,
-  //     [header, ...rows].map((r) => r.map(esc).join(',')).join('\n'),
-  //     'text/csv'
-  //   );
-  // };
 
   const exportJson = async () => {
     if (!active) return;
@@ -616,13 +600,12 @@ export default function QSortDataEntry() {
       );
     } catch (error) {
       console.error('Failed to export JSON file:', error);
-      setDownloadJsonBtnColor('bg-[#ef9a9a]'); // Set to red on error
+      updateDownloadJsonBtnColor('bg-[#ef9a9a]'); // Set to red on error
     }
   };
 
   // Hands the project to the analysis side. Same object as the JSON download.
   const loadForAnalysis = () => {
-    // TODO: replace with the Zustand store action, e.g. useStore.getState().setAnalysisData(data)
     if (!active) return;
     const data = buildExport(active);
     console.log('Project data for analysis:', JSON.stringify(data, null, 2));
@@ -630,9 +613,6 @@ export default function QSortDataEntry() {
     const mainDataObject = createMainDataObject([...data?.participantNames], [...data?.sortValues]);
     const sortsDisplay = sortsDisplayText([...mainDataObject]);
     const statementNumArray = createStatementNumArray(data?.statements?.length);
-
-    console.log('Sorts Display Text:', JSON.stringify(sortsDisplay, null, 2));
-    console.log('Statement Number Array:', JSON.stringify(statementNumArray, null, 2));
 
     updateDataOrigin('manualInput');
     updateProjectName(data?.name);
@@ -654,13 +634,8 @@ export default function QSortDataEntry() {
         logType: 'manualInput',
       },
     ]);
+    updateColorDataButton('bg-orange-button');
   };
-
-  // One statement per line, the same format the statements textarea accepts
-  // const exportStatements = () => {
-  //   if (!active) return;
-  //   download(`${active.name}-statements.txt`, statements.join('\n') + '\n', 'text/plain');
-  // };
 
   // Backup of every project in one file
   const exportAll = async () => {
@@ -706,7 +681,7 @@ export default function QSortDataEntry() {
           if (!replace) toWrite = incoming.filter((p) => !projects[p.name]);
         }
         if (toWrite.length === 0) {
-          setIoMessage({
+          updateIoMessage({
             kind: 'ok',
             text: `${t('Nothing imported: all projects in the file already exist and were kept.')}`,
           });
@@ -720,21 +695,21 @@ export default function QSortDataEntry() {
         if (replacedActive) {
           clearTimeout(stmtTimer.current);
           resetEntry();
-          setStmtText(replacedActive.statements.join('\n'));
-          setStmtStatus('');
+          updateStmtText(replacedActive.statements.join('\n'));
+          updateStmtStatus('');
         }
         if (toWrite.length === 1) {
           if (!replacedActive) resetEntry();
-          setMode('continue');
-          setSelectedName(toWrite[0].name);
+          updateMode('continue');
+          updateSelectedName(toWrite[0].name);
         }
         const skipped = incoming.length - toWrite.length;
-        setIoMessage({
+        updateIoMessage({
           kind: 'ok',
           text: `Imported ${toWrite.length} project${toWrite.length === 1 ? '' : 's'}${skipped ? ` (skipped ${skipped})` : ''}.`,
         });
       } catch (err) {
-        setIoMessage({
+        updateIoMessage({
           kind: 'error',
           text:
             err instanceof SyntaxError
@@ -764,19 +739,18 @@ export default function QSortDataEntry() {
       <div className="mx-auto max-w-[1324px] space-y-8 p-6 text-slate-800">
         <header>
           <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
-            Q Sort Data Entry
+            {t('Q Sort Data Entry')}
           </h1>
           <p className="mt-1 text-sm w-180 text-slate-600">
-            Accepts both forced placement and free placement Q sorts. Project data is automatically
-            stored locally on your device. If you want to use the project data on another computer,
-            export it to a JSON backup file and import it on the new computer. You can also export
-            the individual project data in KADE Zip format.
+            {t(
+              'Accepts both forced placement and free placement Q sorts. Project data is automatically stored locally on your device. If you want to use the project data on another computer, export it to a JSON backup file and import it on the new computer. You can also export the individual project data in KADE Zip format for analysis.'
+            )}
           </p>
         </header>
 
         {/* 1. New vs continue */}
         <section className="space-y-3">
-          <h2 className="text-3xl font-medium">Project</h2>
+          <h2 className="text-3xl font-medium">{t('Project')}</h2>
           <div className="flex flex-wrap items-center gap-4">
             <label className="flex items-center gap-2">
               <input
@@ -797,7 +771,7 @@ export default function QSortDataEntry() {
                 disabled={projectNames.length === 0}
                 onChange={() => handleModeChange('continue')}
               />
-              Continue a project
+              {t('Continue a project')}
               {projectNames.length === 0 && (
                 <span className="text-xs text-slate-500">(none saved yet)</span>
               )}
@@ -807,9 +781,9 @@ export default function QSortDataEntry() {
                 className={inputBase}
                 value={selectedName}
                 onChange={(e) => {
-                  setSelectedName(e.target.value);
+                  updateSelectedName(e.target.value);
                   resetEntry();
-                  setNotice('');
+                  updateNotice('');
                 }}
               >
                 {projectNames.map((n) => (
@@ -872,7 +846,7 @@ export default function QSortDataEntry() {
               readOnly={designLocked}
               disabled={designLocked}
               placeholder={t('e.g. Teacher attitudes study')}
-              onChange={(e) => setDraftName(e.target.value)}
+              onChange={(e) => updateDraftName(e.target.value)}
             />
           </div>
         </section>
@@ -978,8 +952,8 @@ export default function QSortDataEntry() {
                       type="button"
                       className="rounded bg-[#d6dbe0] px-2 py-1 hover:brightness-95"
                       onClick={() => {
-                        setDraftFreeCols(COLUMNS.filter((c) => c >= -6 && c <= 6));
-                        setSorts({});
+                        updateDraftFreeCols(COLUMNS.filter((c) => c >= -6 && c <= 6));
+                        updateSorts({});
                       }}
                     >
                       −6 to +6
@@ -988,9 +962,9 @@ export default function QSortDataEntry() {
                       type="button"
                       className="rounded bg-[#d6dbe0] px-2 py-1 hover:brightness-95"
                       onClick={() => {
-                        setDraftFreeCols([]);
+                        updateDraftFreeCols([]);
                         setDraftDesign(emptyDesign());
-                        setSorts({});
+                        updateSorts({});
                       }}
                     >
                       {t('Clear')}
@@ -1138,8 +1112,8 @@ export default function QSortDataEntry() {
                 value={participant}
                 placeholder="Name or ID"
                 onChange={(e) => {
-                  setParticipant(e.target.value);
-                  setError('');
+                  updateParticipant(e.target.value);
+                  updateError('');
                 }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && cellKeys.length) {
@@ -1375,8 +1349,8 @@ export default function QSortDataEntry() {
         {showDelete && active && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
-            onMouseDown={(e) => e.target === e.currentTarget && setShowDelete(false)}
-            onKeyDown={(e) => e.key === 'Escape' && setShowDelete(false)}
+            onMouseDown={(e) => e.target === e.currentTarget && updateShowDelete(false)}
+            onKeyDown={(e) => e.key === 'Escape' && updateShowDelete(false)}
           >
             <div
               role="dialog"
@@ -1402,7 +1376,7 @@ export default function QSortDataEntry() {
                 autoFocus
                 autoComplete="off"
                 value={deleteText}
-                onChange={(e) => setDeleteText(e.target.value)}
+                onChange={(e) => updateDeleteText(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && deleteText === active.name) deleteProject();
                 }}
@@ -1410,7 +1384,7 @@ export default function QSortDataEntry() {
               />
               <div className="mt-5 flex justify-end gap-2">
                 <button
-                  onClick={() => setShowDelete(false)}
+                  onClick={() => updateShowDelete(false)}
                   className="rounded-md bg-[#d6dbe0] px-4 py-2 text-slate-800 hover:brightness-95"
                 >
                   Cancel
