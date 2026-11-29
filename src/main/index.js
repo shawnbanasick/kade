@@ -1,11 +1,15 @@
 import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron';
 import { join } from 'path';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
+import i18nextMainBackend from '../../app/localization/i18n.mainconfig';
+import { windowStateKeeper } from './windowStateKeeper';
+import settings from 'electron-settings';
+
 import icon from '../../resources/icon.png?asset';
 import iconWin from '../../resources/icon2.ico?asset'; // add for Windows
 import iconMac from '../../resources/icon.icns?asset'; // add for macOS
 import MenuFactory from './menu';
-import i18nextMainBackend from '../../app/localization/i18n.mainconfig';
+
 import openStaFile from './openFileLogic/openStaFile';
 import openDatFile from './openFileLogic/openDatFile';
 import openExcelFile from './openFileLogic/openExcelFile';
@@ -16,10 +20,11 @@ import openXmlFile from './openFileLogic/openXmlFile';
 import openXmlFileConfig from './openFileLogic/openXmlFileConfig';
 import openXmlFileStatements from './openFileLogic/openXmlFileStatements';
 import openQuinceSortFile from './openFileLogic/openQuinceSortFile';
+import openJsonFile from './openFileLogic/openJsonFile';
+
 import saveSvgFile from './openFileLogic/saveSvgFile';
 import exportDocx from './docxLogic/exportDocx';
-import { windowStateKeeper } from './windowStateKeeper';
-import settings from 'electron-settings';
+
 import createXlsxFile from './excelLogic/createXlsxFile';
 import createCsvFile from './csvLogic/createCsvFile';
 import createConExcelFile from './excelLogic/createConExcelFile';
@@ -207,6 +212,7 @@ if (!gotTheLock) {
     ipcMain.on('dialog:openZipFile', openZipFile);
     ipcMain.on('dialog:openTxtFile', openTxtFile);
     ipcMain.on('dialog:openXmlFile', openXmlFile);
+    ipcMain.on('dialog:openJsonFile', openJsonFile);
     ipcMain.on('dialog:openXmlFileConfig', openXmlFileConfig);
     ipcMain.on('dialog:openXmlFileStatements', openXmlFileStatements);
     ipcMain.on('dialog:openQuinceSortFile', openQuinceSortFile);

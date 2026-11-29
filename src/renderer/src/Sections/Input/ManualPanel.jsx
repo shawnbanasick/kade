@@ -635,65 +635,65 @@ export default function QSortDataEntry() {
   };
 
   const handleImportFile = async (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = ''; // allow picking the same file again later
-    if (!file) return;
-    try {
-      const parsed = JSON.parse(await file.text());
-      const incoming = extractProjects(parsed).map((raw, i) =>
-        normalizeProject(raw, `Project ${i + 1}`)
-      );
-      if (incoming.length === 0) throw new Error('The file contains no projects.');
-      const names = incoming.map((p) => p.name);
-      if (new Set(names).size !== names.length)
-        throw new Error('The file contains two projects with the same name.');
-
-      let toWrite = incoming;
-      const conflicts = incoming.filter((p) => projects[p.name]);
-      if (conflicts.length) {
-        const replace = window.confirm(
-          `${t('These projects already exist:')} ${conflicts.map((p) => `“${p.name}”`).join(', ')}.\n\n` +
-            `${t('OK = replace them with the imported versions')}\n${t('Cancel = skip them and keep what you have now')}`
+    await window.electronAPI.openJsonFile();
+    window.bridge.jsonData(async (event, jsonData) => {
+      try {
+        const parsed = JSON.parse(jsonData);
+        const incoming = extractProjects(parsed).map((raw, i) =>
+          normalizeProject(raw, `Project ${i + 1}`)
         );
-        if (!replace) toWrite = incoming.filter((p) => !projects[p.name]);
-      }
-      if (toWrite.length === 0) {
+        if (incoming.length === 0) throw new Error(t('The file contains no projects.'));
+        const names = incoming.map((p) => p.name);
+        if (new Set(names).size !== names.length)
+          throw new Error(t('The file contains two projects with the same name.'));
+
+        let toWrite = incoming;
+        const conflicts = incoming.filter((p) => projects[p.name]);
+        if (conflicts.length) {
+          const replace = window.confirm(
+            `${t('These projects already exist:')} ${conflicts.map((p) => `“${p.name}”`).join(', ')}.\n\n` +
+              `${t('OK = replace them with the imported versions')}\n${t('Cancel = skip them and keep what you have now')}`
+          );
+          if (!replace) toWrite = incoming.filter((p) => !projects[p.name]);
+        }
+        if (toWrite.length === 0) {
+          setIoMessage({
+            kind: 'ok',
+            text: `${t('Nothing imported: all projects in the file already exist and were kept.')}`,
+          });
+          return;
+        }
+
+        await db.projects.bulkPut(toWrite);
+
+        // Keep the screen in sync if the open project was just replaced
+        const replacedActive = active && toWrite.find((p) => p.name === active.name);
+        if (replacedActive) {
+          clearTimeout(stmtTimer.current);
+          resetEntry();
+          setStmtText(replacedActive.statements.join('\n'));
+          setStmtStatus('');
+        }
+        if (toWrite.length === 1) {
+          if (!replacedActive) resetEntry();
+          setMode('continue');
+          setSelectedName(toWrite[0].name);
+        }
+        const skipped = incoming.length - toWrite.length;
         setIoMessage({
           kind: 'ok',
-          text: `${t('Nothing imported: all projects in the file already exist and were kept.')}`,
+          text: `Imported ${toWrite.length} project${toWrite.length === 1 ? '' : 's'}${skipped ? ` (skipped ${skipped})` : ''}.`,
         });
-        return;
+      } catch (err) {
+        setIoMessage({
+          kind: 'error',
+          text:
+            err instanceof SyntaxError
+              ? `${t('That file isn’t valid JSON.')}`
+              : `${t('Import failed:')} ${err.message}`,
+        });
       }
-
-      await db.projects.bulkPut(toWrite);
-
-      // Keep the screen in sync if the open project was just replaced
-      const replacedActive = active && toWrite.find((p) => p.name === active.name);
-      if (replacedActive) {
-        clearTimeout(stmtTimer.current);
-        resetEntry();
-        setStmtText(replacedActive.statements.join('\n'));
-        setStmtStatus('');
-      }
-      if (toWrite.length === 1) {
-        if (!replacedActive) resetEntry();
-        setMode('continue');
-        setSelectedName(toWrite[0].name);
-      }
-      const skipped = incoming.length - toWrite.length;
-      setIoMessage({
-        kind: 'ok',
-        text: `Imported ${toWrite.length} project${toWrite.length === 1 ? '' : 's'}${skipped ? ` (skipped ${skipped})` : ''}.`,
-      });
-    } catch (err) {
-      setIoMessage({
-        kind: 'error',
-        text:
-          err instanceof SyntaxError
-            ? `${t('That file isn’t valid JSON.')}`
-            : `${t('Import failed:')} ${err.message}`,
-      });
-    }
+    });
   };
 
   const inputBase =
@@ -787,18 +787,12 @@ export default function QSortDataEntry() {
               </button>
               <button
                 type="button"
-                onClick={() => importInputRef.current?.click()}
+                onClick={handleImportFile}
                 className="rounded-md border border-[#1E88E5] bg-white px-3 py-1.5 text-[#1E88E5] hover:bg-[#1E88E5]/10 disabled:cursor-not-allowed disabled:border-[#d6dbe0] disabled:bg-[#d6dbe0] disabled:text-slate-500"
               >
                 {t('Import from JSON file…')}
               </button>
-              <input
-                ref={importInputRef}
-                type="file"
-                accept=".json,application/json"
-                className="hidden"
-                onChange={handleImportFile}
-              />
+
               <span className="text-xs text-slate-500">
                 {t('Import accepts a backup of all projects or a single project’s JSON download.')}
               </span>
@@ -1276,7 +1270,7 @@ export default function QSortDataEntry() {
                 <button
                   disabled={active.participants.length === 0}
                   onClick={() => setComplete(true)}
-                  className="rounded-md bg-[#a5d6a7] px-5 py-2.5 font-medium text-slate-900 hover:brightness-95 disabled:cursor-not-allowed disabled:bg-[#d6dbe0] disabled:text-slate-500"
+                  className="rounded-md bg-grey-button px-5 py-2.5 font-medium text-slate-900 hover:brightness-95 disabled:cursor-not-allowed disabled:bg-[#d6dbe0] disabled:text-slate-500"
                 >
                   {t('Project data input complete')}
                 </button>

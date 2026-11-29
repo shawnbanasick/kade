@@ -13,6 +13,7 @@ if (process.contextIsolated) {
       openCsvFile: () => ipcRenderer.send('dialog:openCsvFile'),
       openTxtFile: () => ipcRenderer.send('dialog:openTxtFile'),
       openXmlFile: () => ipcRenderer.send('dialog:openXmlFile'),
+      openJsonFile: () => ipcRenderer.send('dialog:openJsonFile'),
       openXmlFileConfig: () => ipcRenderer.send('dialog:openXmlFileConfig'),
       openXmlFileStatements: () => ipcRenderer.send('dialog:openXmlFileStatements'),
       openQuinceSortFile: () => ipcRenderer.send('dialog:openQuinceSortFile'),
@@ -62,6 +63,9 @@ if (process.contextIsolated) {
       },
       txtData: (content) => {
         ipcRenderer.on('txtData', content);
+      },
+      jsonData: (content) => {
+        ipcRenderer.on('jsonData', content);
       },
       quinceData: (callback) => {
         const listener = (_event, content) => callback(content);
