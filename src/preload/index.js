@@ -64,8 +64,13 @@ if (process.contextIsolated) {
       txtData: (content) => {
         ipcRenderer.on('txtData', content);
       },
-      jsonData: (content) => {
-        ipcRenderer.on('jsonData', content);
+      // jsonData: (content) => {
+      //   ipcRenderer.on('jsonData', content);
+      // },
+      jsonData: (callback) => {
+        const handler = (event, data) => callback(event, data);
+        ipcRenderer.on('jsonData', handler);
+        return () => ipcRenderer.removeListener('jsonData', handler);
       },
       quinceData: (callback) => {
         const listener = (_event, content) => callback(content);

@@ -141,13 +141,19 @@ export default function QSortDataEntry() {
     [projectList]
   );
 
-  const [draftDesign, setDraftDesign] = useState(emptyDesign);
+  const draftDesign = inputState((state) => state.draftDesign);
+  const updateDraftDesign = inputState((state) => state.updateDraftDesign);
+
   const [analysisNote, setAnalysisNote] = useState(false);
 
   const participantRef = useRef(null);
   const addBtnRef = useRef(null);
   const cellRefs = useRef({});
   const stmtTimer = useRef(null);
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   const mode = inputState((state) => state.mode);
   const selectedName = inputState((state) => state.selectedName);
@@ -167,7 +173,10 @@ export default function QSortDataEntry() {
   const editingName = inputState((state) => state.editingName);
   const error = inputState((state) => state.error);
   const notice = inputState((state) => state.notice);
+  const actionError = inputState((state) => state.actionError);
 
+  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
+  const updateActionError = inputState((state) => state.updateActionError);
   const updateMode = inputState((state) => state.updateMode);
   const updateSelectedName = inputState((state) => state.updateSelectedName);
   const updateDraftName = inputState((state) => state.updateDraftName);
@@ -226,6 +235,7 @@ export default function QSortDataEntry() {
 
   // Load a saved project's statements into the textarea when the project changes
   useEffect(() => {
+    updateActionError('');
     if (active) {
       updateStmtText((active.statements || []).join('\n'));
       updateStmtStatus('');
@@ -331,7 +341,7 @@ export default function QSortDataEntry() {
 
   const handleDesignChange = (c, value) => {
     const n = Math.max(0, Math.min(99, parseInt(value, 10) || 0));
-    setDraftDesign((d) => ({ ...d, [c]: n }));
+    updateDraftDesign((d) => ({ ...d, [c]: n }));
     updateSorts({});
   };
 
@@ -507,6 +517,7 @@ export default function QSortDataEntry() {
 
   const setComplete = async (value) => {
     if (!active) return;
+    updateActionError('');
     resetEntry();
     await updateProject(active.name, (p) => ({ ...p, complete: value }));
     updateNotice(
@@ -545,6 +556,7 @@ export default function QSortDataEntry() {
   };
 
   const handleStmtChange = (e) => {
+    updateActionError('');
     const v = e.target.value;
     if (!active) {
       updateDraftStmtText(v);
@@ -564,10 +576,26 @@ export default function QSortDataEntry() {
     }
   };
 
+  const checkStatementCount = (data) => {
+    const stmtCount = data.statements?.length || 0;
+    const patternTotal = data.patternColumnValues?.length || 0;
+
+    // A project saved by a very old version can have no pattern at all: nothing to compare against
+    if (patternTotal === 0) return '';
+    if (stmtCount === patternTotal) return '';
+
+    return `${t('Statement count mismatch')}: ${stmtCount} ${t('statements entered, but the Q sort pattern has')} ${patternTotal}. ${t('Please correct the statements list before continuing (scroll down).')}`;
+  };
+
   // KADE Zip: a zip file containing the project data in a format suitable for analysis
   const exportKadeZip = async () => {
     if (!active) return;
     const data = buildExport(active);
+
+    const problem = checkStatementCount(data);
+    updateActionError(problem); // also clears any earlier message when the check passes
+    if (problem) return;
+
     const zipDataContent = {
       type: 'kade-zip-manual',
       data: structuredClone(data),
@@ -587,6 +615,11 @@ export default function QSortDataEntry() {
   const exportJson = async () => {
     if (!active) return;
     const data = buildExport(active);
+
+    const problem = checkStatementCount(data);
+    updateActionError(problem);
+    if (problem) return;
+
     const jsonDataContent = {
       type: 'kade-json-manual',
       data: structuredClone(data),
@@ -608,18 +641,21 @@ export default function QSortDataEntry() {
   const loadForAnalysis = () => {
     if (!active) return;
     const data = buildExport(active);
-    console.log('Project data for analysis:', JSON.stringify(data, null, 2));
+
+    const problem = checkStatementCount(data);
+    updateActionError(problem);
+    if (problem) return;
 
     const mainDataObject = createMainDataObject([...data?.participantNames], [...data?.sortValues]);
     const sortsDisplay = sortsDisplayText([...mainDataObject]);
-    const statementNumArray = createStatementNumArray(data?.statements?.length);
+    const statementNumArray = createStatementNumArray(data?.patternColumnValues?.length);
 
     updateDataOrigin('manualInput');
     updateProjectName(data?.name);
     updateStatements([...data?.statements]);
     updateRespondentNames([...data?.participantNames]);
     updateNumQsorts(data?.participants?.length);
-    updateNumStatements(data?.statements?.length);
+    updateNumStatements(data?.patternColumnValues?.length);
     updateMultiplierArray([...data?.columnCounts]);
     updateQSortPattern([...data?.patternColumnValues]);
     updateMainDataObject(mainDataObject);
@@ -635,6 +671,7 @@ export default function QSortDataEntry() {
       },
     ]);
     updateColorDataButton('bg-orange-button');
+    updateIsInputButtonGreen(true);
   };
 
   // Backup of every project in one file
@@ -658,66 +695,109 @@ export default function QSortDataEntry() {
     }
   };
 
-  const handleImportFile = async (e) => {
-    await window.electronAPI.openJsonFile();
-    window.bridge.jsonData(async (event, jsonData) => {
-      try {
-        const parsed = JSON.parse(jsonData);
-        const incoming = extractProjects(parsed).map((raw, i) =>
-          normalizeProject(raw, `Project ${i + 1}`)
+  // Clears the participant entry form using the store directly (always current, never stale)
+  const resetEntryFromStore = () => {
+    const s = inputState.getState();
+    s.updateParticipant('');
+    s.updateSorts({});
+    s.updateEditingName(null);
+    s.updateError('');
+  };
+
+  // Does the actual import. It only touches: the database, the store (via getState), the stmtTimer ref
+  // and tRef, so it is safe to call from a listener registered once.
+  const importJsonText = async (jsonData) => {
+    const tr = tRef.current;
+    const { updateIoMessage } = inputState.getState();
+
+    try {
+      const parsed = JSON.parse(jsonData);
+      const incoming = extractProjects(parsed).map((raw, i) =>
+        normalizeProject(raw, `Project ${i + 1}`)
+      );
+      if (incoming.length === 0) throw new Error(tr('The file contains no projects.'));
+      const names = incoming.map((p) => p.name);
+      if (new Set(names).size !== names.length)
+        throw new Error(tr('The file contains two projects with the same name.'));
+
+      // Ask the database what exists right now, instead of using the `projects` captured at render time
+      const existingNames = new Set(await db.projects.toCollection().primaryKeys());
+
+      let toWrite = incoming;
+      const conflicts = incoming.filter((p) => existingNames.has(p.name));
+      if (conflicts.length) {
+        const replace = window.confirm(
+          `${tr('These projects already exist:')} ${conflicts.map((p) => `“${p.name}”`).join(', ')}.\n\n` +
+            `${tr('OK = replace them with the imported versions')}\n${tr('Cancel = skip them and keep what you have now')}`
         );
-        if (incoming.length === 0) throw new Error(t('The file contains no projects.'));
-        const names = incoming.map((p) => p.name);
-        if (new Set(names).size !== names.length)
-          throw new Error(t('The file contains two projects with the same name.'));
-
-        let toWrite = incoming;
-        const conflicts = incoming.filter((p) => projects[p.name]);
-        if (conflicts.length) {
-          const replace = window.confirm(
-            `${t('These projects already exist:')} ${conflicts.map((p) => `“${p.name}”`).join(', ')}.\n\n` +
-              `${t('OK = replace them with the imported versions')}\n${t('Cancel = skip them and keep what you have now')}`
-          );
-          if (!replace) toWrite = incoming.filter((p) => !projects[p.name]);
-        }
-        if (toWrite.length === 0) {
-          updateIoMessage({
-            kind: 'ok',
-            text: `${t('Nothing imported: all projects in the file already exist and were kept.')}`,
-          });
-          return;
-        }
-
-        await db.projects.bulkPut(toWrite);
-
-        // Keep the screen in sync if the open project was just replaced
-        const replacedActive = active && toWrite.find((p) => p.name === active.name);
-        if (replacedActive) {
-          clearTimeout(stmtTimer.current);
-          resetEntry();
-          updateStmtText(replacedActive.statements.join('\n'));
-          updateStmtStatus('');
-        }
-        if (toWrite.length === 1) {
-          if (!replacedActive) resetEntry();
-          updateMode('continue');
-          updateSelectedName(toWrite[0].name);
-        }
-        const skipped = incoming.length - toWrite.length;
+        if (!replace) toWrite = incoming.filter((p) => !existingNames.has(p.name));
+      }
+      if (toWrite.length === 0) {
         updateIoMessage({
           kind: 'ok',
-          text: `Imported ${toWrite.length} project${toWrite.length === 1 ? '' : 's'}${skipped ? ` (skipped ${skipped})` : ''}.`,
+          text: tr('Nothing imported: all projects in the file already exist and were kept.'),
         });
-      } catch (err) {
-        updateIoMessage({
-          kind: 'error',
-          text:
-            err instanceof SyntaxError
-              ? `${t('That file isn’t valid JSON.')}`
-              : `${t('Import failed:')} ${err.message}`,
-        });
+        return;
       }
-    });
+
+      await db.projects.bulkPut(toWrite);
+
+      // Read the store AFTER the awaits so we see which project is open at this moment
+      const latest = inputState.getState();
+      const activeName = latest.mode === 'continue' ? latest.selectedName : null;
+      const replacedActive = activeName ? toWrite.find((p) => p.name === activeName) : null;
+
+      // Keep the screen in sync if the open project was just replaced
+      if (replacedActive) {
+        clearTimeout(stmtTimer.current);
+        resetEntryFromStore();
+        latest.updateStmtText(replacedActive.statements.join('\n'));
+        latest.updateStmtStatus('');
+      }
+      if (toWrite.length === 1) {
+        if (!replacedActive) resetEntryFromStore();
+        latest.updateMode('continue');
+        latest.updateSelectedName(toWrite[0].name);
+      }
+
+      const skipped = incoming.length - toWrite.length;
+      latest.updateIoMessage({
+        kind: 'ok',
+        text: `Imported ${toWrite.length} project${toWrite.length === 1 ? '' : 's'}${skipped ? ` (skipped ${skipped})` : ''}.`,
+      });
+    } catch (err) {
+      updateIoMessage({
+        kind: 'error',
+        text:
+          err instanceof SyntaxError
+            ? tr('That file isn’t valid JSON.')
+            : `${tr('Import failed:')} ${err.message}`,
+      });
+    }
+  };
+
+  // Register the listener ONCE (and remove it when the panel unmounts).
+  // The click handler below only opens the file dialog; the file's contents arrive through this listener.
+  useEffect(() => {
+    const onJsonData = (_event, jsonData) => {
+      importJsonText(jsonData);
+    };
+    const unsubscribe = window.bridge.jsonData(onJsonData); // needs the preload change shown in the chat reply
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleImportFile = async () => {
+    try {
+      await window.electronAPI.openJsonFile();
+    } catch (err) {
+      inputState.getState().updateIoMessage({
+        kind: 'error',
+        text: `${tRef.current('Import failed:')} ${err.message}`,
+      });
+    }
   };
 
   const inputBase =
@@ -963,7 +1043,7 @@ export default function QSortDataEntry() {
                       className="rounded bg-[#d6dbe0] px-2 py-1 hover:brightness-95"
                       onClick={() => {
                         updateDraftFreeCols([]);
-                        setDraftDesign(emptyDesign());
+                        updateDraftDesign(emptyDesign());
                         updateSorts({});
                       }}
                     >
@@ -1090,6 +1170,14 @@ export default function QSortDataEntry() {
                 </span>
               )}
             </div>
+            {actionError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
+              >
+                {actionError}
+              </p>
+            )}
           </section>
         ) : (
           <>

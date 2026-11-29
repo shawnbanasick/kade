@@ -263,7 +263,7 @@ const App = () => {
               active={viewOutput}
               onClick={() => handleClick('viewOutput')}
             >
-              <p className="title">{`8. ${t('Output')}`}</p>
+              <p className="title">{`8. ${t('Results')}`}</p>
             </FileButton>
             <FileButton
               active={viewProjectHistory}

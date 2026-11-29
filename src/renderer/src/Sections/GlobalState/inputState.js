@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
+import { manualInputState } from './manualInputState';
 
 const inputState = create(
   immer((set, get) => ({
@@ -91,44 +92,7 @@ const inputState = create(
     isImportConfigXmlButtonDisabled: true,
     isImportConfigXmlButtonGreen: false,
 
-    mode: 'new',
-    selectedName: '',
-    draftName: '',
-    draftType: 'forced',
-    // draftDesign: '',
-    draftFreeCols: [],
-    showDelete: false,
-    deleteText: '',
-    ioMessage: null,
-    draftStmtText: '',
-    downloadZipBtnColor: 'bg-gray-button',
-    downloadJsonBtnColor: 'bg-gray-button',
-    stmtText: '',
-    stmtStatus: '',
-    participant: '',
-    sorts: {},
-    editingName: null,
-    error: '',
-    notice: '',
-
-    updateMode: (inputValue) => set({ mode: inputValue }),
-    updateSelectedName: (inputValue) => set({ selectedName: inputValue }),
-    updateDraftName: (inputValue) => set({ draftName: inputValue }),
-    updateDraftType: (inputValue) => set({ draftType: inputValue }),
-    updateDraftFreeCols: (inputValue) => set({ draftFreeCols: inputValue }),
-    updateShowDelete: (inputValue) => set({ showDelete: inputValue }),
-    updateDeleteText: (inputValue) => set({ deleteText: inputValue }),
-    updateIoMessage: (inputValue) => set({ ioMessage: inputValue }),
-    updateDraftStmtText: (inputValue) => set({ draftStmtText: inputValue }),
-    updateDownloadZipBtnColor: (inputValue) => set({ downloadZipBtnColor: inputValue }),
-    updateDownloadJsonBtnColor: (inputValue) => set({ downloadJsonBtnColor: inputValue }),
-    updateStmtText: (inputValue) => set({ stmtText: inputValue }),
-    updateStmtStatus: (inputValue) => set({ stmtStatus: inputValue }),
-    updateParticipant: (inputValue) => set({ participant: inputValue }),
-    updateSorts: (inputValue) => set({ sorts: inputValue }),
-    updateEditingName: (inputValue) => set({ editingName: inputValue }),
-    updateError: (inputValue) => set({ error: inputValue }),
-    updateNotice: (inputValue) => set({ notice: inputValue }),
+    ...manualInputState(set),
 
     updateIsQuinceStatementsXMLButtonGreen: (inputValue) =>
       set({ isQuinceStatementsXMLButtonGreen: inputValue }),
