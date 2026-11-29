@@ -551,14 +551,6 @@ export default function QSortDataEntry() {
 
     try {
       await window.bridge.sendLargeData('large-data', arrayBuffer, 'path');
-
-      // console.log('Exporting Zip Results file:', status);
-
-      // if (status === 'success') {
-      //   setDownloadZipBtnColor('bg-[#a5d6a7]');
-      // } else if (status === 'cancelled') {
-      //   setDownloadZipBtnColor('bg-grey-button'); // Reset to default color on cancel
-      // }
     } catch (error) {
       console.error('Failed to export Zip Results file:', error);
       setDownloadZipBtnColor('bg-[#ef9a9a]'); // Set to red on error
@@ -585,14 +577,24 @@ export default function QSortDataEntry() {
   //   );
   // };
 
-  const exportJson = () => {
+  const exportJson = async () => {
     if (!active) return;
-    download(
-      `${active.name}.json`,
-      JSON.stringify(buildExport(active), null, 2),
-      'application/json'
-    );
-    setDownloadJsonBtnColor('bg-[#a5d6a7]');
+    const data = buildExport(active);
+    const jsonDataContent = {
+      type: 'kade-json-manual',
+      data: structuredClone(data),
+    };
+
+    try {
+      await window.bridge.sendLargeData(
+        'large-data',
+        new TextEncoder().encode(JSON.stringify(jsonDataContent, null, 2)),
+        'path'
+      );
+    } catch (error) {
+      console.error('Failed to export JSON file:', error);
+      setDownloadJsonBtnColor('bg-[#ef9a9a]'); // Set to red on error
+    }
   };
 
   // Hands the project to the analysis side. Same object as the JSON download.
@@ -612,21 +614,24 @@ export default function QSortDataEntry() {
   };
 
   // Backup of every project in one file
-  const exportAll = () => {
+  const exportAll = async () => {
     const stamp = new Date().toISOString();
-    download(
-      `KADE-qsort-backup-${stamp.slice(0, 10)}.json`,
-      JSON.stringify(
-        { format: 'qsort-backup', version: 1, exportedAt: stamp, projects: projectList },
-        null,
-        2
-      ),
-      'application/json'
-    );
-    setIoMessage({
-      kind: 'ok',
-      text: `${t('Exported')} ${projectList.length} ${t('project')}${projectList.length === 1 ? '' : 's'}.`,
-    });
+    const data = { format: 'qsort-backup', version: 1, exportedAt: stamp, projects: projectList };
+
+    const jsonDataContent = {
+      type: 'kade-json-manual',
+      data: structuredClone(data),
+    };
+
+    try {
+      await window.bridge.sendLargeData(
+        'large-data',
+        new TextEncoder().encode(JSON.stringify(jsonDataContent)),
+        'path'
+      );
+    } catch (error) {
+      console.error('Failed to export JSON file:', error);
+    }
   };
 
   const handleImportFile = async (e) => {

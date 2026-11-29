@@ -30,6 +30,7 @@ import createResultsXlsxFile from './excelLogic/createResultsXlsxFile';
 import createQuinceOtherResultsFile from './quinceLogic/createQuinceOtherResultsFile';
 import createResultsZipFile from './zipLogic/createResultsZipFile';
 import createKadeZipManualFile from './zipLogic/createKadeZipManualFile';
+import createKadeJsonManualFile from './jsonLogic/createKadeJsonManualFile';
 
 const fs = require('fs');
 
@@ -301,6 +302,10 @@ if (!gotTheLock) {
           case 'kade-zip-manual':
             await createKadeZipManualFile(dataContent);
             break;
+          case 'kade-json-manual':
+            await createKadeJsonManualFile(dataContent);
+            break;
+
           default:
             console.warn('Unknown large-data type:', dataContent.type);
         }
