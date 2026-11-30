@@ -11,6 +11,12 @@ const LoadExcelT3 = () => {
   // getState
   const isLoadExcelT3ButtonGreen = inputState((state) => state.isLoadExcelT3ButtonGreen);
   const isDataAlreadyLoaded = inputState((state) => state.isDataAlreadyLoaded);
+  const colorKadeResultsImportButton = inputState((state) => state.colorKadeResultsImportButton);
+
+  const updateColorKadeResultsImportButton = inputState(
+    (state) => state.updateColorKadeResultsImportButton
+  );
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
   const updateExtendedErrorMessage = inputState((state) => state.updateExtendedErrorMessage);
   const updateErrorStackTrace = inputState((state) => state.updateErrorStackTrace);
@@ -19,7 +25,7 @@ const LoadExcelT3 = () => {
   const updateIsLoadExcelT3ButtonGreen = inputState(
     (state) => state.updateIsLoadExcelT3ButtonGreen
   );
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
+  // const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
   const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
 
   const handleClick = async () => {
@@ -29,20 +35,19 @@ const LoadExcelT3 = () => {
     // check to see if data loaded and correlations started - true ==> throw error
     if (isDataAlreadyLoaded) {
       updateShowErrorMessageBar(true);
-      updateErrorMessage(i18n.t('Data are already loaded click Clear Project to restart'));
+      updateErrorMessage(
+        i18n.t('Data are already loaded. Click the "Clear Project" navigation button to restart')
+      );
       updateExtendedErrorMessage(`${trans1}. ${trans2}, ${trans3}.`);
       updateErrorStackTrace(i18n.t('no stack trace available'));
     } else {
       try {
-        await window.electronAPI.openExcelFile();
-        window.bridge.excelData((event, excelData) => {
-          parseExcelType3(excelData);
-          revertLoadButtonsColors('excelT3');
-          updateNotifyDataUploadSuccess(true);
-          updateIsLoadExcelT3ButtonGreen(true);
-          updateIsInputButtonGreen(true);
-          updateIsDataButtonGreen(true);
-        });
+        const excelData = await window.electronAPI.openExcelFile();
+
+        parseExcelType3(excelData);
+        updateNotifyDataUploadSuccess(true);
+        updateColorKadeResultsImportButton('bg-primary-button');
+        updateColorDataButton('bg-orange-button');
       } catch (error) {
         // catch unknown input error
         updateErrorMessage(i18n.t('There was an unexpected XSLX data input error'));
@@ -54,7 +59,11 @@ const LoadExcelT3 = () => {
   };
 
   return (
-    <NewLoadButton isactive={isLoadExcelT3ButtonGreen} onClick={() => handleClick()}>
+    <NewLoadButton
+      id="loadExcelT3Button"
+      className={`${colorKadeResultsImportButton}`}
+      onClick={() => handleClick()}
+    >
       <div
         id="ExcelT3LineContainer"
         className="flex flex-row justify-center items-center h-full w-full gap-3"

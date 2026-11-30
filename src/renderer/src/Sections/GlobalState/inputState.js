@@ -49,6 +49,9 @@ const inputState = create(
     disabledNetlifyButton: false,
     userSelectSheetsPartId: 'randomId',
 
+    colorKadeZipImportButton: 'bg-grey-button',
+    colorKadeResultsImportButton: 'bg-grey-button',
+
     jsonParticipantId: [],
 
     notifyDataUploadSuccess: false,
@@ -94,6 +97,9 @@ const inputState = create(
 
     ...manualInputState(set),
 
+    updateColorKadeZipImportButton: (inputValue) => set({ colorKadeZipImportButton: inputValue }),
+    updateColorKadeResultsImportButton: (inputValue) =>
+      set({ colorKadeResultsImportButton: inputValue }),
     updateIsQuinceStatementsXMLButtonGreen: (inputValue) =>
       set({ isQuinceStatementsXMLButtonGreen: inputValue }),
     updateIsImportConfigXmlButtonDisabled: (inputValue) =>

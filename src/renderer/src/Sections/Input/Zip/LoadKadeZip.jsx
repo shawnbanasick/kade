@@ -10,8 +10,12 @@ const LoadKadeZip = () => {
   const { t } = useTranslation();
 
   // getState
-  const isLoadZipButtonGreen = inputState((state) => state.isLoadZipButtonGreen);
+  // const isLoadZipButtonGreen = inputState((state) => state.isLoadZipButtonGreen);
   const isDataAlreadyLoaded = inputState((state) => state.isDataAlreadyLoaded);
+  const colorKadeZipImportButton = inputState((state) => state.colorKadeZipImportButton);
+  const colorKadeResultsImportButton = inputState((state) => state.colorKadeResultsImportButton);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
+
   const updateShowErrorMessageBar = inputState((state) => state.updateShowErrorMessageBar);
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
   const updateExtendedErrorMessage = inputState((state) => state.updateExtendedErrorMessage);
@@ -25,6 +29,12 @@ const LoadKadeZip = () => {
   const updateStatementsLoaded = inputState((state) => state.updateStatementsLoaded);
   const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
   const updateIsQsortPatternLoaded = inputState((state) => state.updateIsQsortPatternLoaded);
+  const updateColorKadeZipImportButton = inputState(
+    (state) => state.updateColorKadeZipImportButton
+  );
+  const updateColorKadeResultsImportButton = inputState(
+    (state) => state.updateColorKadeResultsImportButton
+  );
 
   const trans1 = i18n.t('Data have already been loaded and the analysis has started');
   const trans2 = i18n.t('To clear this analysis and restart the application');
@@ -51,7 +61,10 @@ const LoadKadeZip = () => {
           updateIsInputButtonGreen(true);
           updateNotifyDataUploadSuccess(true);
           updateIsLoadExcelT3ButtonGreen(true);
-          updateIsLoadZipButtonGreen(true);
+          updateColorKadeZipImportButton('bg-primary-button');
+          updateColorDataButton('bg-orange-button');
+          // updateIsLoadZipButtonGreen(true);
+
           updateStatementsLoaded(true);
           updateAreQsortsLoaded(true);
           updateIsQsortPatternLoaded(true);
@@ -63,15 +76,13 @@ const LoadKadeZip = () => {
         updateErrorMessage(`There was an unexpected KADE Zip data input error`);
         updateExtendedErrorMessage(`Check the format of the KADE zip file and try again.`);
         updateErrorStackTrace('no stack trace available');
+        updateColorKadeZipImportButton('bg-grey-button');
       }
     }
   };
 
   return (
-    <NewLoadButton
-      className={`${isLoadZipButtonGreen ? 'bg-primary-button' : 'bg-grey-button'}`}
-      onClick={() => handleClick()}
-    >
+    <NewLoadButton className={`${colorKadeZipImportButton}`} onClick={() => handleClick()}>
       <div
         id="zipDataLineContainer"
         className="flex flex-row justify-center items-center h-full w-full gap-3"

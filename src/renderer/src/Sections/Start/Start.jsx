@@ -1,5 +1,5 @@
 import './anchorStyling.css';
-import heroImage from '../../assets/kade-hero-image.png';
+import heroImage from '../../assets/KADE_hero4.png';
 import TranslationAttribution from './TranslationAttribution';
 import { useTranslation } from 'react-i18next';
 import factorState from '../GlobalState/factorState';
@@ -33,8 +33,8 @@ const Start = () => {
   return (
     <div className="box-border grid grid-cols-4  text-black border-5 border-t-18 border-grey-button  [grid-template-rows:430px_10px_10px_100px_40px_20px_150px_1fr_1fr] [grid-template-areas:'row1_row1_row1_row1''weblinkRow_weblinkRow_weblinkRow_weblinkRow''rule_rule_rule_rule''linkboxRow1_linkboxRow1_linkboxRow2_linkboxRow2''linkboxRow3_linkboxRow3_linkboxRow4_linkboxRow4''rule2_rule2_rule2_rule2''translation_translation_translation_translation'] justify-items-center items-center bg-white font-[Helvetica,sans-serif] text-[18px] w-[calc(100vw-135px)] max-h-full h-[calc(100vh)] overflow-auto select-none animate-fadeIn">
       {/* Hero Image */}
-      <div className="grid items-center justify-center [grid-area:row1]">
-        <img src={heroImage} alt="Kade image" className="w-[600px]" />
+      <div className="grid items-center justify-center w-[70%] [grid-area:row1]">
+        <img src={heroImage} alt="Kade image" className="" />
       </div>
 
       <hr className="[grid-area:rule] w-[80%] ml-4" />

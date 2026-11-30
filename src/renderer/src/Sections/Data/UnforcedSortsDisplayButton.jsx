@@ -15,6 +15,8 @@ const UnforcedSortsDisplayButton = (props) => {
   const updateHasDataBeenConfirmed = appState((state) => state.updateHasDataBeenConfirmed);
   const updateShowExportButtons = inputState((state) => state.updateShowExportButtons);
   const updateIsForcedQsortPattern = inputState((state) => state.updateIsForcedQsortPattern);
+
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
   const areQsortsVerified = inputState((state) => state.areQsortsVerified);
   // correlation related
   const respondentNames = coreState((state) => state.respondentNames);
@@ -22,8 +24,8 @@ const UnforcedSortsDisplayButton = (props) => {
 
   const handleOnClick = async () => {
     updateAreQsortsVerified(true);
-    updateIsDataButtonGreen(true);
     updateHasDataBeenConfirmed(true);
+    updateColorDataButton('bg-primary-button');
     updateShowExportButtons(true);
     updateIsForcedQsortPattern(true);
     // calculate correlations
@@ -34,7 +36,7 @@ const UnforcedSortsDisplayButton = (props) => {
   };
   const handleOnClick2 = async () => {
     updateAreQsortsVerified(true);
-    updateIsDataButtonGreen(true);
+    updateColorDataButton('bg-primary-button');
     updateHasDataBeenConfirmed(true);
     updateShowExportButtons(true);
     updateIsForcedQsortPattern(false);

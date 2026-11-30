@@ -1,103 +1,139 @@
-import grabSortsT3 from './grabSortsT3';
-import grabStatementsT3 from './grabStatementsT3';
 import createMainDataObject from '../../Excel/excelLogic/createMainDataObject';
 import calcMultiplierArrayT2 from '../../Excel/excelLogic/calcMultiplierArrayT2';
-import grabRespondentNamesT3 from './grabRespondentNamesT3';
 import checkUniqueParticipantNames from '../../logic/checkUniqueParticipantNames';
-import projectHistoryState from '../../../GlobalState/projectHistoryState';
-import coreState from '../../../GlobalState/coreState';
+import i18n from 'i18next';
 import inputState from '../../../GlobalState/inputState';
 
-function formatExcelType3ForDisplay(data) {
+let errorObject = {
+  hasError: false,
+  errorMessage: '',
+  errorStackTrace: '',
+  extendedErrorMessage: '',
+};
+
+function formatExcelType3ForDisplay(dataObject) {
+  const resultsObject = {};
+
   try {
     // store #1
-    let projectName = '';
-    let projectNameString = data[0][2][0];
-    if (projectNameString) {
-      projectNameString = projectNameString.split(',');
-      projectName = projectNameString[1];
-    }
+    resultsObject.projectName = dataObject?.projectName?.trim() || '';
 
     // store #2
     const logMessageObj1 = {
-      logMessage: `${projectName} data loaded from Excel Type 3 file`,
+      logMessage: `${dataObject.projectName} (${i18n.t('data loaded from Excel Type 3 file')})`,
       logType: 'excel3Input',
     };
     const projectHistoryArray = [logMessageObj1];
+    resultsObject.projectHistoryArray = projectHistoryArray;
 
     // store #3 - Q-sort pattern
-    const qSortPattern1 = data[0][6][0].toString();
-    if (qSortPattern1.length < 18) {
-      throw new Error("Can't find Q-sort pattern on 'Analysis Overview' worksheet!");
+    const qSortPattern = dataObject?.qSortDesign || [];
+    if (qSortPattern.length === 0) {
+      errorObject.hasError = true;
+      errorObject.errorMessage = `${i18n.t('The Q-sort design pattern in the Excel file is missing or invalid')}`;
+      errorObject.errorStackTrace = `${i18n.t('no stack trace available')}`;
+      errorObject.extendedErrorMessage = `${i18n.t('Check the spreadsheet type')}`;
     }
-
-    const qSortPattern2 = qSortPattern1.split('"');
-    const qSortPattern = qSortPattern2[1].split(',').map(Number);
 
     // store #4 - multiplierArray
     const multiplierArray = calcMultiplierArrayT2([...qSortPattern]);
+    resultsObject.multiplierArray = multiplierArray;
+    resultsObject.qSortPattern = qSortPattern;
 
     // store #5 - numStatements
     const numStatements = qSortPattern.length; // number of statements
-
-    // store #6 - respondent names
-    const respondentNames = grabRespondentNamesT3(data[2]);
-
-    // store #7 - number of sorts
-    const numQsorts = respondentNames.length;
-
-    // store #8 - respondent sorts
-    const respondentSorts = grabSortsT3(data[2], numStatements);
-    if (respondentSorts.length === 0) {
-      throw new Error("Cant't find any q-sorts on 'Q-sorts' worksheet!");
-    }
+    resultsObject.numStatements = numStatements;
 
     // store #9 - get statements
-    const currentStatements = grabStatementsT3(data[1]);
-    const errorCheck = currentStatements.filter((statement) => statement.length > 0);
-    if (errorCheck.length === 0) {
-      throw new Error("Can't find any statements on the 'Statements' worksheet!");
-    } else {
-      inputState.setState({ statementsLoaded: true });
-    }
+    let statements = dataObject?.statements || '';
+    const processedStatements = statements
+      .split(/\r?\n/)
+      .slice(1) // Remove the header row ("statements Statement Number,Statements")
+      .filter((line) => line.trim() !== '') // Skip empty lines
+      .map((line) => {
+        const idx = line.indexOf(',');
+        if (idx === -1) return [line.trim()];
 
-    // store #10 mainDataObject
-    const mainDataObject = createMainDataObject(respondentNames, respondentSorts);
+        // const num = line.slice(0, idx).trim();
+        const statement = line
+          .slice(idx + 1)
+          .trim()
+          .replace(/^"|"$/g, '') // Remove surrounding quotes added by CSV formatting
+          .trim(); // Remove any spaces that were inside the quotes
+        // return [num, statement];
+        return statement;
+      });
+    resultsObject.statements = processedStatements;
 
     // store #11 statements number array
     const statementNumArray = [];
-    for (let i = 0; i < currentStatements.length; i += 1) {
+    for (let i = 0; i < processedStatements.length; i += 1) {
       statementNumArray.push(i + 1);
     }
+    resultsObject.statementNumArray = statementNumArray;
+
+    // store #8 - respondent sorts
+    const names = [];
+    const sorts = [];
+    const rawSorts = dataObject?.sorts || '';
+    rawSorts
+      .split(/\r?\n/)
+      .slice(1) // 2) Remove header row
+      .filter((line) => line.trim() !== '') // Skip any trailing/empty lines
+      .forEach((line) => {
+        // 3) Split at the first comma
+        const idx = line.indexOf(',');
+        if (idx === -1) return;
+
+        const name = line.slice(0, idx).trim();
+        const rest = line.slice(idx + 1);
+
+        // 4) Push first part to "names"
+        names.push(name);
+
+        // 5 & 6) Split second part by commas, remove last two entries, and push to "sorts"
+        const values = rest
+          .split(',')
+          .slice(0, -2) // Drops Mean and Standard Deviation
+          .map(Number); // Converts strings like "-1" into actual numbers (-1)
+
+        sorts.push(values);
+      });
+    resultsObject.respondentSorts = sorts;
+
+    // store #6 - respondent names
+    const participantNames = checkUniqueParticipantNames(names);
+    resultsObject.respondentNames = participantNames;
+
+    // store #7 - number of sorts
+    resultsObject.numQsorts = names.length;
+
+    // store #10 mainDataObject
+    const mainDataObject = createMainDataObject([...names], [...sorts]);
+    resultsObject.mainDataObject = mainDataObject;
 
     // store #12 - sorts display text
     const sortsDisplayText = [];
-    for (let k = 0; k < respondentNames.length; k += 1) {
+    for (let k = 0; k < mainDataObject.length; k += 1) {
       const tempVar = `${mainDataObject[k].name} , ${mainDataObject[k].displaySort}`;
       sortsDisplayText.push(tempVar);
     }
+    resultsObject.sortsDisplayText = sortsDisplayText;
 
-    const participantNames = checkUniqueParticipantNames(respondentNames);
-
-    projectHistoryState.setState({ projectHistoryArray: projectHistoryArray });
-    coreState.setState({ projectName: projectName });
-    coreState.setState({ qSortPattern: qSortPattern });
-    coreState.setState({ multiplierArray: multiplierArray });
-    coreState.setState({ numStatements: numStatements });
-    coreState.setState({ respondentNames: participantNames });
-    coreState.setState({ numQsorts: numQsorts });
-    coreState.setState({ statements: currentStatements });
-    coreState.setState({ mainDataObject: mainDataObject });
-    coreState.setState({ statementNumArray: statementNumArray });
-    coreState.setState({ sortsDisplayText: sortsDisplayText });
-    inputState.setState({ areQsortsLoaded: true });
-    inputState.setState({ isQsortPatternLoaded: true });
-    inputState.setState({ statementsLoaded: true });
+    resultsObject.errorObject = errorObject;
+    return resultsObject;
   } catch (error) {
     console.log(error.message); //
     console.log(error.stack);
-    inputState.setState({ excelErrorMessage1: error.message });
-    inputState.setState({ showExcelErrorModal: true });
+    inputState.setState({
+      showWarningMessageBar: false,
+      showErrorMessageBar: true,
+      errorMessage: error,
+      errorStackTrace: error.stack,
+      extendedErrorMessage:
+        'There was an error processing the Excel Type 3 file. Please check the file format and try again.',
+      showDataImportSuccessMessage: false,
+    });
   }
 }
 
