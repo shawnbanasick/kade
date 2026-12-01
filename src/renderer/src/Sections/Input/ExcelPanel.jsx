@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import inputState from '../GlobalState/inputState';
 import appState from '../GlobalState/appState';
+import coreState from '../GlobalState/coreState';
 
 import DownloadExampleT1 from './Excel/DownloadExampleT1';
 import DownloadExampleT2 from './Excel/DownloadExampleT2';
@@ -33,6 +34,14 @@ const ExcelPanel = () => {
 
   const [isLoadExcelT2ButtonGreen, setIsLoadExcelT2ButtonGreen] = useState(false);
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const numQsorts = coreState((state) => state.numQsorts);
+
+  let buttonText = t('Load Type 2 XLSX File');
+  let hideSvg = false;
+  if (isLoadExcelT2ButtonGreen && numQsorts > 0) {
+    buttonText = `${t('Data Loaded')}: ${numQsorts} ${t('participants')}`;
+    hideSvg = true;
+  }
 
   const handleClick = async () => {
     const isDataAlreadyLoaded = inputState.getState().isDataAlreadyLoaded;
@@ -83,7 +92,7 @@ const ExcelPanel = () => {
                 className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 <img
-                  className="h-[205px] w-[250px] outline outline-1 outline-gray-300"
+                  className="h-[205px] w-[250px] outline-1 outline-gray-300"
                   alt={step.alt}
                   src={step.image}
                 />
@@ -117,17 +126,17 @@ const ExcelPanel = () => {
                       id="ExcelT2LineContainer"
                       className="flex flex-row justify-center items-center h-full w-full gap-3"
                     >
-                      <svg
-                        id="ExcelT2SvgContainer"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                        className="rotate-180  h-[17px] w-[17px] fill-current"
-                      >
-                        <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
-                      </svg>
-                      <div className="font-sans text-sm font-bold">
-                        {t('Load Type 2 XLSX File')}
-                      </div>
+                      {hideSvg ? null : (
+                        <svg
+                          id="ExcelT2SvgContainer"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          className="rotate-180  h-[17px] w-[17px] fill-current"
+                        >
+                          <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
+                        </svg>
+                      )}
+                      <div className="font-sans text-sm font-bold">{buttonText}</div>
                     </div>
                   </NewLoadButton>
                   <DownloadExampleT2 />

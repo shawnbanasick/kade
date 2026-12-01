@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import inputState from '../../GlobalState/inputState';
 import appState from '../../GlobalState/appState';
+import coreState from '../../GlobalState/coreState';
 
 import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
 import throwDataAlreadyLoadedInputErrorModal from '../ErrorChecking/throwDataAlreadyLoadedInputErrorModal';
@@ -13,6 +14,14 @@ const LoadExcelT1 = () => {
   const isLoadExcelT1ButtonGreen = inputState((state) => state.isLoadExcelT1ButtonGreen);
   const isDataAlreadyLoaded = inputState((state) => state.isDataAlreadyLoaded);
   const sortsLoaded = inputState((state) => state.sortsLoaded);
+  const numQsorts = coreState((state) => state.numQsorts);
+
+  let buttonText = t('Load Type 1 XLSX File');
+  let hideSvg = false;
+  if (isLoadExcelT1ButtonGreen && sortsLoaded) {
+    buttonText = `${t('Data Loaded')}: ${numQsorts} ${t('participants')}`;
+    hideSvg = true;
+  }
 
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
   const updateExtendedErrorMessage = inputState((state) => state.updateExtendedErrorMessage);
@@ -51,15 +60,17 @@ const LoadExcelT1 = () => {
         id="ExcelT1LineContainer"
         className="flex flex-row justify-center items-center h-full w-full gap-3"
       >
-        <svg
-          id="ExcelT1SvgContainer"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          className="rotate-180 h-[17px] w-[17px] fill-current"
-        >
-          <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
-        </svg>
-        <div className="font-sans text-sm font-bold">{t('Load Type 1 XLSX File')}</div>
+        {hideSvg ? null : (
+          <svg
+            id="ExcelT1SvgContainer"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 20 20"
+            className="rotate-180 h-[17px] w-[17px] fill-current"
+          >
+            <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
+          </svg>
+        )}
+        <div className="font-sans text-sm font-bold">{buttonText}</div>
       </div>
     </NewLoadButton>
   );

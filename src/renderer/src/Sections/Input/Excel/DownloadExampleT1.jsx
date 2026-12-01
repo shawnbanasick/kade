@@ -33,7 +33,7 @@ const DownloadExampleT1 = () => {
 
   return (
     <NewLoadButton
-      className={`w-87.5 h-18.75 rounded-lg bg-[#F0F0F0] hover:bg-[#E0E0E0] active:bg-[#D0D0D0]`}
+      className={`w-87.5 h-18.75 rounded-lg bg-[#ffffff] outline-2 outline-gray-400`}
       onClick={handleClick}
     >
       <div
