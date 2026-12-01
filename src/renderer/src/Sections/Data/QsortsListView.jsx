@@ -118,7 +118,7 @@ export default function QSortViewer(props) {
             onClick={() => scrollToParticipant(i)}
             title={p.unforced ? 'Unforced sort' : undefined}
           >
-            {p.name}
+            {`${i + 1}. ${p.name}`}
           </button>
         ))}
       </nav>
@@ -136,7 +136,7 @@ export default function QSortViewer(props) {
           >
             <h2 className="mb-3 flex flex-wrap items-baseline gap-3 text-2xl font-bold">
               <span className={`-ml-1.5 rounded px-1.5 ${p.unforced ? FLAG_COLORS : ''}`}>
-                {p.name}
+                {`${i + 1}. ${p.name}`}
               </span>
               {p.unforced && (
                 <span className="rounded-full border border-amber-400 bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-900 dark:border-amber-700 dark:bg-amber-900/50 dark:text-amber-200">
