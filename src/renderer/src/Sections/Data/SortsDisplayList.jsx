@@ -9,7 +9,7 @@ const SortsDisplayList = (props) => {
           return (
             <div key={uuidv4()}>
               <h3 className="font-bold whitespace-pre" key={listValue['key']}>
-                {props.respondentNames[index]}
+                {`${index + 1}. ${props.respondentNames[index]}`}
               </h3>
               {listValue['sortArray'].map(function (item, index2) {
                 if (index2 === 0) {
