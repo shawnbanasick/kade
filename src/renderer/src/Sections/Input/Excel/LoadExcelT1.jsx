@@ -1,19 +1,24 @@
-import parseExcelType1 from './parseExcelType1';
+import { useTranslation } from 'react-i18next';
+
+import inputState from '../../GlobalState/inputState';
+import appState from '../../GlobalState/appState';
+
 import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
 import throwDataAlreadyLoadedInputErrorModal from '../ErrorChecking/throwDataAlreadyLoadedInputErrorModal';
 import NewLoadButton from '../../../Utils/NewLoadButton';
-import inputState from '../../GlobalState/inputState';
-import { useTranslation } from 'react-i18next';
+import parseExcelType1 from './parseExcelType1';
 
 const LoadExcelT1 = () => {
   const { t } = useTranslation();
   const isLoadExcelT1ButtonGreen = inputState((state) => state.isLoadExcelT1ButtonGreen);
   const isDataAlreadyLoaded = inputState((state) => state.isDataAlreadyLoaded);
+  const sortsLoaded = inputState((state) => state.sortsLoaded);
+
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
   const updateExtendedErrorMessage = inputState((state) => state.updateExtendedErrorMessage);
   const updateErrorStackTrace = inputState((state) => state.updateErrorStackTrace);
   const updateShowErrorMessageBar = inputState((state) => state.updateShowErrorMessageBar);
-  const sortsLoaded = inputState((state) => state.sortsLoaded);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const handleClick = async () => {
     // check to see if data loaded and correlations started - true ==> throw error
@@ -25,6 +30,7 @@ const LoadExcelT1 = () => {
         if (!excelData) return; // user cancelled the dialog
         parseExcelType1(excelData);
         revertLoadButtonsColors('excelT1');
+        updateColorDataButton('bg-orange-button');
       } catch (error) {
         // catch unknown input error
         console.error('Error loading Excel Type 1 file:', error);

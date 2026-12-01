@@ -84,7 +84,7 @@ const ExportQuinceData = () => {
         id="NetlifyButton"
         onClick={handleOnclick}
         disabled={isDisabled}
-        className={`min-w-[120px] ${isActive ? 'bg-primary-button' : 'bg-gray-300 outline outline-1 outline-gray-400'}`}
+        className={`min-w-[120px] ${isActive ? 'bg-primary-button' : 'bg-orange-300 outline-1 outline-gray-400'}`}
       >
         {t('Export Quince Data')}
       </GeneralButton>

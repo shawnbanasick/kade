@@ -1,5 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import inputState from '../GlobalState/inputState';
+import appState from '../GlobalState/appState';
+
 import DownloadExampleT1 from './Excel/DownloadExampleT1';
 import DownloadExampleT2 from './Excel/DownloadExampleT2';
 import excel1 from '../../Sections/images/Excel1.png';
@@ -7,7 +11,6 @@ import excel2 from '../../Sections/images/Excel2.png';
 import LoadExcelT1 from './Excel/LoadExcelT1';
 import parseExcelType2 from './Excel/parseExcelType2';
 import NewLoadButton from '../../Utils/NewLoadButton';
-import inputState from '../GlobalState/inputState';
 import revertLoadButtonsColors from './DemoData/revertLoadButtonsColors';
 
 const ExcelPanel = () => {
@@ -29,9 +32,9 @@ const ExcelPanel = () => {
   ];
 
   const [isLoadExcelT2ButtonGreen, setIsLoadExcelT2ButtonGreen] = useState(false);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const handleClick = async () => {
-    console.log('LoadExcelT2 button clicked');
     const isDataAlreadyLoaded = inputState.getState().isDataAlreadyLoaded;
     if (isDataAlreadyLoaded) {
       throwDataAlreadyLoadedInputErrorModal();
@@ -42,6 +45,7 @@ const ExcelPanel = () => {
         parseExcelType2(excelData);
         revertLoadButtonsColors('excelT2');
         setIsLoadExcelT2ButtonGreen(true);
+        updateColorDataButton('bg-orange-button');
       } catch (error) {
         // catch unknown input error
         console.log('Error in ExcelPanel handleClick:', error);

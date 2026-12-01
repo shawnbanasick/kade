@@ -3,6 +3,7 @@ import Papa from 'papaparse';
 import { useTranslation } from 'react-i18next';
 
 import inputState from '../../GlobalState/inputState';
+import appState from '../../GlobalState/appState';
 
 import throwDataAlreadyLoadedInputErrorModal from '../ErrorChecking/throwDataAlreadyLoadedInputErrorModal';
 import NewLoadButton from '../../../Utils/NewLoadButton';
@@ -15,12 +16,14 @@ const LoadQuinceQsorts = () => {
   const isLoadQuinceQsortsButtonGreen = inputState((state) => state.isLoadQuinceQsortsButtonGreen);
   const isDataAlreadyLoaded = inputState((state) => state.isDataAlreadyLoaded);
   const numQuinceQsortsLoaded = inputState((state) => state.numQuinceQsortsLoaded);
-  const updateNumQuinceQsortsLoaded = inputState((state) => state.updateNumQuinceQsortsLoaded);
   const isQuinceQsortImportButtonDisabled = inputState(
     (state) => state.isQuinceQsortImportButtonDisabled
   );
+
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
+  const updateNumQuinceQsortsLoaded = inputState((state) => state.updateNumQuinceQsortsLoaded);
   const updateQuinceRawData = inputState((state) => state.updateQuinceRawData);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const [showErrorModal, setShowErrorModal] = useState(false);
 
@@ -47,6 +50,7 @@ const LoadQuinceQsorts = () => {
           processQuinceQsorts(cleanedData);
           updateNumQuinceQsortsLoaded(cleanedData.length);
           updateNotifyDataUploadSuccess(true);
+          updateColorDataButton('bg-orange-button');
         },
       });
     });

@@ -52,8 +52,8 @@ function Input() {
 
   const tabs = [
     {
-      title: 'KADE File',
-      content: <Excel3Panel />,
+      title: t('XLSX'),
+      content: <ExcelPanel />,
     },
     {
       title: 'Quince',
@@ -64,16 +64,16 @@ function Input() {
       content: <ManualPanel />,
     },
     {
-      title: t('XLSX'),
-      content: <ExcelPanel />,
-    },
-    {
       title: t('PQMethod'),
       content: <PQMethodPanel />,
     },
     {
       title: 'CSV',
       content: <CsvPanel />,
+    },
+    {
+      title: 'KADE File',
+      content: <Excel3Panel />,
     },
     {
       title: t('Demo Data'),
