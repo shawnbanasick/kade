@@ -1,10 +1,12 @@
-import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
-import numStatementsMatchErrorModal from '../ErrorChecking/numStatementsMatchErrorModal';
+import { useTranslation } from 'react-i18next';
+
 import coreState from '../../GlobalState/coreState';
 import appState from '../../GlobalState/appState';
 import inputState from '../../GlobalState/inputState';
+
+import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
+import numStatementsMatchErrorModal from '../ErrorChecking/numStatementsMatchErrorModal';
 import NewLoadButton from '../../../Utils/NewLoadButton';
-import { useTranslation } from 'react-i18next';
 
 const LoadPQMethodStaFile = () => {
   const { t } = useTranslation();
@@ -18,13 +20,13 @@ const LoadPQMethodStaFile = () => {
   const updateStatements = coreState((state) => state.updateStatements);
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateStatementsLoaded = inputState((state) => state.updateStatementsLoaded);
-  // const areQsortsLoaded = inputState((state) => state.areQsortsLoaded);
   const updateIsLoadPqmethodTextButtonButtonGreen = inputState(
     (state) => state.updateIsLoadPqmethodTextButtonButtonGreen
   );
   const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
   const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
   const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const processBlob = (data) => {
     let isNoError = true;
@@ -48,11 +50,14 @@ const LoadPQMethodStaFile = () => {
       revertLoadButtonsColors('pqmethod');
       // update state
       updateStatements(lines2);
-      updateStatementsLoaded(true);
-      updateNotifyDataUploadSuccess(true);
       updateIsLoadPqmethodTextButtonButtonGreen(true);
+      updateStatementsLoaded(true);
       updateAreStatementsLoaded(true);
 
+      if (areQsortsLoaded) {
+        updateColorDataButton('bg-orange-button');
+      }
+      updateNotifyDataUploadSuccess(areQsortsLoaded);
       updateIsInputButtonGreen(areQsortsLoaded);
       updateIsDataButtonGreen(areQsortsLoaded);
     }

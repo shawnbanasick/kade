@@ -1,16 +1,18 @@
+import i18n from 'i18next';
+import { useTranslation } from 'react-i18next';
+import cloneDeep from 'lodash/cloneDeep';
+
+import coreState from '../../GlobalState/coreState';
+import projectHistoryState from '../../GlobalState/projectHistoryState';
+import appState from '../../GlobalState/appState';
+import inputState from '../../GlobalState/inputState';
+
 import parsePQMethodFile from '../logic/parsePQMethodFile';
 import sortsDisplayText from '../logic/sortsDisplayText';
 import checkUniqueParticipantName from '../logic/checkUniqueParticipantNames';
 import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
 import numStatementsMatchErrorModal from '../ErrorChecking/numStatementsMatchErrorModal';
-import coreState from '../../GlobalState/coreState';
-import projectHistoryState from '../../GlobalState/projectHistoryState';
-import appState from '../../GlobalState/appState';
-import inputState from '../../GlobalState/inputState';
 import NewLoadButton from '../../../Utils/NewLoadButton';
-import { useTranslation } from 'react-i18next';
-import i18n from 'i18next';
-import cloneDeep from 'lodash/cloneDeep';
 
 const LoadPQMethodData = () => {
   const { t } = useTranslation();
@@ -49,6 +51,7 @@ const LoadPQMethodData = () => {
   const updateIsDataAlreadyLoaded = inputState((state) => state.updateIsDataAlreadyLoaded);
   const updateCsvErrorMessage1 = inputState((state) => state.updateCsvErrorMessage1);
   const updateShowCsvErrorModal = inputState((state) => state.updateShowCsvErrorModal);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const trans1 = i18n.t('Data have already been loaded and the analysis has started');
   const trans2 = i18n.t('To clear this analysis and restart the application');
@@ -102,13 +105,16 @@ const LoadPQMethodData = () => {
             updateDataOrigin('pqmethod');
 
             revertLoadButtonsColors('pqmethod');
-
-            updateNotifyDataUploadSuccess(true);
             updateAreQsortsLoaded(true);
             updateIsLoadPqmethodQsortsButtonGreen(true);
             updateIsInputButtonGreen(areStatementsLoaded);
             updateIsDataButtonGreen(areStatementsLoaded);
             updateIsDataAlreadyLoaded(true);
+
+            if (areStatementsLoaded) {
+              updateNotifyDataUploadSuccess(true);
+              updateColorDataButton('bg-orange-button');
+            }
           }
         };
 

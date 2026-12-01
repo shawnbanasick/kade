@@ -1,10 +1,12 @@
+import i18n from 'i18next';
+import { useTranslation } from 'react-i18next';
+
+import inputState from '../../GlobalState/inputState.js';
+import appState from '../../GlobalState/appState';
+
 import uploadMotivationalData from './uploadMotivationalData';
 import revertLoadButtonsColors from './revertLoadButtonsColors';
 import NewLoadButton from '../../../Utils/NewLoadButton';
-import inputState from '../../GlobalState/inputState.js';
-import appState from '../../GlobalState/appState';
-import { useTranslation } from 'react-i18next';
-import i18n from 'i18next';
 
 const LoadMotivationalData = () => {
   const { t } = useTranslation();
@@ -28,6 +30,9 @@ const LoadMotivationalData = () => {
   const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
   const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
   const updateIsDataAlreadyLoaded = inputState((state) => state.updateIsDataAlreadyLoaded);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
+
+  const buttonText = isLoadMotivationalButtonGreen ? t('Data Loaded') : t('Load Motivational');
 
   const handleClick = () => {
     if (isDataAlreadyLoaded) {
@@ -46,6 +51,7 @@ const LoadMotivationalData = () => {
       updateIsDataButtonGreen(true);
       updateIsDataAlreadyLoaded(true);
       updateIsLoadMotivationalButtonGreen(true);
+      updateColorDataButton('bg-orange-button');
     }
   };
 
@@ -58,14 +64,16 @@ const LoadMotivationalData = () => {
         onClick={handleClick}
       >
         <div className="flex flex-row justify-center items-center h-full w-full gap-3">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 20 20"
-            className="rotate-180 h-[17px] w-[17px] fill-current"
-          >
-            <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
-          </svg>
-          <div className="font-sans text-lg font-bold">{t('Load Motivational')}</div>
+          {isLoadMotivationalButtonGreen ? null : (
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              className="rotate-180 h-[17px] w-[17px] fill-current"
+            >
+              <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
+            </svg>
+          )}
+          <div className="font-sans text-lg font-bold">{buttonText}</div>
         </div>
       </NewLoadButton>
     </div>

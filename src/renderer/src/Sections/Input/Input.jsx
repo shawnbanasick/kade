@@ -27,7 +27,7 @@ function Input() {
         {t("Click the orange '2. Data' tab to continue")}
       </div>,
       {
-        autoClose: false,
+        autoClose: true,
         position: 'bottom-right',
         closeOnClick: true,
         draggable: true,
