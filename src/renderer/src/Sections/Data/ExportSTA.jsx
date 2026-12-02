@@ -17,10 +17,28 @@ const ExportStaButton = () => {
       statementsString += statement + '\n';
     });
 
-    const blob = new Blob([statementsString], {
+    const dataContent = {
+      projectName,
+      type: 'staDownload',
+      data: statementsString,
+    };
+
+    const newBlob = new Blob([JSON.stringify(dataContent)], {
       type: 'text/plain;charset=ascii',
     });
-    FileSaver.saveAs(blob, `${projectName.substring(0, 8)}.STA`);
+    // FileSaver.saveAs(blob, `${projectName.substring(0, 8)}.STA`);
+
+    const arrayBuffer = await new Response(newBlob).arrayBuffer();
+
+    try {
+      // const buffer = new Uint8Array(data).buffer;
+      window.bridge.sendLargeData('large-data', arrayBuffer, 'path');
+
+      // const result = await window.electronAPI.saveDocx(docxContent.buffer, filepath);
+      // console.log(result);
+    } catch (error) {
+      console.error('Failed to save file:', error);
+    }
   };
 
   return (

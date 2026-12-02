@@ -3,15 +3,44 @@ import Papa from 'papaparse';
 import { useTranslation } from 'react-i18next';
 
 import inputState from '../../GlobalState/inputState';
+import appState from '../../GlobalState/appState';
 
 import NewLoadButton from '../../../Utils/NewLoadButton';
 import processCsvQsorts from './processCsvQsorts';
 import csvCheckForUnforced from '../ErrorChecking/csvCheckForUnforced';
 
+function getValueType(value) {
+  const str = String(value ?? '').trim();
+  if (str === '') return 'empty';
+  if (!Number.isNaN(Number(str))) return 'number';
+  return 'string';
+}
+
+function hasHeaderRow(rows) {
+  if (!Array.isArray(rows) || rows.length < 3) return false;
+  const row0 = rows[0];
+  const row1 = rows[1];
+  // Need at least 4 columns total (col 1 at index 0 + three data cols at indices 1, 2, 3)
+  if (row0.length < 4 || row1.length < 4 || row2.length < 4) return false;
+  // Check the first five data columns (skip index 0, and look at indices 1, 2, and 3)
+  for (let i = 1; i <= 5; i++) {
+    // Get the value types for the header row and the first data row
+    const type0 = getValueType(row0[i]);
+    const type1 = getValueType(row1[i]);
+    // Header should be "string" while data row should be "number"
+    if (type0 !== 'string' || type1 !== 'number') {
+      return false;
+    }
+  }
+  return true;
+}
+
 const LoadCsvQsorts = (props) => {
   const { t } = useTranslation();
   const isLoadCsvQsortsButtonGreen = inputState((state) => state.isLoadCsvQsortsButtonGreen);
   const numCsvQsortsLoaded = inputState((state) => state.numCsvQsortsLoaded);
+  const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const [showErrorModal, setShowErrorModal] = useState(false);
 
@@ -45,10 +74,13 @@ const LoadCsvQsorts = (props) => {
       window.bridge.csvData((event, csvData) => {
         const { isPatternInputComplete, updateNumCsvQsortsLoaded } = inputState.getState();
         // parse file
-        const parsedFile = Papa.parse(csvData, { skipEmptyLines: true });
+        const parsedFile = Papa.parse(csvData, { skipEmptyLines: true, header: false });
         const lines3 = parsedFile.data;
-        // remove the first (header) line
-        lines3.shift();
+
+        if (hasHeaderRow([...lines3])) {
+          lines3.shift(); // Remove the header row if it exists
+        }
+
         const lines4a = JSON.parse(JSON.stringify(lines3)); // Deep copy to avoid mutation
         const lines4 = [lines4a].map((row) => row.splice(1)); // Trim whitespace from each cell
         // isPatternInputComplete is a stand in for checking if the user has selected "forced" or "unforced" in the radio button. If they have selected "unforced", we need to check for unforced Q sorts in the data and throw an error if any are found.
@@ -69,9 +101,10 @@ const LoadCsvQsorts = (props) => {
     }
   };
 
-  const buttonText = isLoadCsvQsortsButtonGreen
-    ? `${t('Data records imported:')} ${numCsvQsortsLoaded} `
-    : t('Load CSV File');
+  const buttonText =
+    isLoadCsvQsortsButtonGreen && isLoadCsvQsortsButtonGreen
+      ? `${t('Data records imported:')} ${numCsvQsortsLoaded} `
+      : t('Load CSV File');
 
   return (
     <>

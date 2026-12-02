@@ -24,6 +24,16 @@ const LoadPQMethodData = () => {
   const areStatementsLoaded = inputState((state) => state.areStatementsLoaded);
   const statementsLoaded = inputState((state) => state.statementsLoaded);
   const statements = coreState((state) => state.statements);
+  const numQsorts = coreState((state) => state.numQsorts) || 0;
+
+  const buttonText = isLoadPqmethodQsortsButtonGreen
+    ? `${numQsorts} ${t('participants loaded')}`
+    : t('Load DAT File');
+
+  let hideSvg = false;
+  if (isLoadPqmethodQsortsButtonGreen && numQsorts > 0) {
+    hideSvg = true;
+  }
 
   const updateShowErrorMessageBar = inputState((state) => state.updateShowErrorMessageBar);
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
@@ -142,10 +152,11 @@ const LoadPQMethodData = () => {
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 20 20"
           className="rotate-180 h-[17px] w-[17px] fill-current"
+          style={{ display: hideSvg ? 'none' : 'block' }}
         >
           <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
         </svg>
-        <div className="font-sans text-lg font-bold">{t('Load DAT File')}</div>
+        <div className="font-sans text-lg font-bold">{buttonText}</div>
       </div>
     </NewLoadButton>
   );

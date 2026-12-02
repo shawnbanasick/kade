@@ -1,5 +1,9 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import coreState from '../GlobalState/coreState';
+import inputState from '../GlobalState/inputState';
+
 import StatementsList from './StatementsList';
 import QsortsPatternList from './QsortsPatternList';
 import ParticipantsQsortsGrid from './ParticipantQsortsGrid';
@@ -10,13 +14,12 @@ import DisplayDataSortsGridButton from './DisplayDataSortsGridButton';
 import DisplayDataQsortsButton from './DisplayDataQsortsButton';
 import DisplayDataListButton from './DisplayDataListButton';
 import generateDisplaySortMaps from './Databook/generateDisplaySortMaps';
-import SortsDisplayList from './SortsDisplayList';
-import DatFileButton from './ExportDAT';
-import StaFileButton from './ExportSTA';
-import coreState from '../GlobalState/coreState';
-import inputState from '../GlobalState/inputState';
 import dataDisplayState from '../GlobalState/dataDisplayState';
 import QsortsListView from './QsortsListView';
+import SortsDisplayList from './SortsDisplayList';
+
+import StaFileButton from './ExportSTA';
+import DatFileButton from './ExportDAT';
 
 /* -------------------------------------------------------------------------- */
 /*  Panels                                                                    */

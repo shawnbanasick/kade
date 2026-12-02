@@ -17,6 +17,7 @@ if (process.contextIsolated) {
       openXmlFileConfig: () => ipcRenderer.send('dialog:openXmlFileConfig'),
       openXmlFileStatements: () => ipcRenderer.send('dialog:openXmlFileStatements'),
       openQuinceSortFile: () => ipcRenderer.send('dialog:openQuinceSortFile'),
+
       saveImgFile: () => ipcRenderer.send('showSaveDialogSync'),
       saveSVG: (imgContent, filePath) => ipcRenderer.invoke('save-svg', imgContent, filePath),
       savePNG: (imgContent, filePath) => ipcRenderer.invoke('save-png', imgContent, filePath),

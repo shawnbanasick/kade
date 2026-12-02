@@ -24,10 +24,30 @@ const ExportDatButton = () => {
       respondentNames
     );
 
-    var blob = new Blob([datString], {
+    console.log('datString', JSON.stringify(datString));
+
+    const dataContent = {
+      projectName,
+      type: 'datDownload',
+      data: datString,
+    };
+
+    var newBlob = new Blob([JSON.stringify(dataContent)], {
       type: 'text/plain;charset=ascii',
     });
-    FileSaver.saveAs(blob, `${projectName.substring(0, 8)}.DAT`);
+
+    const arrayBuffer = await new Response(newBlob).arrayBuffer();
+
+    try {
+      // const buffer = new Uint8Array(data).buffer;
+      window.bridge.sendLargeData('large-data', arrayBuffer, 'path');
+
+      // const result = await window.electronAPI.saveDocx(docxContent.buffer, filepath);
+      // console.log(result);
+    } catch (error) {
+      console.error('Failed to save file:', error);
+    }
+    // FileSaver.saveAs(blob, `${projectName.substring(0, 8)}.DAT`);
   };
 
   return (

@@ -2,9 +2,7 @@ import coreState from '../../GlobalState/coreState';
 import appState from '../../GlobalState/appState';
 import inputState from '../../GlobalState/inputState';
 import projectHistoryState from '../../GlobalState/projectHistoryState';
-// import getInputState from '../../GlobalState/getInputState';
 import sortsDisplayText from '../logic/sortsDisplayText';
-import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
 import filterLines from './filterLines';
 import createMainDataObjectArray from './createMainDataObjectArray';
 import calcMultiplierArray from './calcMultiplierArray';
@@ -19,14 +17,13 @@ const processCsvQsorts = (lines3) => {
   // ERROR CHECK 1 - no sorts in file
   if (lines3.length < 2) {
     // throw new Error("Can't find any Q sorts in the file!");
-    inputState.setState({ showErrorMessageBar: true });
-    inputState.setState({ errorMessage: "Can't find any Q sorts in the file!" });
+    inputState.setState({ errorMessage: 'No Q sorts in the file!' });
     inputState.setState({ errorStackTrace: "Error in 'processCsvQsorts' function." });
     inputState.setState({
       extendedErrorMessage:
         'KADE was unable to find any Q sorts listed in the selected file. Please check the file and try again.',
     });
-    return;
+    throw new Error('No Q sorts in the file!');
   }
 
   // remove empty arrays
@@ -36,14 +33,16 @@ const processCsvQsorts = (lines3) => {
   const numberSorts = lines2.length;
 
   // calc to remove empty "" strings from array below
-  let maxLength;
   if (lines2.length < 1) {
-    throwErrorTemplate(
-      'unable to load file data',
-      "Couldn't find sorts data - confirm that data begins in row 1, column 1",
-      "error in 'processCsvQsorts'"
+    inputState.setState({ errorMessage: 'Unable to load Q sorts from the file' });
+    inputState.setState({ errorStackTrace: 'Confirm that data begins in row 1, column 1' });
+    inputState.setState({
+      extendedErrorMessage:
+        'KADE was unable to find any Q sorts listed in the selected file. Please check the file and try again.',
+    });
+    throw new Error(
+      'Unable to load Q sorts from the file. Confirm that data begins in row 1, column 1'
     );
-    return null;
   }
 
   // todo - check if other data import methods check to see if min value is above zero
@@ -82,6 +81,7 @@ const processCsvQsorts = (lines3) => {
     inputState.setState({ isLoadCsvQsortsButtonGreen: true });
     inputState.setState({ isDataAlreadyLoaded: areStatementsLoaded });
     appState.setState({ isInputButtonGreen: areStatementsLoaded });
+    appState.setState({ colorDataButton: 'bg-orange-button' });
     appState.setState({ isDataButtonGreen: areStatementsLoaded });
   }
 };

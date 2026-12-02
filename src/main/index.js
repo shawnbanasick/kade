@@ -36,6 +36,8 @@ import createQuinceOtherResultsFile from './quinceLogic/createQuinceOtherResults
 import createResultsZipFile from './zipLogic/createResultsZipFile';
 import createKadeZipManualFile from './zipLogic/createKadeZipManualFile';
 import createKadeJsonManualFile from './jsonLogic/createKadeJsonManualFile';
+import createStaFile from './pqMethodLogic/createStaFile';
+import createDatFile from './pqMethodLogic/createDatFile';
 
 const fs = require('fs');
 
@@ -310,6 +312,12 @@ if (!gotTheLock) {
             break;
           case 'kade-json-manual':
             await createKadeJsonManualFile(dataContent);
+            break;
+          case 'staDownload':
+            await createStaFile(dataContent);
+            break;
+          case 'datDownload':
+            await createDatFile(dataContent);
             break;
 
           default:

@@ -66,9 +66,10 @@ const LoadCsvStatements = () => {
     });
   };
 
-  const buttonText = areStatementsLoaded
-    ? `${t('Statements imported:')} ${numStatements} `
-    : t('Load TXT File');
+  const buttonText =
+    areStatementsLoaded && isLoadCsvTextButtonGreen
+      ? `${t('Statements imported:')} ${numStatements} `
+      : t('Load TXT File');
 
   return (
     <NewLoadButton
