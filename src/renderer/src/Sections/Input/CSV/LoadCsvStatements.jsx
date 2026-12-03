@@ -1,4 +1,3 @@
-import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
 import throwNoStatementsInputErrorModal from '../ErrorChecking/throwNoStatementsInputErrorModal';
 import NewLoadButton from '../../../Utils/NewLoadButton';
 import { useTranslation } from 'react-i18next';
@@ -15,14 +14,14 @@ const LoadCsvStatements = () => {
   const numStatements = coreState((state) => state.numStatements); // <-- persisted count
   const updateNumStatements = coreState((state) => state.updateNumStatements);
   const updateStatementsLoaded = inputState((state) => state.updateStatementsLoaded);
-  // const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
   const areStatementsLoaded = inputState((state) => state.areStatementsLoaded); // <-- statements, not qsorts
+
   const updateIsLoadCsvTextButtonGreen = inputState(
     (state) => state.updateIsLoadCsvTextButtonGreen
   );
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const processBlob = (data) => {
     // split into lines
@@ -39,21 +38,9 @@ const LoadCsvStatements = () => {
       updateIsLoadCsvTextButtonGreen(true);
       setTimeout(() => {
         // updateNotifyDataUploadSuccess(true);
-        updateIsInputButtonGreen(areQsortsLoaded);
-        updateIsDataButtonGreen(areQsortsLoaded);
+        updateColorDataButton('bg-primary-button');
+        updateColorImportButton('bg-primary-button');
       }, 50);
-
-      /*
-        coreState.statements = lines2;
-        coreState.numStatements = lines2.length;
-        inputState.statementsLoaded = true;
-        inputState.notifyDataUploadSuccess = true;
-        inputState.areStatementsLoaded = true;
-        inputState.statementsLoaded = true;
-        inputState.isLoadJsonTextButtonGreen = true;
-        appState.isInputButtonGreen = areQsortsLoaded;
-        appState.isDataButtonGreen = areQsortsLoaded;
-        */
     } else {
       throwNoStatementsInputErrorModal(`Can't find any statements in the file!`);
     }

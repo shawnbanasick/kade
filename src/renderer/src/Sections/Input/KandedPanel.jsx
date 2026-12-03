@@ -13,7 +13,7 @@ const KandedPanel = () => {
 
   return (
     <div id="KandedPanelContainer" className="flex flex-col h-full overflow-y-auto pb-10">
-      <div id="ExcelKadeDataWindow">
+      <div id="ExcelKadeDataWindow" className="pt-3">
         <div className="text-4xl mt-2 mb-10">{t('KADE Excel File Input')}</div>
 
         <div

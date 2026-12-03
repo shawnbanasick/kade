@@ -53,10 +53,6 @@ const createKKadeZipManualFile = async (dataContent) => {
       defaultPath: nameFile,
     });
 
-    // if (!canceled || !filePath) {
-    //   return 'cancelled';
-    // }
-
     if (!canceled && filePath) {
       await fs.promises.writeFile(filePath, zipContent, { encoding: 'binary' });
       dialog.showMessageBoxSync({

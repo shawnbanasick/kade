@@ -30,9 +30,9 @@ const LoadIpadSurveyData = () => {
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
   const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
   const updateIsDataAlreadyLoaded = inputState((state) => state.updateIsDataAlreadyLoaded);
+
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const handleClick = () => {
@@ -49,10 +49,9 @@ const LoadIpadSurveyData = () => {
       updateNotifyDataUploadSuccess(true);
       updateAreStatementsLoaded(true);
       updateAreQsortsLoaded(true);
-      updateIsInputButtonGreen(true);
-      updateIsDataButtonGreen(true);
       updateIsDataAlreadyLoaded(true);
       updateColorDataButton('bg-orange-button');
+      updateColorImportButton('bg-primary-button');
     }
   };
 

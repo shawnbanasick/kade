@@ -175,7 +175,7 @@ export default function QSortDataEntry() {
   const notice = inputState((state) => state.notice);
   const actionError = inputState((state) => state.actionError);
 
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
   const updateActionError = inputState((state) => state.updateActionError);
   const updateMode = inputState((state) => state.updateMode);
   const updateSelectedName = inputState((state) => state.updateSelectedName);
@@ -184,7 +184,7 @@ export default function QSortDataEntry() {
   const updateDraftFreeCols = inputState((state) => state.updateDraftFreeCols);
   const updateShowDelete = inputState((state) => state.updateShowDelete);
   const updateDeleteText = inputState((state) => state.updateDeleteText);
-  const updateIoMessage = inputState((state) => state.updateIoMessage);
+  // const updateIoMessage = inputState((state) => state.updateIoMessage);
   const updateDraftStmtText = inputState((state) => state.updateDraftStmtText);
   const updateDownloadZipBtnColor = inputState((state) => state.updateDownloadZipBtnColor);
   const updateDownloadJsonBtnColor = inputState((state) => state.updateDownloadJsonBtnColor);
@@ -671,7 +671,7 @@ export default function QSortDataEntry() {
       },
     ]);
     updateColorDataButton('bg-orange-button');
-    updateIsInputButtonGreen(true);
+    updateColorImportButton('bg-primary-button');
   };
 
   // Backup of every project in one file
@@ -816,7 +816,7 @@ export default function QSortDataEntry() {
 
   return (
     <div id="manualPanel" className="overflow-y-auto h-full mb-10 pb-8">
-      <div className="mx-auto max-w-[1324px] space-y-8 p-6 text-slate-800">
+      <div className="max-w-[1324px] space-y-8 pt-2 text-slate-800">
         <header>
           <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
             {t('Q Sort Data Entry')}

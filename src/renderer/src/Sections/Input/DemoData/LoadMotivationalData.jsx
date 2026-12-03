@@ -27,10 +27,10 @@ const LoadMotivationalData = () => {
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
   const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
   const updateIsDataAlreadyLoaded = inputState((state) => state.updateIsDataAlreadyLoaded);
+
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const buttonText = isLoadMotivationalButtonGreen ? t('Data Loaded') : t('Load Motivational');
 
@@ -47,10 +47,10 @@ const LoadMotivationalData = () => {
       updateNotifyDataUploadSuccess(true);
       updateAreStatementsLoaded(true);
       updateAreQsortsLoaded(true);
-      updateIsInputButtonGreen(true);
-      updateIsDataButtonGreen(true);
       updateIsDataAlreadyLoaded(true);
+
       updateIsLoadMotivationalButtonGreen(true);
+      updateColorImportButton('bg-primary-button');
       updateColorDataButton('bg-orange-button');
     }
   };

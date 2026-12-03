@@ -23,11 +23,9 @@ const LoadLipsetData = () => {
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
   const updateExtendedErrorMessage = inputState((state) => state.updateExtendedErrorMessage);
   const updateErrorStackTrace = inputState((state) => state.updateErrorStackTrace);
-  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
-  // app state
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const handleClick = () => {
     const trans1 = i18n.t('Data have already been loaded and the analysis has started');
@@ -47,8 +45,7 @@ const LoadLipsetData = () => {
       updateIsLoadLipsetButtonGreen(true);
       updateIsDataAlreadyLoaded(true);
       updateNotifyDataUploadSuccess(true);
-      updateIsInputButtonGreen(true);
-      updateIsDataButtonGreen(true);
+      updateColorImportButton('bg-primary-button');
       updateColorDataButton('bg-orange-button');
     }
   };

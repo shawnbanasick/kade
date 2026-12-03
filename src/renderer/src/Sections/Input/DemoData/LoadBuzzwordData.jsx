@@ -30,13 +30,12 @@ const LoadBuzzwordData = () => {
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
   const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
   const updateIsDataAlreadyLoaded = inputState((state) => state.updateIsDataAlreadyLoaded);
   const updateIsLoadBuzzwordsButtonGreen = inputState(
     (state) => state.updateIsLoadBuzzwordsButtonGreen
   );
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const handleClick = () => {
     if (isDataAlreadyLoaded) {
@@ -51,10 +50,10 @@ const LoadBuzzwordData = () => {
       updateNotifyDataUploadSuccess(true);
       updateAreStatementsLoaded(true);
       updateAreQsortsLoaded(true);
-      updateIsInputButtonGreen(true);
-      updateIsDataButtonGreen(true);
-      updateColorDataButton('bg-orange-button');
       updateIsDataAlreadyLoaded(true);
+
+      updateColorImportButton('bg-primary-button');
+      updateColorDataButton('bg-orange-button');
     }
   };
 

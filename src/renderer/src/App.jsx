@@ -86,18 +86,31 @@ const App = () => {
   const viewLicense = appState((state) => state.viewLicense);
   const viewStructure = appState((state) => state.viewStructure);
 
-  const isDataButtonGreen = appState((state) => state.isDataButtonGreen);
-  const hasDataBeenConfirmed = appState((state) => state.hasDataBeenConfirmed);
-  const showUpdateModal = appState((state) => state.showUpdateModal);
-  const isInputButtonGreen = appState((state) => state.isInputButtonGreen);
-  const isCorrelationsButtonGreen = appState((state) => state.isCorrelationsButtonGreen);
-  const isFactorsButtonGreen = appState((state) => state.isFactorsButtonGreen);
-  const isRotationButtonGreen = appState((state) => state.isRotationButtonGreen);
-  const isLoadingsButtonGreen = appState((state) => state.isLoadingsButtonGreen);
-  const isOutputButtonGreen = appState((state) => state.isOutputButtonGreen);
-  const isStructureButtonGreen = appState((state) => state.isStructureButtonGreen);
-  const sortsLoaded = inputState((state) => state.sortsLoaded);
+  // const isInputButtonGreen = appState((state) => state.isInputButtonGreen);
+  // const isDataButtonGreen = appState((state) => state.isDataButtonGreen);
+  // const isCorrelationsButtonGreen = appState((state) => state.isCorrelationsButtonGreen);
+  // const isStructureButtonGreen = appState((state) => state.isStructureButtonGreen);
+  // const isFactorsButtonGreen = appState((state) => state.isFactorsButtonGreen);
+  // const isRotationButtonGreen = appState((state) => state.isRotationButtonGreen);
+  // const isLoadingsButtonGreen = appState((state) => state.isLoadingsButtonGreen);
+  // const isOutputButtonGreen = appState((state) => state.isOutputButtonGreen);
+
+  const colorImportButton = appState((state) => state.colorImportButton);
   const colorDataButton = appState((state) => state.colorDataButton);
+  const colorCorrelationsButton = appState((state) => state.colorCorrelationsButton);
+  const colorStructureButton = appState((state) => state.colorStructureButton);
+  const colorFactorsButton = appState((state) => state.colorFactorsButton);
+  const colorRotationButton = appState((state) => state.colorRotationButton);
+  const colorLoadingsButton = appState((state) => state.colorLoadingsButton);
+  const colorResultsButton = appState((state) => state.colorResultsButton);
+
+  const updateColorCorrelationsButton = appState((state) => state.updateColorCorrelationsButton);
+  const updateColorStructureButton = appState((state) => state.updateColorStructureButton);
+
+  const showUpdateModal = appState((state) => state.showUpdateModal);
+
+  const hasDataBeenConfirmed = appState((state) => state.hasDataBeenConfirmed);
+  const sortsLoaded = inputState((state) => state.sortsLoaded);
 
   const updateViewAttribution = appState((state) => state.updateViewAttribution);
   const updateViewData = appState((state) => state.updateViewData);
@@ -119,6 +132,7 @@ const App = () => {
   // const updateVersion = appState.updateVersion;
 
   // get button colors
+  /*
   const inputButtonColor = isInputButtonGreen ? 'bg-primary-button' : 'bg-grey-button';
   const correlationsButtonColor = isCorrelationsButtonGreen
     ? 'bg-primary-button'
@@ -134,6 +148,7 @@ const App = () => {
     hasDataBeenConfirmed,
     sortsLoaded
   );
+  */
 
   const handleClick = (target) => {
     updateViewAttribution(false);
@@ -164,6 +179,15 @@ const App = () => {
     }
     if (target === 'viewCorrelations') {
       updateViewCorrelations(true);
+      if (hasDataBeenConfirmed) {
+        updateColorCorrelationsButton('bg-primary-button');
+      }
+    }
+    if (target === 'viewStructure') {
+      updateViewStructure(true);
+      if (hasDataBeenConfirmed) {
+        updateColorStructureButton('bg-primary-button');
+      }
     }
     if (target === 'viewFactors') {
       updateViewFactors(true);
@@ -189,9 +213,6 @@ const App = () => {
     if (target === 'viewClearProject') {
       updateViewClearProject(true);
     }
-    if (target === 'viewStructure') {
-      updateViewStructure(true);
-    }
   };
 
   let showTopBar = false;
@@ -210,7 +231,7 @@ const App = () => {
             </button>
 
             <FileButton
-              className={`${inputButtonColor}`}
+              className={`${colorImportButton}`}
               active={viewInput}
               onClick={() => handleClick('viewInput')}
             >
@@ -224,42 +245,42 @@ const App = () => {
               <p className="title">{`2. ${t('Data')}`}</p>
             </FileButton>
             <FileButton
-              className={`${correlationsButtonColor}`}
+              className={`${colorCorrelationsButton}`}
               active={viewCorrelations}
               onClick={() => handleClick('viewCorrelations')}
             >
               <p className="title">{`3. ${t('Correlations')}`}</p>
             </FileButton>
             <FileButton
-              className={`${structureButtonColor}`}
+              className={`${colorStructureButton}`}
               active={viewStructure}
               onClick={() => handleClick('viewStructure')}
             >
               <p className="title">{`4. ${t('Structure')}`}</p>
             </FileButton>
             <FileButton
-              className={`${factorsButtonColor}`}
+              className={`${colorFactorsButton}`}
               active={viewFactors}
               onClick={() => handleClick('viewFactors')}
             >
               <p className="title">{`5. ${t('Factors')}`}</p>
             </FileButton>
             <FileButton
-              className={`${rotationButtonColor}`}
+              className={`${colorRotationButton}`}
               active={viewRotation}
               onClick={() => handleClick('viewRotation')}
             >
               <p className="title">{`6. ${t('Rotation')}`}</p>
             </FileButton>
             <FileButton
-              className={`${loadingsButtonColor}`}
+              className={`${colorLoadingsButton}`}
               active={viewLoadings}
               onClick={() => handleClick('viewLoadings')}
             >
               <p className="title">{`7. ${t('Loadings')}`}</p>
             </FileButton>
             <FileButton
-              className={`${outputButtonColor}`}
+              className={`${colorResultsButton}`}
               active={viewOutput}
               onClick={() => handleClick('viewOutput')}
             >

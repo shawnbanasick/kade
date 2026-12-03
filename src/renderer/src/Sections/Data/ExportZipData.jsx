@@ -22,6 +22,11 @@ const ExportZipDataButton = () => {
       respondentNames,
     };
 
+    const translationObject = {
+      dialogTitle: t('Export Zip Data Export'),
+      dialogMessage: t('File saved to:'),
+    };
+
     console.log('dataObject', JSON.stringify(mainDataObject, null, 2));
 
     const dataContent = {
