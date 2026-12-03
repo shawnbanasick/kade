@@ -51,6 +51,7 @@ const inputState = create(
 
     colorKadeZipImportButton: 'bg-grey-button',
     colorKadeResultsImportButton: 'bg-grey-button',
+    colorManualInputLoadDataButton: 'bg-orange-button',
 
     jsonParticipantId: [],
 
@@ -97,6 +98,8 @@ const inputState = create(
 
     ...manualInputState(set),
 
+    updateColorManualInputLoadDataButton: (inputValue) =>
+      set({ colorManualInputLoadDataButton: inputValue }),
     updateColorKadeZipImportButton: (inputValue) => set({ colorKadeZipImportButton: inputValue }),
     updateColorKadeResultsImportButton: (inputValue) =>
       set({ colorKadeResultsImportButton: inputValue }),
@@ -120,8 +123,8 @@ const inputState = create(
     updateIsQuinceQsortImportButtonDisabled: (inputValue) =>
       set({ isQuinceQsortImportButtonDisabled: inputValue }),
     updateNumQuinceQsortsLoaded: (inputValue) => set({ numQuinceQsortsLoaded: inputValue }),
-    updateIsQuinceQsortImportButtonDisabled: (inputValue) =>
-      set({ isQuinceQsortImportButtonDisabled: inputValue }),
+    // updateIsQuinceQsortImportButtonDisabled: (inputValue) =>
+    //   set({ isQuinceQsortImportButtonDisabled: inputValue }),
     updateQuinceForcedUnforcedState: (inputValue) => set({ quinceForcedUnforcedState: inputValue }),
     updateQuinceIdMethod: (inputValue) => set({ quinceIdMethod: inputValue }),
     updateInputActiveTab: (inputValue) => set({ inputActiveTab: inputValue }),

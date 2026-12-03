@@ -1,5 +1,4 @@
 import parseExcelType3 from './KandedLogic/parseExcelType3.js';
-import revertLoadButtonsColors from '../DemoData/revertLoadButtonsColors';
 import NewLoadButton from '../../../Utils/NewLoadButton';
 import inputState from '../../GlobalState/inputState';
 import appState from '../../GlobalState/appState';
@@ -9,14 +8,12 @@ import i18n from 'i18next';
 const LoadExcelT3 = () => {
   const { t } = useTranslation();
   // getState
-  const isLoadExcelT3ButtonGreen = inputState((state) => state.isLoadExcelT3ButtonGreen);
   const isDataAlreadyLoaded = inputState((state) => state.isDataAlreadyLoaded);
   const colorKadeResultsImportButton = inputState((state) => state.colorKadeResultsImportButton);
 
   const updateColorKadeResultsImportButton = inputState(
     (state) => state.updateColorKadeResultsImportButton
   );
-  const updateColorDataButton = appState((state) => state.updateColorDataButton);
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
   const updateExtendedErrorMessage = inputState((state) => state.updateExtendedErrorMessage);
   const updateErrorStackTrace = inputState((state) => state.updateErrorStackTrace);
@@ -25,8 +22,9 @@ const LoadExcelT3 = () => {
   const updateIsLoadExcelT3ButtonGreen = inputState(
     (state) => state.updateIsLoadExcelT3ButtonGreen
   );
-  // const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
+
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const handleClick = async () => {
     const trans1 = i18n.t('Data have already been loaded and the analysis has started');
@@ -47,6 +45,8 @@ const LoadExcelT3 = () => {
         parseExcelType3(excelData);
         updateNotifyDataUploadSuccess(true);
         updateColorKadeResultsImportButton('bg-primary-button');
+
+        updateColorImportButton('bg-primary-button');
         updateColorDataButton('bg-orange-button');
       } catch (error) {
         // catch unknown input error

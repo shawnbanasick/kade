@@ -56,12 +56,12 @@ const LoadPQMethodData = () => {
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
   // const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
   const updateIsDataAlreadyLoaded = inputState((state) => state.updateIsDataAlreadyLoaded);
   const updateCsvErrorMessage1 = inputState((state) => state.updateCsvErrorMessage1);
   const updateShowCsvErrorModal = inputState((state) => state.updateShowCsvErrorModal);
+
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const trans1 = i18n.t('Data have already been loaded and the analysis has started');
   const trans2 = i18n.t('To clear this analysis and restart the application');
@@ -117,13 +117,12 @@ const LoadPQMethodData = () => {
             revertLoadButtonsColors('pqmethod');
             updateAreQsortsLoaded(true);
             updateIsLoadPqmethodQsortsButtonGreen(true);
-            updateIsInputButtonGreen(areStatementsLoaded);
-            updateIsDataButtonGreen(areStatementsLoaded);
             updateIsDataAlreadyLoaded(true);
 
             if (areStatementsLoaded) {
               updateNotifyDataUploadSuccess(true);
               updateColorDataButton('bg-orange-button');
+              updateColorImportButton('bg-primary-button');
             }
           }
         };

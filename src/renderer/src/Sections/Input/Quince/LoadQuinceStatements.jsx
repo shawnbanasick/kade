@@ -32,8 +32,9 @@ const LoadQuinceStatements = () => {
     (state) => state.isQuinceStatementsXMLButtonGreen
   );
 
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
+  const areQsortsLoaded = inputState((state) => state.areQsortsLoaded);
 
   const processBlob = (data) => {
     const statements = parseStatements(data);
@@ -46,10 +47,11 @@ const LoadQuinceStatements = () => {
       updateIsQuinceStatementsXMLButtonGreen(true);
       setTimeout(() => {
         // read the *current* value, not a stale closure
-        const qsortsLoaded = inputState.getState().areQsortsLoaded;
         // updateNotifyDataUploadSuccess(true);
-        updateIsInputButtonGreen(qsortsLoaded);
-        updateIsDataButtonGreen(qsortsLoaded);
+        if (areQsortsLoaded) {
+          updateColorDataButton('bg-primary-button');
+          updateColorImportButton('bg-primary-button');
+        }
       }, 50);
     } else {
       throwNoStatementsInputErrorModal(`Can't find any statements in the file!`);

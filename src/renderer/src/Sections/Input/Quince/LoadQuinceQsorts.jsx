@@ -23,7 +23,10 @@ const LoadQuinceQsorts = () => {
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateNumQuinceQsortsLoaded = inputState((state) => state.updateNumQuinceQsortsLoaded);
   const updateQuinceRawData = inputState((state) => state.updateQuinceRawData);
+  const isPatternInputComplete = inputState((state) => state.isPatternInputComplete);
+
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const [showErrorModal, setShowErrorModal] = useState(false);
 
@@ -36,8 +39,6 @@ const LoadQuinceQsorts = () => {
         skipEmptyLines: true,
         complete: (results) => {
           const cleanedData = results.data.map((row) => parseQsortRecord(row));
-          // Read fresh state at the moment the data arrives
-          const { isPatternInputComplete, updateNumQuinceQsortsLoaded } = inputState.getState();
           // isPatternInputComplete is a stand in for checking if the user has selected "forced" or "unforced" in the radio button. If they have selected "unforced", we need to check for unforced Q sorts in the data and throw an error if any are found.
           if (isPatternInputComplete === false) {
             const passesTest = quinceCheckForUnforced(cleanedData);
@@ -49,8 +50,10 @@ const LoadQuinceQsorts = () => {
           updateQuinceRawData([...cleanedData]);
           processQuinceQsorts(cleanedData);
           updateNumQuinceQsortsLoaded(cleanedData.length);
+
           updateNotifyDataUploadSuccess(true);
           updateColorDataButton('bg-orange-button');
+          updateColorImportButton('bg-primary-button');
         },
       });
     });

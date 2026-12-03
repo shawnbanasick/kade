@@ -10,22 +10,18 @@ const LoadKadeZip = () => {
   const { t } = useTranslation();
 
   // getState
-  // const isLoadZipButtonGreen = inputState((state) => state.isLoadZipButtonGreen);
   const isDataAlreadyLoaded = inputState((state) => state.isDataAlreadyLoaded);
   const colorKadeZipImportButton = inputState((state) => state.colorKadeZipImportButton);
   const colorKadeResultsImportButton = inputState((state) => state.colorKadeResultsImportButton);
-  const updateColorDataButton = appState((state) => state.updateColorDataButton);
 
   const updateShowErrorMessageBar = inputState((state) => state.updateShowErrorMessageBar);
   const updateErrorMessage = inputState((state) => state.updateErrorMessage);
   const updateExtendedErrorMessage = inputState((state) => state.updateExtendedErrorMessage);
   const updateErrorStackTrace = inputState((state) => state.updateErrorStackTrace);
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
   const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
   const updateIsLoadExcelT3ButtonGreen = inputState(
     (state) => state.updateIsLoadExcelT3ButtonGreen
   );
-  const updateIsLoadZipButtonGreen = inputState((state) => state.updateIsLoadZipButtonGreen);
   const updateStatementsLoaded = inputState((state) => state.updateStatementsLoaded);
   const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
   const updateIsQsortPatternLoaded = inputState((state) => state.updateIsQsortPatternLoaded);
@@ -35,6 +31,9 @@ const LoadKadeZip = () => {
   const updateColorKadeResultsImportButton = inputState(
     (state) => state.updateColorKadeResultsImportButton
   );
+  const updateIsLoadZipButtonGreen = inputState((state) => state.updateIsLoadZipButtonGreen);
+  const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const trans1 = i18n.t('Data have already been loaded and the analysis has started');
   const trans2 = i18n.t('To clear this analysis and restart the application');
@@ -58,12 +57,11 @@ const LoadKadeZip = () => {
             logMessage: `Data loaded from ZIP file`,
             logType: 'csvInput',
           };
-          updateIsInputButtonGreen(true);
           updateNotifyDataUploadSuccess(true);
           updateIsLoadExcelT3ButtonGreen(true);
           updateColorKadeZipImportButton('bg-primary-button');
           updateColorDataButton('bg-orange-button');
-          // updateIsLoadZipButtonGreen(true);
+          updateColorImportButton('bg-primary-button');
 
           updateStatementsLoaded(true);
           updateAreQsortsLoaded(true);

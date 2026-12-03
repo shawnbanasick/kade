@@ -11,6 +11,7 @@ import projectHistoryState from '../GlobalState/projectHistoryState';
 import createMainDataObject from '../Input/Excel/excelLogic/createMainDataObject';
 import sortsDisplayText from '../Input/logic/sortsDisplayText';
 import createStatementNumArray from '../Input/Zip/createStatementNumArray';
+import NewLoadButton from '../../Utils/NewLoadButton';
 
 // ---------- Database ----------
 const db = new Dexie('QSortDB');
@@ -145,6 +146,7 @@ export default function QSortDataEntry() {
   const updateDraftDesign = inputState((state) => state.updateDraftDesign);
 
   const [analysisNote, setAnalysisNote] = useState(false);
+  const [isSelectDisabled, setIsSelectDisabled] = useState(false);
 
   const participantRef = useRef(null);
   const addBtnRef = useRef(null);
@@ -174,7 +176,13 @@ export default function QSortDataEntry() {
   const error = inputState((state) => state.error);
   const notice = inputState((state) => state.notice);
   const actionError = inputState((state) => state.actionError);
+  const colorManualInputLoadDataButton = inputState(
+    (state) => state.colorManualInputLoadDataButton
+  );
 
+  const updateColorManualInputLoadDataButton = inputState(
+    (state) => state.updateColorManualInputLoadDataButton
+  );
   const updateColorImportButton = appState((state) => state.updateColorImportButton);
   const updateActionError = inputState((state) => state.updateActionError);
   const updateMode = inputState((state) => state.updateMode);
@@ -425,7 +433,7 @@ export default function QSortDataEntry() {
       if (filledCount === 0) return updateError(t('Enter at least one statement number.'));
       if (expectedTotal > 0 && filledCount !== expectedTotal)
         return updateError(
-          `${t('Statements placed')} ${filledCount} / ${expectedTotal} . ${t('Every statement must be placed exactly once.')}`
+          `${t('Statements placed')}: ${filledCount} / ${expectedTotal} . ${t('Every statement must be placed exactly once.')}`
         );
     }
 
@@ -439,7 +447,7 @@ export default function QSortDataEntry() {
       if (
         diffs.length > 0 &&
         !window.confirm(
-          `This sort differs from the idealized pattern in: ${diffs.join(', ')}.${t('Do you want to save anyway?')}`
+          `This sort differs from the idealized pattern in: ${diffs.join(', ')}. ${t('Do you want to save anyway?')}`
         )
       )
         return;
@@ -672,6 +680,8 @@ export default function QSortDataEntry() {
     ]);
     updateColorDataButton('bg-orange-button');
     updateColorImportButton('bg-primary-button');
+    updateColorManualInputLoadDataButton('bg-primary-button');
+    setIsSelectDisabled(true);
   };
 
   // Backup of every project in one file
@@ -831,24 +841,25 @@ export default function QSortDataEntry() {
         {/* 1. New vs continue */}
         <section className="space-y-3">
           <h2 className="text-3xl font-medium">{t('Project')}</h2>
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center min-h-12 gap-4">
+            <label className="flex items-center gap-2 cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
               <input
                 type="radio"
-                className="accent-[#1E88E5]"
+                className="accent-[#1E88E5] disabled:cursor-not-allowed"
                 name="mode"
                 checked={mode === 'new'}
+                disabled={isSelectDisabled}
                 onChange={() => handleModeChange('new')}
               />
               Start a new project
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 cursor-pointer has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
               <input
                 type="radio"
-                className="accent-[#1E88E5]"
+                className="accent-[#1E88E5] disabled:cursor-not-allowed"
                 name="mode"
                 checked={mode === 'continue'}
-                disabled={projectNames.length === 0}
+                disabled={isSelectDisabled || projectNames.length === 0}
                 onChange={() => handleModeChange('continue')}
               />
               {t('Continue a project')}
@@ -860,6 +871,7 @@ export default function QSortDataEntry() {
               <select
                 className={inputBase}
                 value={selectedName}
+                disabled={isSelectDisabled}
                 onChange={(e) => {
                   updateSelectedName(e.target.value);
                   resetEntry();
@@ -880,21 +892,21 @@ export default function QSortDataEntry() {
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#d6dbe0] bg-[#d6dbe0]/30 px-3 py-2 text-sm">
               <span className="font-medium text-slate-700">Backup</span>
-              <button
+              <NewLoadButton
                 type="button"
                 onClick={exportAll}
                 disabled={projectNames.length === 0}
-                className="rounded-md border border-[#1E88E5] bg-white px-3 py-1.5 text-[#1E88E5] hover:bg-[#1E88E5]/10 disabled:cursor-not-allowed disabled:border-[#d6dbe0] disabled:bg-[#d6dbe0] disabled:text-slate-500"
+                className="rounded-md border border-[#1E88E5] bg-white px-3! py-1.5! text-[#1E88E5]! h-8.5! text-sm! mb-0!  disabled:cursor-not-allowed disabled:border-[#d6dbe0] disabled:bg-[#d6dbe0] disabled:text-slate-500"
               >
                 {t('Export all projects')}
-              </button>
-              <button
+              </NewLoadButton>
+              <NewLoadButton
                 type="button"
                 onClick={handleImportFile}
-                className="rounded-md border border-[#1E88E5] bg-white px-3 py-1.5 text-[#1E88E5] hover:bg-[#1E88E5]/10 disabled:cursor-not-allowed disabled:border-[#d6dbe0] disabled:bg-[#d6dbe0] disabled:text-slate-500"
+                className="rounded-md border border-[#1E88E5] bg-white px-3! py-1.5! text-[#1E88E5]! h-8.5! text-sm! mb-0!  disabled:cursor-not-allowed disabled:border-[#d6dbe0] disabled:bg-[#d6dbe0] disabled:text-slate-500"
               >
                 {t('Import from JSON file…')}
-              </button>
+              </NewLoadButton>
 
               <span className="text-xs text-slate-500">
                 {t('Import accepts a backup of all projects or a single project’s JSON download.')}
@@ -988,7 +1000,7 @@ export default function QSortDataEntry() {
                       min="0"
                       max="99"
                       aria-label={`${t('Number of statements in column')} ${fmtCol(c)}`}
-                      className={`${inputBase} w-full px-1 py-2 text-center`}
+                      className={`${inputBase} w-full ml-3 px-1 py-2 text-center`}
                       value={design[c] || ''}
                       placeholder="0"
                       disabled={designLocked}
@@ -1125,19 +1137,19 @@ export default function QSortDataEntry() {
               )}
             </p> */}
             <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                className="rounded-md bg-orange-button px-4 py-2 font-medium text-gray-800 hover:brightness-90"
+              <NewLoadButton
+                className={`rounded-md ${colorManualInputLoadDataButton} px-3! w-auto py-1.5!  h-11! text-lg! mb-0!  font-medium text-gray-800`}
                 onClick={loadForAnalysis}
               >
                 {t('Load data for analysis')}
-              </button>
+              </NewLoadButton>
 
-              <button
-                className={`rounded-md ${downloadZipBtnColor} px-4 py-2 font-medium text-slate-900 hover:brightness-95`}
+              <NewLoadButton
+                className={`rounded-md ${downloadZipBtnColor} px-3! w-auto py-1.5!  h-11! text-lg! mb-0! font-medium text-slate-900`}
                 onClick={exportKadeZip}
               >
                 {t('Export project data (KADE Zip)')}
-              </button>
+              </NewLoadButton>
               {/* <button
                 className="rounded-md bg-[#a5d6a7] px-4 py-2 font-medium text-slate-900 hover:brightness-95 disabled:cursor-not-allowed disabled:bg-[#d6dbe0] disabled:text-slate-500"
                 onClick={exportStatements}
@@ -1150,19 +1162,20 @@ export default function QSortDataEntry() {
               >
                 Download statements (TXT)
               </button> */}
-              <button
-                className={`rounded-md ${downloadJsonBtnColor} px-4 py-2 font-medium text-slate-900 hover:brightness-95`}
+              <NewLoadButton
+                className={`rounded-md ${downloadJsonBtnColor} px-3! py-1.5! w-auto h-11! text-lg! mb-0! font-medium text-slate-900`}
                 onClick={exportJson}
               >
                 {t('Backup project data (JSON)')}
-              </button>
+              </NewLoadButton>
 
-              <button
-                className="rounded-md bg-[#d6dbe0] px-4 py-2 text-slate-800 hover:brightness-95"
+              <NewLoadButton
+                className="rounded-md bg-[#d6dbe0] px-3! py-1.5! w-auto h-11! text-lg! mb-0!   disabled:cursor-not-allowed text-slate-800"
                 onClick={() => setComplete(false)}
+                disabled={isSelectDisabled}
               >
                 {t('Reopen project for data entry')}
-              </button>
+              </NewLoadButton>
 
               {analysisNote && (
                 <span role="status" className="self-center text-sm text-slate-700">
@@ -1184,32 +1197,36 @@ export default function QSortDataEntry() {
             {/* 4. Participant name */}
             <section className="space-y-2">
               <h2 className="text-3xl font-medium">{t('Participant Q sort data')}</h2>
-              {editingName && (
-                <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
-                  {t('Editing')} <span className="font-semibold">{editingName}</span>.{' '}
-                  {t('Saving replaces their stored data.')}
-                </p>
-              )}
-              <label className="mb-1 block text-sm font-medium" htmlFor="participant-name">
-                {t('Participant name')}
-              </label>
-              <input
-                id="participant-name"
-                ref={participantRef}
-                className={`${inputBase} w-full max-w-md`}
-                value={participant}
-                placeholder="Name or ID"
-                onChange={(e) => {
-                  updateParticipant(e.target.value);
-                  updateError('');
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && cellKeys.length) {
-                    e.preventDefault();
-                    cellRefs.current[cellKeys[0]]?.focus();
-                  }
-                }}
-              />
+              <div className="flex flex-row mt-5 flex-wrap items-center gap-4">
+                <div className="flex flex-col justify-center gap-1">
+                  <label className="mb-1 block text-lg font-medium" htmlFor="participant-name">
+                    {t('Participant name')}
+                  </label>
+                  <input
+                    id="participant-name"
+                    ref={participantRef}
+                    className={`${inputBase} w-200 max-w-md`}
+                    value={participant}
+                    placeholder="Name or ID"
+                    onChange={(e) => {
+                      updateParticipant(e.target.value);
+                      updateError('');
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && cellKeys.length) {
+                        e.preventDefault();
+                        cellRefs.current[cellKeys[0]]?.focus();
+                      }
+                    }}
+                  />
+                </div>
+                {editingName && (
+                  <div className="rounded-md border mt-9 w-150 border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    {t('Editing')} <span className="font-semibold">{editingName}</span>.{' '}
+                    {t('Saving replaces their stored data.')}
+                  </div>
+                )}
+              </div>
             </section>
 
             {/* 5. Dynamic column inputs */}
@@ -1289,27 +1306,11 @@ export default function QSortDataEntry() {
 
             {/* 6. Add / update button */}
             <section className="space-y-3">
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-                >
-                  {error}
-                </p>
-              )}
-              {notice && !error && (
-                <p
-                  role="status"
-                  className="rounded-md border border-[#a5d6a7] bg-[#a5d6a7]/30 px-3 py-2 text-sm text-slate-800"
-                >
-                  {notice}
-                </p>
-              )}
               <div className="flex flex-wrap gap-2">
                 <button
                   ref={addBtnRef}
                   onClick={addParticipant}
-                  className="rounded-md bg-[#1E88E5] px-5 py-2.5 font-medium text-white shadow-sm hover:brightness-90 focus:outline-none focus:ring-2 focus:ring-[#1E88E5]/40"
+                  className="rounded-md bg-[#1E88E5] h-13 px-5 w-62 py-2.5 font-medium text-white shadow-sm hover:brightness-90 focus:outline-none focus:ring-2 focus:ring-[#1E88E5]/40"
                 >
                   {editingName ? 'Update participant’s data' : 'Add participant’s data'}
                 </button>
@@ -1323,6 +1324,22 @@ export default function QSortDataEntry() {
                   >
                     {t('Cancel edit')}
                   </button>
+                )}
+                {error && (
+                  <div
+                    role="alert"
+                    className="rounded-md border mt-0.5 w-100% border-rose-200 bg-rose-50 px-3 py-3.5 text-sm text-rose-800"
+                  >
+                    {error}
+                  </div>
+                )}
+                {notice && !error && (
+                  <div
+                    role="status"
+                    className="rounded-md border border-[#a5d6a7] bg-[#a5d6a7]/30 px-3 py-3.5 text-sm text-slate-800"
+                  >
+                    {notice}
+                  </div>
                 )}
               </div>
             </section>
@@ -1388,7 +1405,8 @@ export default function QSortDataEntry() {
               )}
               <button
                 onClick={openDelete}
-                className="rounded-md border border-rose-300 px-4 py-2.5 text-rose-700 hover:bg-rose-50"
+                disabled={isSelectDisabled}
+                className="rounded-md ml-1 border border-rose-300 px-4 py-2.5 text-rose-700 hover:bg-rose-50 hover:outline-3 outline-rose-300 disabled:cursor-not-allowed"
               >
                 {t('Delete project')}
               </button>

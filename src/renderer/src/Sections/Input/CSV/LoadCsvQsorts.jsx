@@ -3,7 +3,7 @@ import Papa from 'papaparse';
 import { useTranslation } from 'react-i18next';
 
 import inputState from '../../GlobalState/inputState';
-import appState from '../../GlobalState/appState';
+// import appState from '../../GlobalState/appState';
 
 import NewLoadButton from '../../../Utils/NewLoadButton';
 import processCsvQsorts from './processCsvQsorts';
@@ -21,7 +21,7 @@ function hasHeaderRow(rows) {
   const row0 = rows[0];
   const row1 = rows[1];
   // Need at least 4 columns total (col 1 at index 0 + three data cols at indices 1, 2, 3)
-  if (row0.length < 4 || row1.length < 4 || row2.length < 4) return false;
+  if (row0.length < 4 || row1.length < 4) return false;
   // Check the first five data columns (skip index 0, and look at indices 1, 2, and 3)
   for (let i = 1; i <= 5; i++) {
     // Get the value types for the header row and the first data row
@@ -39,8 +39,11 @@ const LoadCsvQsorts = (props) => {
   const { t } = useTranslation();
   const isLoadCsvQsortsButtonGreen = inputState((state) => state.isLoadCsvQsortsButtonGreen);
   const numCsvQsortsLoaded = inputState((state) => state.numCsvQsortsLoaded);
-  const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
-  const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  // const updateNotifyDataUploadSuccess = inputState((state) => state.updateNotifyDataUploadSuccess);
+  // const updateColorDataButton = appState((state) => state.updateColorDataButton);
+
+  const isPatternInputComplete = inputState((state) => state.isPatternInputComplete);
+  const updateNumCsvQsortsLoaded = inputState((state) => state.updateNumCsvQsortsLoaded);
 
   const [showErrorModal, setShowErrorModal] = useState(false);
 
@@ -72,7 +75,6 @@ const LoadCsvQsorts = (props) => {
     try {
       await window.electronAPI.openCsvFile();
       window.bridge.csvData((event, csvData) => {
-        const { isPatternInputComplete, updateNumCsvQsortsLoaded } = inputState.getState();
         // parse file
         const parsedFile = Papa.parse(csvData, { skipEmptyLines: true, header: false });
         const lines3 = parsedFile.data;

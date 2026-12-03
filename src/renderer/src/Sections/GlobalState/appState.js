@@ -54,7 +54,7 @@ const appState = create(
     viewStart: true,
     viewStructure: false,
 
-    updateIsInputButtonGreen: (inputValue) => set({ isInputButtonGreen: inputValue }),
+    // updateIsInputButtonGreen: (inputValue) => set({ isInputButtonGreen: inputValue }),
     updateIsDataButtonGreen: (inputValue) => set({ isDataButtonGreen: inputValue }),
     updateIsCorrelationsButtonGreen: (inputValue) => set({ isCorrelationsButtonGreen: inputValue }),
     updateIsFactorsButtonGreen: (inputValue) => set({ isFactorsButtonGreen: inputValue }),

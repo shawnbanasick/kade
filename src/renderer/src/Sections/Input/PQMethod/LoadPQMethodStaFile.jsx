@@ -33,10 +33,9 @@ const LoadPQMethodStaFile = () => {
   const updateIsLoadPqmethodTextButtonButtonGreen = inputState(
     (state) => state.updateIsLoadPqmethodTextButtonButtonGreen
   );
-  const updateIsInputButtonGreen = appState((state) => state.updateIsInputButtonGreen);
-  const updateIsDataButtonGreen = appState((state) => state.updateIsDataButtonGreen);
   const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const processBlob = (data) => {
     let isNoError = true;
@@ -66,10 +65,9 @@ const LoadPQMethodStaFile = () => {
 
       if (areQsortsLoaded) {
         updateColorDataButton('bg-orange-button');
+        updateColorImportButton('bg-primary-button');
+        updateNotifyDataUploadSuccess(areQsortsLoaded);
       }
-      updateNotifyDataUploadSuccess(areQsortsLoaded);
-      updateIsInputButtonGreen(areQsortsLoaded);
-      updateIsDataButtonGreen(areQsortsLoaded);
     }
   };
 
