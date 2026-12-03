@@ -20,6 +20,7 @@ import SortsDisplayList from './SortsDisplayList';
 
 import StaFileButton from './ExportSTA';
 import DatFileButton from './ExportDAT';
+import ExportZipData from './ExportZipData';
 
 /* -------------------------------------------------------------------------- */
 /*  Panels                                                                    */
@@ -154,15 +155,27 @@ const DownloadsPanel = () => {
     <section className="py-3 mb-12">
       {showExportButtons ? (
         <>
-          <div className="text-4xl mb-8 ml-1">{t('Data Exports')}</div>
-          <div className="flex flex-row flex-wrap w-4/5 items-center justify-between gap-4">
-            <div className="flex flex-row gap-4 mt-1">
-              <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] font-bold self-center">
-                {t('PQMethod Data Files:')}
-              </div>
+          <div className="text-4xl mb-18 ml-1">{t('Data Exports')}</div>
+          <div className="flex flex-row flex-wrap w-4/5 items-center justify-between gap-18">
+            <div className="flex flex-row flex-wrap w-4/5 items-center justify-between gap-4">
               <div className="flex flex-row gap-4 mt-1">
-                <StaFileButton />
-                <DatFileButton />
+                <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] font-bold self-center">
+                  {t('KADE Zip File:')}
+                </div>
+                <div className="flex flex-row gap-4 mt-1">
+                  <ExportZipData />
+                </div>
+              </div>
+            </div>
+            <div className="flex flex-row flex-wrap w-4/5 items-center justify-between gap-4">
+              <div className="flex flex-row gap-4 mt-1">
+                <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] font-bold self-center">
+                  {t('PQMethod Data Files:')}
+                </div>
+                <div className="flex flex-row gap-4 mt-1">
+                  <StaFileButton />
+                  <DatFileButton />
+                </div>
               </div>
             </div>
           </div>

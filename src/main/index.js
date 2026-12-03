@@ -38,6 +38,7 @@ import createKadeZipManualFile from './zipLogic/createKadeZipManualFile';
 import createKadeJsonManualFile from './jsonLogic/createKadeJsonManualFile';
 import createStaFile from './pqMethodLogic/createStaFile';
 import createDatFile from './pqMethodLogic/createDatFile';
+import createZipDownloadFile from './zipLogic/createZipDownloadFile';
 
 const fs = require('fs');
 
@@ -318,6 +319,9 @@ if (!gotTheLock) {
             break;
           case 'datDownload':
             await createDatFile(dataContent);
+            break;
+          case 'zipDownload':
+            await createZipDownloadFile(dataContent);
             break;
 
           default:
