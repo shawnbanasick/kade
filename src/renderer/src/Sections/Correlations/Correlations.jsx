@@ -38,14 +38,14 @@ const Correlations = () => {
   const MainContent = () => {
     return (
       <div
-        className={`grid grid-cols-1 text-black  pl-5 justify-items-start items-center bg-white   overflow-auto select-none transition-all duration-500 linear `}
+        className={`grid grid-cols-1 text-black  pl-5 justify-items-start items-center bg-[#f5f6f8]   overflow-auto select-none transition-all duration-500 linear `}
         style={{
           gridTemplateAreas: `'header header header' 'main main main' 'footer footer footer'`,
         }}
       >
         <div className="justify-self-start" style={{ gridArea: 'header' }}>
           {hasDataBeenConfirmed ? null : (
-            <div className="flex flex-col gap-4 items-center justify-center p-2 bg-white rounded-lg shadow-lg border border-gray-200">
+            <div className="flex flex-col gap-4 items-center justify-center p-2 bg-[#f5f6f8] rounded-lg shadow-lg border border-gray-200">
               <div className="text-[20px] font-bold">
                 {t("Verify Q sorts in section '2. Data'")}
               </div>
@@ -95,7 +95,6 @@ const Correlations = () => {
   return (
     <div
       className={`
-        bg-white
         w-full
         box-border
         overflow-auto
@@ -114,7 +113,7 @@ const Correlations = () => {
           onClick={() => handleTabClick('tab1')}
         />
 
-        <div className="tab-content bg-base-100 border-base-300 p-6">{tabs[0].content}</div>
+        <div className="tab-content border-base-300 p-6 bg-[#f5f6f8]!">{tabs[0].content}</div>
 
         <input
           type="radio"
@@ -124,7 +123,7 @@ const Correlations = () => {
           onClick={() => handleTabClick('tab2')}
         />
 
-        <div className="tab-content box-border overflow-auto bg-base-100 border-base-300 p-6">
+        <div className="tab-content box-border overflow-auto bg-[#f5f6f8]! border-base-300 p-6">
           {tabs[1].content}
         </div>
       </div>

@@ -100,17 +100,16 @@ function Input() {
         transition-[visibility,opacity]
         duration-500
         text-black
-        text-[clamp(1rem,1.5vw,1.1rem)] 
       `}
       >
         <div
           id="innerContainer"
-          className="tabs tabs-box flex !pt-2 !items-center bg-grey-button h-full overflow-hidden rounded-none gap-1"
+          className="tabs tabs-box flex bg-grey-button h-full overflow-hidden rounded-none"
         >
           <input
             type="radio"
             name="my_tabs_6"
-            className={`tab basis-[9vw] text-[clamp(1rem,1.5vw,1.1rem)]  hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] ${inputActiveTab === 'tab1' ? 'tab-active bg-primary-button text-black' : 'bg-grey-button'}`}
+            className={`tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)]  hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] ${inputActiveTab === 'tab1' ? 'tab-active bg-primary-button text-black' : 'bg-grey-button'}`}
             aria-label={tabs[0].title}
             onClick={() => handleTabClick('tab1')}
           />

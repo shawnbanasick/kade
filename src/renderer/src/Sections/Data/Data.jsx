@@ -39,7 +39,7 @@ const InfoPanel = () => {
   const showExportButtons = inputState((state) => state.showExportButtons);
 
   return (
-    <div className="flex flex-col pt-9 pb-10 overflow-y-auto h-full min-h-0  bg-[#f5f6f8]">
+    <div className="flex flex-col pt-3 pb-10 overflow-y-auto h-full min-h-0  bg-[#f5f6f8]">
       <div className="text-4xl pb-10">{t('Project Information')}</div>
       <section className="mb-8 pl-6 space-y-2">
         <h2 className="text-2xl font-semibold">
@@ -52,7 +52,7 @@ const InfoPanel = () => {
           {t('Number of Statements')}: <span className="font-normal">{numStatements}</span>
         </h2>
         <div className="flex flex-col mt-2">
-          <div className="text-2xl mb-2">{t('Q Sort Grid Pattern:')}</div>
+          <div className="text-2xl font-semibold mb-2">{t('Q Sort Grid Pattern:')}</div>
           <section className="mb-8 space-y-2 pl-6">
             <QsortsPatternList texts={texts} />
           </section>
@@ -198,7 +198,7 @@ const DownloadsPanel = () => {
 /* -------------------------------------------------------------------------- */
 
 const TAB_BASE =
-  'tab basis-[9vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent]';
+  'tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent]';
 
 // Bounded height + overflow-hidden so each panel's inner scroller takes over.
 // Adjust 2.5rem to match your tab bar height.

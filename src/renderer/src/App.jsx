@@ -226,7 +226,7 @@ const App = () => {
               className={`box-border h-25 p-1.25 pr-6.25 text-center transition-all duration-300 ease-[ease] outline-none select-none hover:opacity-100 hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] border-b-1 border-gray-400 ${viewStart ? 'bg-primary-button' : 'bg-primary-button'}`}
               onClick={() => handleClick('viewStart')}
             >
-              <p className="title font-bold text-lg m-[5px_0_5px] text-black">{t('Information')}</p>
+              <p className="title text-lg m-[5px_0_5px] text-black">{t('Start')}</p>
             </button>
 
             <FileButton
@@ -234,14 +234,14 @@ const App = () => {
               active={viewInput}
               onClick={() => handleClick('viewInput')}
             >
-              <p className="title">{`1. ${t('Import')}`}</p>
+              <p className="title">{`1. ${t('Data')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorDataButton}`}
               active={viewData ? 1 : 0}
               onClick={() => handleClick('viewData')}
             >
-              <p className="title">{`2. ${t('Data')}`}</p>
+              <p className="title">{`2. ${t('Project')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorCorrelationsButton}`}

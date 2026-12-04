@@ -828,9 +828,7 @@ export default function QSortDataEntry() {
     <div id="manualPanel" className="overflow-y-auto h-full pb-18">
       <div className="max-w-[1324px] space-y-8 pt-2 text-slate-800">
         <header>
-          <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
-            {t('Q Sort Data Entry')}
-          </h1>
+          <h1 className="text-4xl tracking-tight text-slate-900">{t('Q Sort Data Entry')}</h1>
           <p className="mt-1 text-sm w-180 text-slate-600">
             {t(
               'Accepts both forced placement and free placement Q sorts. Project data is automatically stored locally on your device. If you want to use the project data on another computer, export it to a JSON backup file and import it on the new computer. You can also export the individual project data in KADE Zip format for analysis.'
