@@ -39,8 +39,8 @@ const InfoPanel = () => {
   const showExportButtons = inputState((state) => state.showExportButtons);
 
   return (
-    <div className="flex flex-col mt-9">
-      <div className="text-4xl mb-10">{t('Project Information')}</div>
+    <div className="flex flex-col pt-9 pb-10 overflow-y-auto h-full min-h-0  bg-[#f5f6f8]">
+      <div className="text-4xl pb-10">{t('Project Information')}</div>
       <section className="mb-8 pl-6 space-y-2">
         <h2 className="text-2xl font-semibold">
           {t('Project Name')}: <span className="font-normal">{projectName}</span>
@@ -82,7 +82,7 @@ const StatementsPanel = () => {
       <div className="text-4xl mt-4  ml-1 shrink-0 pb-5 border-b-2 border-gray-200">
         {t('Statements')}
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto py-4">
+      <div className="flex-1 min-h-0 overflow-y-auto pb-12 py-4">
         <StatementsList statements={statements} />
       </div>
     </div>
@@ -125,14 +125,16 @@ const SortsPanel = () => {
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto">
-        <section>
+      <div className="flex-1 min-h-0">
+        <section className="h-full overflow-y-auto">
           {showQsortsSpreadsheet && <ParticipantsQsortsGrid data={mainDataObject} />}
           {showQsorts && (
-            <SortsDisplayList
-              sortsDisplayText={sortsDisplayText}
-              respondentNames={respondentNames}
-            />
+            <div>
+              <SortsDisplayList
+                sortsDisplayText={sortsDisplayText}
+                respondentNames={respondentNames}
+              />
+            </div>
           )}
           {showQsortsList && (
             <QsortsListView
@@ -152,14 +154,14 @@ const DownloadsPanel = () => {
   const showExportButtons = inputState((state) => state.showExportButtons);
 
   return (
-    <section className="py-3 mb-12">
+    <section className="py-3 pb-12 overflow-y-auto h-full min-h-0">
       {showExportButtons ? (
         <>
           <div className="text-4xl mb-18 ml-1">{t('Data Exports')}</div>
           <div className="flex flex-row flex-wrap w-4/5 items-center justify-between gap-18">
             <div className="flex flex-row flex-wrap w-4/5 items-center justify-between gap-4">
               <div className="flex flex-row gap-4 mt-1">
-                <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] font-bold self-center">
+                <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] self-center">
                   {t('KADE Zip File:')}
                 </div>
                 <div className="flex flex-row gap-4 mt-1">
@@ -169,7 +171,7 @@ const DownloadsPanel = () => {
             </div>
             <div className="flex flex-row flex-wrap w-4/5 items-center justify-between gap-4">
               <div className="flex flex-row gap-4 mt-1">
-                <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] font-bold self-center">
+                <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] self-center">
                   {t('PQMethod Data Files:')}
                 </div>
                 <div className="flex flex-row gap-4 mt-1">
@@ -182,7 +184,7 @@ const DownloadsPanel = () => {
         </>
       ) : (
         <div className="flex flex-row flex-wrap items-center text-center gap-4">
-          <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] ml-12! font-bold self-center">
+          <div className="text-[clamp(1.3rem,1.5vw,1.8rem)] ml-12! self-center">
             {t('Please verify Q Sorts to enable exports')}
           </div>
         </div>
@@ -200,7 +202,8 @@ const TAB_BASE =
 
 // Bounded height + overflow-hidden so each panel's inner scroller takes over.
 // Adjust 2.5rem to match your tab bar height.
-const CONTENT_BASE = 'tab-content bg-base-100 border-base-300 pl-6 pt-6 h-full overflow-hidden';
+const CONTENT_BASE =
+  'tab-content bg-base-100 border-base-300 pl-6 pt-6 h-[calc(100%-2.5rem)] min-h-0 overflow-hidden bg-[#f5f6f8]!';
 
 const Data = () => {
   const { t } = useTranslation();
@@ -238,7 +241,7 @@ const Data = () => {
   }
 
   return (
-    <div className="bg-white box-border h-full text-black text-[clamp(1rem,1.5vw,1.1rem)]">
+    <div className="box-border h-full text-black text-[clamp(1rem,1.5vw,1.1rem)]">
       <div className="tabs tabs-box flex bg-grey-button h-full rounded-none">
         {tabs.map((tab) => (
           <React.Fragment key={tab.id}>

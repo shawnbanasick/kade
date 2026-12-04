@@ -57,7 +57,9 @@ const UnforcedSortsDisplayButton = (props) => {
             : 'bg-[orange] h-[30px] w-[270px] text-[clamp(1.3rem,1.3vw,1.8rem)]  flex items-center'
         }
       >
-        <div className="text-[clamp(0.5rem,1.2vw,1rem)] text-center leading-tight">{`${areQsortsVerified ? t('Sorts Verified') : t('Click after Verifying Q Sorts')}`}</div>
+        <div
+          className={`text-[clamp(0.5rem,1.2vw,1rem)] ${areQsortsVerified ? '' : 'font-semibold'} text-center leading-tight`}
+        >{`${areQsortsVerified ? t('Sorts Verified') : t('Click after Verifying Q Sorts')}`}</div>
       </GeneralButton>
     );
   } else {

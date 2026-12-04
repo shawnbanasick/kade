@@ -85,7 +85,8 @@ export default function QSortViewer(props) {
     const container = rightRef.current;
     const section = sectionRefs.current[index];
     if (!container || !section) return;
-    container.scrollTo({ top: section.offsetTop, behavior: 'smooth' });
+    const delta = section.getBoundingClientRect().top - container.getBoundingClientRect().top;
+    container.scrollTo({ top: container.scrollTop + delta, behavior: 'smooth' });
     setActiveIndex(index);
   }, []);
 
@@ -93,16 +94,24 @@ export default function QSortViewer(props) {
   const handleScroll = useCallback(() => {
     const container = rightRef.current;
     if (!container) return;
-    const probe = container.scrollTop + 40;
+
+    const containerTop = container.getBoundingClientRect().top;
+    const probe = 40; // px below the top edge of the scroller
+
     let current = 0;
     participants.forEach((_, i) => {
       const el = sectionRefs.current[i];
-      if (el && el.offsetTop <= probe) current = i;
+      if (!el) return;
+      // Distance from the scroller's top edge to this section's top edge
+      const sectionTop = el.getBoundingClientRect().top - containerTop;
+      if (sectionTop <= probe) current = i;
     });
+
     // At the very bottom, the last participant may be too short to reach the top.
     if (container.scrollTop + container.clientHeight >= container.scrollHeight - 2) {
       current = participants.length - 1;
     }
+
     setActiveIndex(current);
   }, [participants]);
 

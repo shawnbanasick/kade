@@ -193,7 +193,7 @@ const QuincePanel = () => {
             className="flex w-[300px] min-h-[400px] flex-col items-center rounded-lg border border-gray-200 bg-white shadow-sm"
           >
             {/* Image area (click to enlarge) */}
-            <div className="bg-gray-50 p-2">
+            <div className="p-2">
               {step.image && (
                 <button
                   type="button"
@@ -202,7 +202,7 @@ const QuincePanel = () => {
                   className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                 >
                   <img
-                    className="h-[205px] w-[250px] outline outline-1 outline-gray-300"
+                    className="h-[205px] w-[250px] border rounded-md border-gray-400"
                     alt={step.alt}
                     src={step.image}
                   />

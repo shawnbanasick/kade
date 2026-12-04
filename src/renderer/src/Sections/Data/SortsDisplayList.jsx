@@ -3,11 +3,11 @@ import { v4 as uuidv4 } from 'uuid';
 
 const SortsDisplayList = (props) => {
   return (
-    <div className="flex pl-8 pt-4 overflow-y-auto justify-center">
+    <div className="flex pl-8 pt-4 justify-center">
       <ul>
         {props.sortsDisplayText.map(function (listValue, index) {
           return (
-            <div key={uuidv4()}>
+            <div key={listValue['key'] ?? index}>
               <h3 className="font-bold whitespace-pre" key={listValue['key']}>
                 {`${index + 1}. ${props.respondentNames[index]}`}
               </h3>

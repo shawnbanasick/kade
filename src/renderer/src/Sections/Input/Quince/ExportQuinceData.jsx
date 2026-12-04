@@ -81,7 +81,7 @@ const ExportQuinceData = () => {
   return (
     <div className="flex justify-center items-center bg-gray-50 p-2 h-[205px] w-[250px]">
       <GeneralButton
-        id="NetlifyButton"
+        id="exportQuinceDataButton"
         onClick={handleOnclick}
         disabled={isDisabled}
         className={`min-w-[120px] ${isActive ? 'bg-primary-button' : 'bg-orange-300 outline-1 outline-gray-400'}`}

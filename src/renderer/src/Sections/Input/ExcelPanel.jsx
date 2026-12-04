@@ -87,7 +87,7 @@ const ExcelPanel = () => {
             className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm"
           >
             {/* Image area (click to enlarge) */}
-            <div className="bg-gray-50 p-4">
+            <div className="p-4">
               <button
                 type="button"
                 onClick={() => setActiveIndex(index)}
@@ -95,7 +95,7 @@ const ExcelPanel = () => {
                 className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 <img
-                  className="h-[205px] w-[250px] outline-1 outline-gray-300"
+                  className="h-[205px] w-[250px] outline-2 rounded-md outline-gray-500"
                   alt={step.alt}
                   src={step.image}
                 />

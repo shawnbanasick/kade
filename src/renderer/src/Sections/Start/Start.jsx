@@ -111,7 +111,7 @@ const Start = () => {
         box-border min-w-0
         w-[calc(100vw-135px)]
         h-full overflow-auto
-        bg-[#F4F6F8]
+        bg-[#F5F6F8]
         font-sans text-slate-800
         animate-fadeIn
       "
