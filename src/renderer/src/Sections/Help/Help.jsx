@@ -30,7 +30,7 @@ const Output = () => {
   return (
     <div
       id="helpSection"
-      className="bg-[#d6dbe0] w-[calc(100vw-135px)] box-border h-screen overflow-auto select-all animate-fadeIn"
+      className="bg-[#d6dbe0] w-[calc(100vw-135px)] box-border h-full overflow-auto select-all animate-fadeIn"
     >
       <Tabs selectedIndex={activeIndex} onSelect={(index) => setActiveIndex(index)}>
         {/* Tab Bar */}
@@ -48,13 +48,13 @@ const Output = () => {
 
         {/* Tab Panels */}
         <TabPanel>
-          <div className="pt-[15px] bg-white h-[calc(100vh-48px)] min-w-[calc(100vw-166px)] overflow-auto">
+          <div className="pt-[15px] bg-white h-full min-w-[calc(100vw-166px)] overflow-auto">
             <HelpHome />
           </div>
         </TabPanel>
 
         <TabPanel>
-          <div className="pt-[15px] bg-white h-[calc(100vh-48px)] min-w-[calc(100vw-166px)] overflow-auto">
+          <div className="pt-[15px] bg-white h-full min-w-[calc(100vw-166px)] overflow-auto">
             <InputHelpText />
             <InputHelpTextExcel1 />
             <InputHelpTextExcel2 />
@@ -66,31 +66,31 @@ const Output = () => {
         </TabPanel>
 
         <TabPanel>
-          <div className="pt-[15px] bg-white h-[calc(100vh-48px)] min-w-[calc(100vw-166px)] overflow-auto">
+          <div className="pt-[15px] bg-white h-full min-w-[calc(100vw-166px)] overflow-auto">
             <CorrelationsHelpText />
           </div>
         </TabPanel>
 
         <TabPanel>
-          <div className="pt-[15px] bg-white h-[calc(100vh-48px)] min-w-[calc(100vw-166px)] overflow-auto">
+          <div className="pt-[15px] bg-white h-full min-w-[calc(100vw-166px)] overflow-auto">
             <FactorsHelpText />
           </div>
         </TabPanel>
 
         <TabPanel>
-          <div className="pt-[15px] bg-white h-[calc(100vh-48px)] min-w-[calc(100vw-166px)] overflow-auto">
+          <div className="pt-[15px] bg-white h-full min-w-[calc(100vw-166px)] overflow-auto">
             <RotationHelpText />
           </div>
         </TabPanel>
 
         <TabPanel>
-          <div className="pt-[15px] bg-white h-[calc(100vh-48px)] min-w-[calc(100vw-166px)] overflow-auto">
+          <div className="pt-[15px] bg-white h-full min-w-[calc(100vw-166px)] overflow-auto">
             <LoadingsHelpText />
           </div>
         </TabPanel>
 
         <TabPanel>
-          <div className="pt-[15px] bg-white h-[calc(100vh-48px)] min-w-[calc(100vw-166px)] overflow-auto">
+          <div className="pt-[15px] bg-white h-full min-w-[calc(100vw-166px)] overflow-auto">
             <OutputHelpText />
           </div>
         </TabPanel>

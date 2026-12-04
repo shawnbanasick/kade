@@ -5,7 +5,6 @@ import { AllCommunityModule, ModuleRegistry } from 'ag-grid-community';
 import './Utils/ag-theme-fresh.css';
 import './Utils/loadingsTable.css';
 import './Utils/ag-grid.css';
-import './App.css';
 
 import appState from './Sections/GlobalState/appState';
 import inputState from './Sections/GlobalState/inputState';
@@ -218,13 +217,13 @@ const App = () => {
   let showTopBar = false;
 
   return (
-    <div id="AppWrap" className="box-border font-sans  h-[100vh] w-[100vw]">
+    <div id="AppWrap" className="box-border font-sans  h-full w-full">
       <ErrorBoundary>
-        <div id="window" className="grid grid-cols-[135px_1fr] h-full">
-          <div id="buttonColumn" className="flex flex-col box-border bg-[#d6dbe0] overflow-hidden">
+        <div id="window" className="grid grid-cols-[135px_1fr] h-full outline-2 outline-blue-300">
+          <div id="buttonColumn" className="flex flex-col box-border bg-[#d6dbe0] overflow-y-auto">
             <button
               id="startButton"
-              className={`box-border h-25 p-1.25 pr-6.25 w-full text-center transition-all duration-300 ease-[ease] outline-none select-none hover:opacity-100 hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] border-b-1 border-gray-400 ${viewStart ? 'bg-primary-button' : 'bg-primary-button'}`}
+              className={`box-border h-25 p-1.25 pr-6.25 text-center transition-all duration-300 ease-[ease] outline-none select-none hover:opacity-100 hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] border-b-1 border-gray-400 ${viewStart ? 'bg-primary-button' : 'bg-primary-button'}`}
               onClick={() => handleClick('viewStart')}
             >
               <p className="title font-bold text-lg m-[5px_0_5px] text-black">{t('Information')}</p>

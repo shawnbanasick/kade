@@ -200,8 +200,7 @@ const TAB_BASE =
 
 // Bounded height + overflow-hidden so each panel's inner scroller takes over.
 // Adjust 2.5rem to match your tab bar height.
-const CONTENT_BASE =
-  'tab-content bg-base-100 border-base-300 pl-6 pt-6 h-[calc(100%-2.5rem)] overflow-hidden';
+const CONTENT_BASE = 'tab-content bg-base-100 border-base-300 pl-6 pt-6 h-full overflow-hidden';
 
 const Data = () => {
   const { t } = useTranslation();

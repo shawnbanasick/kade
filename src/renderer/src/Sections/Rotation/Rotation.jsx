@@ -29,7 +29,7 @@ const Rotation = () => {
     {
       title: optionsTrans,
       content: (
-        <div className="bg-white overflow-auto p-1.25 box-border h-[calc(100vh-140px)] select-none">
+        <div className="bg-white overflow-auto p-1.25 box-border h-full select-none">
           <div className="text-4xl mb-6">{t('Rotation Options')}</div>
           <div className="grid bg-white max-w-299.25 select-none grid-rows-[50px_120px_150px_1fr] ">
             {showKeepFacForRotButton ? (
@@ -50,7 +50,7 @@ const Rotation = () => {
       title: varimaxTrans,
       content: (
         <div>
-          <div className="bg-white overflow-auto p-1.25 box-border h-[calc(100vh-140px)] select-none">
+          <div className="bg-white overflow-auto p-1.25 box-border h-full select-none">
             <FireVarimaxButton />
             <VarimaxHeywoodWarning />
           </div>
@@ -62,7 +62,7 @@ const Rotation = () => {
       content: (
         <div>
           <div className="text-4xl mt-6 mb-3">{t('Judgmental Rotation')}</div>
-          <div className="bg-white overflow-auto h-[calc(100vh-140px)]">
+          <div className="bg-white overflow-auto h-full">
             <InitializeJudgementalButton />
             <JudgementalTitleDiv />
           </div>

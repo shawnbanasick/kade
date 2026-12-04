@@ -107,7 +107,7 @@ export default function QSortViewer(props) {
   }, [participants]);
 
   return (
-    <div className="box-border flex h-[calc(100dvh-13.5rem)] min-h-80 rounded-tl-md rounded-bl-md flex-col gap-4 bg-slate-100 p-4 font-sans leading-snug text-slate-900 sm:flex-row dark:bg-slate-900 dark:text-slate-100">
+    <div className="box-border flex h-full min-h-80 rounded-tl-md rounded-bl-md flex-col gap-4 bg-slate-100 p-4 font-sans leading-snug text-slate-900 sm:flex-row dark:bg-slate-900 dark:text-slate-100">
       <nav aria-label="Participants" className={`${PANEL} shrink-0 basis-40 p-1.5 sm:basis-60`}>
         {participants.map((p, i) => (
           <button

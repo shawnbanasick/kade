@@ -1,13 +1,16 @@
 import { app, shell, BrowserWindow, ipcMain, dialog } from 'electron';
 import { join } from 'path';
+import fs from 'fs';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
+import settings from 'electron-settings';
+import { setupTitlebarAndAttachToWindow } from 'custom-electron-titlebar/main';
+
 import i18nextMainBackend from '../../app/localization/i18n.mainconfig';
 import { windowStateKeeper } from './windowStateKeeper';
-import settings from 'electron-settings';
 
 import icon from '../../resources/icon.png?asset';
-import iconWin from '../../resources/icon2.ico?asset'; // add for Windows
-import iconMac from '../../resources/icon.icns?asset'; // add for macOS
+import iconWin from '../../resources/icon2.ico?asset';
+import iconMac from '../../resources/icon.icns?asset';
 import MenuFactory from './menu';
 
 import openStaFile from './openFileLogic/openStaFile';
@@ -40,14 +43,8 @@ import createStaFile from './pqMethodLogic/createStaFile';
 import createDatFile from './pqMethodLogic/createDatFile';
 import createZipDownloadFile from './zipLogic/createZipDownloadFile';
 
-const fs = require('fs');
-
-// import i18nextBackend from 'i18next-electron-fs-backend';
-//import installExtension, { REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
-
-// Keep a global reference of the window object, if you don't, the window will
-// be closed automatically when the JavaScript object is garbage collected.
-let win;
+// Keep a global reference of the window object so it isn't garbage collected.
+let win = null;
 let menuBuilder;
 
 function getIcon() {
@@ -62,8 +59,6 @@ function getIcon() {
 }
 
 async function createWindow() {
-  // Add this near the top of your entry file
-
   const mainWindowStateKeeper = await windowStateKeeper('main');
 
   let splash = new BrowserWindow({
@@ -75,7 +70,6 @@ async function createWindow() {
   });
   splash.loadFile('splash.html');
 
-  // Create the browser window.
   const mainWindow = new BrowserWindow({
     x: mainWindowStateKeeper.x,
     y: mainWindowStateKeeper.y,
@@ -84,29 +78,38 @@ async function createWindow() {
     show: false,
     backgroundColor: '#ffffff',
     autoHideMenuBar: false,
+    // Hide the native titlebar so custom-electron-titlebar can draw its own.
+    // Do NOT set titleBarOverlay here, or you'll get duplicate window buttons.
+    titleBarStyle: 'hidden',
     icon: getIcon(),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
-      sandbox: false,
+      sandbox: false, // required so the preload can import the titlebar library
       nodeIntegration: false,
       nodeIntegrationInWorker: false,
       nodeIntegrationInSubFrames: false,
       contextIsolation: true,
-      enableRemoteModule: true,
     },
   });
 
-  // Prevent Electron from consuming Escape
+  win = mainWindow;
+  mainWindow.on('closed', () => {
+    win = null;
+  });
+
+  // Sets up the titlebar IPC handlers and attaches them to this window.
+  // Theming is passed inline from the preload, so no theme file is needed.
+  setupTitlebarAndAttachToWindow(mainWindow);
+
+  // Let Escape reach the renderer
   mainWindow.webContents.on('before-input-event', (event, input) => {
     if (input.key === 'Escape') {
-      event.preventDefault(); // let it fall through to the renderer
-      mainWindow.webContents.send('escape-pressed'); // send a message to the renderer
+      event.preventDefault();
+      mainWindow.webContents.send('escape-pressed');
     }
   });
-  // Add this right after creating mainWindow
+
   mainWindow.webContents.on('did-finish-load', () => {
-    // Forces the window to paint before showing
-    // mainWindow.webContents.executeJavaScript('document.body.style.visibility = "visible"');
     mainWindow.webContents.executeJavaScript('document.body.style.opacity = "1"');
   });
 
@@ -115,10 +118,8 @@ async function createWindow() {
   }
 
   mainWindowStateKeeper.track(mainWindow);
-  // Sets up main.js bindings for our i18next backend
-  // i18nextBackend.mainBindings(ipcMain, win, fs);
 
-  // delay the showing of the main window to give the splash time to load
+  // Delay showing the main window to give the splash time to display
   mainWindow.on('ready-to-show', () => {
     setTimeout(() => {
       if (splash && !splash.isDestroyed()) {
@@ -134,9 +135,7 @@ async function createWindow() {
     return { action: 'deny' };
   });
 
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
-  // Wait for splash to finish loading before loading the main window
+  // Wait for the splash to finish loading before loading the main window
   splash.webContents.on('did-finish-load', () => {
     if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
       mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL']);
@@ -146,22 +145,14 @@ async function createWindow() {
   });
 
   menuBuilder = MenuFactory(mainWindow, app.name);
-
   menuBuilder.buildMenu(i18nextMainBackend);
 
-  // Set up necessary bindings to update the menu items
-  // based on the current language selected
   i18nextMainBackend.on('initialized', () => {
     i18nextMainBackend.changeLanguage('en');
-    i18nextMainBackend.off('initialized'); // Remove listener to this event as it's not needed anymore
+    i18nextMainBackend.off('initialized');
   });
 
-  // When the i18n framework starts up, this event is called
-  // (presumably when the default language is initialized)
-  // BEFORE the "initialized" event is fired - this causes an
-  // error in the logs. To prevent said error, we only call the
-  // below code until AFTER the i18n framework has finished its
-  // "initialized" event.
+  // Only act after i18n has finished initializing to avoid a spurious error
   i18nextMainBackend.on('languageChanged', (lng) => {
     if (i18nextMainBackend.isInitialized) {
       console.log('Language changed to', lng);
@@ -177,6 +168,16 @@ app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');
 
 const gotTheLock = app.requestSingleInstanceLock();
 
+function showSavedDialog(filePath) {
+  dialog.showMessageBoxSync({
+    title: 'KADE',
+    type: 'info',
+    message: 'File saved to:',
+    detail: `${filePath}`,
+    buttons: ['OK'],
+  });
+}
+
 if (!gotTheLock) {
   app.quit();
 } else {
@@ -188,26 +189,14 @@ if (!gotTheLock) {
     }
   });
 
-  // This method will be called when Electron has finished
-  // initialization and is ready to create browser windows.
-  // Some APIs can only be used after this event occurs.
   app.whenReady().then(() => {
-    // Set app user model id for windows
     electronApp.setAppUserModelId('com.electron');
-
-    // installExtension(REACT_DEVELOPER_TOOLS)
-    //   .then((name) => console.log(`Added Extension: ${name}`))
-    //   .catch((err) => console.log('An error occurred: ', err));
 
     // Default open or close DevTools by F12 in development
     // and ignore CommandOrControl + R in production.
-    // see https://github.com/alex8088/electron-toolkit/tree/master/packages/utils
     app.on('browser-window-created', (_, window) => {
       optimizer.watchWindowShortcuts(window);
     });
-
-    // IPC test
-    // ipcMain.on('ping', () => console.log('pong'));
 
     // Open Files
     ipcMain.on('dialog:openStaFile', openStaFile);
@@ -223,17 +212,15 @@ if (!gotTheLock) {
 
     // Open Excel Files
     ipcMain.handle('dialog:openExcelFile', async () => {
-      const result = await openExcelFile();
-      return result;
+      return await openExcelFile();
     });
 
-    // Path
+    // Path (fixed: now actually returns the value)
     ipcMain.handle('getPath', () => {
-      app.getPath('documents');
+      return app.getPath('documents');
     });
 
     // Save Files
-
     ipcMain.handle('save-svg', async (event, arrayBuffer, filePath) => {
       const imgContent = Buffer.from(arrayBuffer).toString('utf-8');
       return new Promise((resolve, reject) => {
@@ -242,13 +229,7 @@ if (!gotTheLock) {
             reject(err);
           } else {
             resolve('File saved successfully');
-            dialog.showMessageBoxSync({
-              title: 'KADE',
-              type: 'info',
-              message: `File saved to:`,
-              detail: `${filePath}`,
-              buttons: ['OK'],
-            });
+            showSavedDialog(filePath);
           }
         });
       });
@@ -261,19 +242,13 @@ if (!gotTheLock) {
             reject(err);
           } else {
             resolve('File saved successfully');
-            dialog.showMessageBoxSync({
-              title: 'KADE',
-              type: 'info',
-              message: `File saved to:`,
-              detail: `${filePath}`,
-              buttons: ['OK'],
-            });
+            showSavedDialog(filePath);
           }
         });
       });
     });
 
-    ipcMain.handle('large-data', async (event, arrayBuffer, path) => {
+    ipcMain.handle('large-data', async (event, arrayBuffer) => {
       try {
         const dataContent = JSON.parse(Buffer.from(arrayBuffer).toString('utf-8'));
 
@@ -323,13 +298,12 @@ if (!gotTheLock) {
           case 'zipDownload':
             await createZipDownloadFile(dataContent);
             break;
-
           default:
             console.warn('Unknown large-data type:', dataContent.type);
         }
       } catch (err) {
         console.error('Error in large-data handler:', err);
-        // optionally rethrow so the renderer's invoke() promise rejects and the UI can show an error
+        // Rethrow so the renderer's invoke() promise rejects and the UI can show an error
         throw err;
       }
     });
@@ -370,50 +344,30 @@ if (!gotTheLock) {
     });
 
     ipcMain.on('showSaveDialogSync', saveSvgFile);
+
+    // Fixed: writeFileSync takes no callback, so use try/catch
     ipcMain.handle('writeFile', (event, filepath, buffer) => {
-      var message = {};
-      fs.writeFileSync(filepath, buffer, (err) => {
-        if (err) {
-          message.text = err;
-          message.title = 'Error Saving File';
-        } else {
-          message.text = filepath;
-          message.title = 'File saved to';
-        }
-      });
-      return message;
+      try {
+        fs.writeFileSync(filepath, buffer);
+        return { title: 'File saved to', text: filepath };
+      } catch (err) {
+        return { title: 'Error Saving File', text: err.message };
+      }
     });
 
     createWindow();
 
     app.on('activate', function () {
-      // On macOS it's common to re-create a window in the app when the
-      // dock icon is clicked and there are no other windows open.
+      // On macOS, re-create a window when the dock icon is clicked
+      // and there are no other windows open.
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
   });
 }
-// Quit when all windows are closed, except on macOS. There, it's common
-// for applications and their menu bar to stay active until the user quits
-// explicitly with Cmd + Q.
+
+// Quit when all windows are closed, except on macOS.
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
     app.quit();
-  } else {
-    // i18nextBackend.clearMainBindings(ipcMain);
   }
 });
-
-// app.on('web-contents-created', (event, contents) => {
-//   // enable i18next translations in popup window
-//   contents.on('did-create-window', (window) => {
-//     i18nextBackend.mainBindings(ipcMain, window, fs);
-//   });
-//   // destroy bindings on popup window closed
-//   contents.on('destroyed', () => {
-//     i18nextBackend.clearMainBindings(ipcMain);
-//   });
-// });
-
-// In this file you can include the rest of your app"s specific main process
-// code. You can also put them in separate files and require them here.

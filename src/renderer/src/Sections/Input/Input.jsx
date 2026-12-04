@@ -93,8 +93,8 @@ function Input() {
       <div
         className={`
         bg-[#f5f6f8]
-        w-[calc(100vw-135px)]
         box-border
+        w-full
         h-full
         overflow-auto
         transition-[visibility,opacity]
@@ -105,7 +105,7 @@ function Input() {
       >
         <div
           id="innerContainer"
-          className="tabs tabs-box flex !pt-2 !items-center bg-grey-button h-full rounded-none gap-1"
+          className="tabs tabs-box flex !pt-2 !items-center bg-grey-button h-full overflow-hidden rounded-none gap-1"
         >
           <input
             type="radio"
@@ -115,7 +115,7 @@ function Input() {
             onClick={() => handleTabClick('tab1')}
           />
 
-          <div className="tab-content border-base-300 pt-6 pl-6 bg-[#f5f6f8]">
+          <div className="tab-content h-full border-base-300 pt-6 pl-6 bg-[#f5f6f8]">
             {tabs[0].content}
           </div>
 
@@ -139,7 +139,9 @@ function Input() {
             onClick={() => handleTabClick('tab3')}
           />
 
-          <div className="tab-content pt-6 pl-6 bg-[#f5f6f8]">{tabs[2].content}</div>
+          <div className="tab-content overflow-y-auto pt-6 pl-6 bg-[#f5f6f8]">
+            {tabs[2].content}
+          </div>
 
           <input
             type="radio"

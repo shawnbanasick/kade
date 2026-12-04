@@ -108,17 +108,19 @@ const Start = () => {
   return (
     <main
       className="
-        box-border h-screen min-w-0
+        box-border min-w-0
         w-[calc(100vw-135px)]
-        overflow-y-auto bg-[#F4F6F8]
+        h-full overflow-auto
+        bg-[#F4F6F8]
         font-sans text-slate-800
         animate-fadeIn
       "
     >
       <div
         className="
-          mx-auto flex min-h-full max-w-[1100px]
-          flex-col px-6 py-8 lg:px-10
+          flex flex-col mx-auto max-w-[1100px]
+          px-6 py-8 lg:px-10
+          h-full
         "
       >
         {/* Hero */}

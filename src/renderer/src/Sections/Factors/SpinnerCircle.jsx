@@ -1,5 +1,5 @@
 // import './SpinnerCircle.css';
-// css in customSettings.css
+// css in index.css
 
 const SpinnerCircle = () => {
   return (

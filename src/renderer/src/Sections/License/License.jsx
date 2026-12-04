@@ -1,6 +1,6 @@
 const License = () => {
   return (
-    <div className="flex flex-col items-center h-screen w-full overflow-y-auto  border-4 border-t-18 border-grey-button">
+    <div className="flex flex-col items-center h-full w-full overflow-y-auto  border-4 border-t-18 border-grey-button">
       <div className="text-black p-8  bg-white pb-[100px] pt-[20px]  font-sans text-[18px] max-w-[calc(100vw-335px)]  mb-[100px]">
         <h1>KADE (Ken-Q Analysis Desktop Edition)</h1>
         <h2>Copyright (C) 2026 Shawn Banasick</h2>

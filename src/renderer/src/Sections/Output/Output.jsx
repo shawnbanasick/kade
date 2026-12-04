@@ -91,10 +91,10 @@ const Output = () => {
 
   // Shared content window classes
   const window1Class =
-    'bg-white flex flex-col select-none min-w-[calc(100vw-166px)] h-[calc(100vh-180px)] overflow-auto box-border';
+    'bg-white flex flex-col select-none min-w-[calc(100vw-166px)] h-full overflow-auto box-border';
 
   const window2Class =
-    'bg-white select-none h-[calc(100vh-80px)] min-w-[calc(100vw-186px)] overflow-auto box-border';
+    'bg-white select-none h-full min-w-[calc(100vw-186px)] overflow-auto box-border';
 
   if (showNotification) {
     notifyError();
@@ -213,9 +213,7 @@ const Output = () => {
       content: (
         <>
           <div
-            className={
-              'bg-white flex select-none w-full min-w-0 overflow-hidden h-[calc(100vh-80px)]'
-            }
+            className={'bg-white flex select-none w-full min-w-0 overflow-hidden h-full box-border'}
           >
             <FactorsTable
               gridColDefsFacTable={gridColDefsFacTable}
@@ -254,7 +252,7 @@ const Output = () => {
             </h2>
           )}
 
-          <div className="bg-white select-none h-[calc(100vh-160px)] min-w-[calc(100vw-186px)] overflow-auto box-border">
+          <div className="bg-white select-none h-full w-full overflow-auto box-border">
             <FactorVizOptionsDrawer
               isOpen={shouldDisplayFactorVizOptions}
               onClose={() => updateShouldDisplayFactorVizOptions(false)}
@@ -319,7 +317,7 @@ const Output = () => {
         bg-grey-button
         w-[calc(100vw-135px)]
         box-border
-        h-screen
+        h-full
         overflow-auto
         animate-fadeIn
         [&_.outputToast]:text-white

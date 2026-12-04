@@ -1,10 +1,8 @@
-import './assets/main.css';
 import { I18nextProvider } from 'react-i18next';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import i18n from './configs/i18nResources';
-import './customSettings.css';
 import './index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(

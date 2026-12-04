@@ -825,7 +825,7 @@ export default function QSortDataEntry() {
         : 'bg-[#a5d6a7] text-slate-900';
 
   return (
-    <div id="manualPanel" className="overflow-y-auto h-full mb-10 pb-8">
+    <div id="manualPanel" className="overflow-y-auto h-full pb-18">
       <div className="max-w-[1324px] space-y-8 pt-2 text-slate-800">
         <header>
           <h1 className="text-4xl font-semibold tracking-tight text-slate-900">

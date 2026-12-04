@@ -10,6 +10,7 @@ body {
   background-image: url('./wavy-lines.svg');
   background-size: cover;
   user-select: none;
+  width: 100%;
 }
 
 *,
