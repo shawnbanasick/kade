@@ -5,7 +5,7 @@ const TranslationAttribution = () => {
 
   return (
     <div className="flex h-[22px] text-[20px] w-[80%] leading-[1.5em] justify-center items-center grid-area-translation mt-2.5">
-      {`${t('Translation')}  ${t('translator')}`}
+      {`${t('Translation')} `}
     </div>
   );
 };

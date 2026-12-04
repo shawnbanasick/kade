@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ArrowUpRight } from 'lucide-react';
+
 import inputState from '../GlobalState/inputState';
 
 import quinceImage1 from '../../Sections/images/quince-input-1.png';
@@ -14,11 +16,60 @@ import ForcedInput from './Quince/ForcedInput';
 import ExportQuinceData from './Quince/ExportQuinceData';
 import LoadConfigXml from './Quince/LoadConfigXml';
 import LoadQuinceStatements from './Quince/LoadQuinceStatements';
+import QuinceIcon from '../../Sections/Start/QuinceIcon';
 // import SubmitQuinceButton from './Quince/SubmitQuinceButton';
 // import RadioExampleRadioGroup from './CSV/ForcedUnforcedRadio';
 // import QsortDesignInputElement from './CSV/QsortDesignInputElement';
 
-const JsonPanel = () => {
+const ResourceCard = ({ resource }) => {
+  const { t } = useTranslation();
+
+  return (
+    <a
+      href={'https://quince-config.netlify.app/'}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="
+        group flex items-center gap-4 rounded-lg
+        border border-slate-200 bg-white p-5 h-10
+        transition-all duration-200
+        hover:border-slate-400 hover:shadow-sm
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-slate-500
+      "
+    >
+      <div
+        className="
+          flex h-8 w-8 shrink-0 items-center
+          justify-center rounded-lg bg-slate-100
+          text-[#345B70]
+          transition-colors
+          group-hover:bg-slate-200
+        "
+      >
+        {/* <Icon size={22} strokeWidth={1.7} /> */}
+        <QuinceIcon size={28} strokeWidth={1.5} />
+      </div>
+
+      <div className="w-10 flex-1">
+        <h3 className="text-[16px] font-semibold text-slate-800">{'Quince'}</h3>
+      </div>
+
+      <ArrowUpRight
+        size={16}
+        className="
+          shrink-0 text-slate-400
+          transition-transform duration-200
+          group-hover:-translate-y-0.5
+          group-hover:translate-x-0.5
+        "
+      />
+    </a>
+  );
+};
+
+const QuincePanel = () => {
   const { t } = useTranslation();
 
   const quinceForcedUnforcedState = inputState((state) => state.quinceForcedUnforcedState);
@@ -124,21 +175,16 @@ const JsonPanel = () => {
   return (
     <div id="quinceDataWindow" className="overflow-y-auto h-full mb-10 pb-8">
       <div className="text-4xl mt-2 mb-10">{t('Quince Data Import')}</div>
-      <p
+      <div
         id="pqmethodDataWindowHeader"
-        className="mb-6 font-['Helvetica'] text-xl leading-relaxed text-black"
+        className="flex gap-6 items-center mb-6 font-['Helvetica'] text-xl leading-relaxed text-black"
       >
         {t('Quince is free software for  Q sorting on desktops, notebooks, and mobile phones')}
-        {' - '}
-        <a
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://quince-config.netlify.app/"
-          className="!font-semibold !text-[#ee975c] !underline underline-offset-4 decoration-2 transition-colors hover:!text-blue-600 focus:outline-none focus-visible:rounded-sm focus-visible:ring-2 !focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-        >
-          {t('Home page')}
-        </a>
-      </p>
+        {'  '}
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 w-100">
+          <ResourceCard />
+        </div>
+      </div>
 
       <div className="flex flex-row flex-wrap gap-4">
         {steps.map((step, index) => (
@@ -234,4 +280,4 @@ const JsonPanel = () => {
   );
 };
 
-export default JsonPanel;
+export default QuincePanel;

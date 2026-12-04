@@ -1,102 +1,243 @@
-import './anchorStyling.css';
-import heroImage from '../../assets/KADE_hero4.png';
+import { useEffect } from 'react';
+import { CodeXml, BookOpen, ChartNoAxesCombined, ClipboardList, ArrowUpRight } from 'lucide-react';
+
+import StartImage from './StartImage';
 import TranslationAttribution from './TranslationAttribution';
 import { useTranslation } from 'react-i18next';
 import factorState from '../GlobalState/factorState';
+import QuinceIcon from './QuinceIcon';
+import KenqIcon from './KenqIcon';
 
-const linkDivClasses =
-  'grid [align-items:center] justify-center h-[100px] w-[380px] text-[22px] mr-[3px] mb-[3px] text-center select-none leading-[1.2]';
-
-const Start = () => {
+const ResourceCard = ({ resource }) => {
   const { t } = useTranslation();
-  // const update
-  // draw eigenvalues sub table
-  const eigenValuesTrans = t('Actual Eigenvalues');
-  const explainedVarianceTrans = t('Explained Variance');
-  const cumuExplainedVarianceTrans = t('Cumulative Explained Variance');
-  const factorTrans2 = t('Factor');
-  const parallelMeansTrans = t('Parallel Analysis Means (5,000 iterations)');
-  const parallel95Trans = t('Parallel Analysis 95th Percentile');
-  const updateEigensTranslations = factorState((state) => state.updateEigensTranslations);
-
-  const eigensTranslations = {
-    eigenValuesTrans,
-    explainedVarianceTrans,
-    cumuExplainedVarianceTrans,
-    factorTrans2,
-    parallelMeansTrans,
-    parallel95Trans,
-  };
-
-  updateEigensTranslations(eigensTranslations);
+  const Icon = resource.icon;
 
   return (
-    <div className="box-border grid grid-cols-4  text-black border-5 border-t-18 border-grey-button  [grid-template-rows:430px_10px_10px_100px_40px_20px_150px_1fr_1fr] [grid-template-areas:'row1_row1_row1_row1''weblinkRow_weblinkRow_weblinkRow_weblinkRow''rule_rule_rule_rule''linkboxRow1_linkboxRow1_linkboxRow2_linkboxRow2''linkboxRow3_linkboxRow3_linkboxRow4_linkboxRow4''rule2_rule2_rule2_rule2''translation_translation_translation_translation'] justify-items-center items-center bg-white font-[Helvetica,sans-serif] text-[18px] w-[calc(100vw-135px)] max-h-full h-[calc(100vh)] overflow-auto select-none animate-fadeIn">
-      {/* Hero Image */}
-      <div className="grid items-center justify-center w-[70%] [grid-area:row1]">
-        <img src={heroImage} alt="Kade image" className="" />
+    <a
+      href={resource.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="
+        group flex items-start gap-4 rounded-lg
+        border border-slate-200 bg-white p-5
+        transition-all duration-200
+        hover:border-slate-400 hover:shadow-sm
+        focus-visible:outline-2
+        focus-visible:outline-offset-2
+        focus-visible:outline-slate-500
+      "
+    >
+      <div
+        className="
+          flex h-11 w-11 shrink-0 items-center
+          justify-center rounded-lg bg-slate-100
+          text-[#345B70]
+          transition-colors
+          group-hover:bg-slate-200
+        "
+      >
+        {/* <Icon size={22} strokeWidth={1.7} /> */}
+        <Icon size={28} strokeWidth={1.5} />
       </div>
 
-      <hr className="[grid-area:rule] w-[80%] ml-4" />
+      <div className="min-w-0 flex-1">
+        <h3 className="text-[16px] font-semibold text-slate-800">{t(resource.title)}</h3>
 
-      {/* Link Box 1 */}
-      <div className={`[grid-area:linkboxRow1] ${linkDivClasses}`}>
-        <a
-          className="sixth before after"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://github.com/shawnbanasick/kade"
+        <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{t(resource.description)}</p>
+      </div>
+
+      <ArrowUpRight
+        size={16}
+        className="
+          shrink-0 text-slate-400
+          transition-transform duration-200
+          group-hover:-translate-y-0.5
+          group-hover:translate-x-0.5
+        "
+      />
+    </a>
+  );
+};
+
+const Start = () => {
+  const { t, i18n } = useTranslation();
+
+  const resources = [
+    {
+      title: 'User Manual',
+      description: t('Documentation and analysis guidance'),
+      href: 'https://github.com/shawnbanasick/kade/wiki',
+      icon: BookOpen,
+    },
+    {
+      title: 'KADE Home Page',
+      description: t('Source code, releases and project information'),
+      href: 'https://github.com/shawnbanasick/kade',
+      icon: CodeXml,
+    },
+  ];
+
+  const resources2 = [
+    {
+      title: 'Ken-Q Analysis',
+      description: t('Browser-based Q methodology analysis'),
+      href: 'https://shawnBanasick.github.io/ken-q-analysis/index.html',
+      icon: KenqIcon,
+    },
+    {
+      title: 'Quince',
+      description: t('Multilingual online Q sorting'),
+      href: 'https://quince-config.netlify.app/',
+      icon: QuinceIcon,
+    },
+  ];
+
+  const updateEigensTranslations = factorState((state) => state.updateEigensTranslations);
+
+  useEffect(() => {
+    updateEigensTranslations({
+      eigenValuesTrans: t('Actual Eigenvalues'),
+      explainedVarianceTrans: t('Explained Variance'),
+      cumuExplainedVarianceTrans: t('Cumulative Explained Variance'),
+      factorTrans2: t('Factor'),
+      parallelMeansTrans: t('Parallel Analysis Means (5,000 iterations)'),
+      parallel95Trans: t('Parallel Analysis 95th Percentile'),
+    });
+  }, [t, i18n.resolvedLanguage, updateEigensTranslations]);
+
+  return (
+    <main
+      className="
+        box-border h-screen min-w-0
+        w-[calc(100vw-135px)]
+        overflow-y-auto bg-[#F4F6F8]
+        font-sans text-slate-800
+        animate-fadeIn
+      "
+    >
+      <div
+        className="
+          mx-auto flex min-h-full max-w-[1100px]
+          flex-col px-6 py-8 lg:px-10
+        "
+      >
+        {/* Hero */}
+        <section
+          className="
+        flex min-h-[220px] w-full
+        flex-wrap items-center justify-between
+        gap-6 rounded-xl
+        border border-[#E0E5EA]
+        bg-white px-10 py-8
+        select-none
+      "
         >
-          Home Page
-        </a>
-      </div>
+          {/* Title and description */}
+          <div className="flex min-w-[240px] flex-1 flex-col">
+            <h1
+              className="
+            text-[48px] font-bold
+            leading-none tracking-tight
+            text-[#263746]
+          "
+            >
+              KADE
+            </h1>
 
-      {/* Link Box 2 */}
-      <div className={`[grid-area:linkboxRow2] ${linkDivClasses}`}>
-        <a
-          className="sixth before after"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://github.com/shawnbanasick/kade/wiki"
+            <h2
+              className="
+            mt-3 text-[19px] font-medium
+            text-[#536576]
+          "
+            >
+              {t('Q Methodology Research Software')}
+            </h2>
+
+            <p className="mt-6 text-[16px] text-[#64748B]">
+              {t('Version 2.0.1 - Released March 2027')}
+            </p>
+
+            <p className="mt-2 text-[13px] text-[#64748B]">
+              {t('Visualize, analyze, and interpret Q methodology data.')}
+            </p>
+          </div>
+
+          {/* Q-sort illustration */}
+          <div
+            className="
+          flex w-[32%] min-w-[180px]
+          items-center justify-center
+        "
+          >
+            <StartImage />
+          </div>
+        </section>
+
+        {/* Getting Started */}
+        <section className="mt-8">
+          <h2 className="text-xl font-semibold tracking-tight">{t('Getting Started')}</h2>
+
+          <p className="mt-3 text-[15px] leading-7 text-slate-600">
+            {t(
+              'To begin a new analysis, import your Q-sort data using the navigation menu on the left. Follow the analysis workflow to identify, explore, and interpret your Q methodology data.'
+            )}
+          </p>
+        </section>
+
+        {/* Resources */}
+        <section className="mt-10">
+          <div className="mb-4">
+            <h2 className="text-xl font-semibold tracking-tight">{t('Resources')}</h2>
+
+            <p className="mt-1 text-sm text-slate-500">
+              {t('Documentation and project information')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {resources.map((resource) => (
+              <ResourceCard key={resource.title} resource={resource} />
+            ))}
+          </div>
+        </section>
+        {/* Resources 2*/}
+        <section className="mt-10">
+          <div className="mb-4">
+            <h2 className="text-xl font-semibold tracking-tight">
+              {t('Other Q Methodology Resources')}
+            </h2>
+
+            <p className="mt-1 text-sm text-slate-500">
+              {t('Complementary tools for Q methodology research')}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            {resources2.map((resource) => (
+              <ResourceCard key={resource.title} resource={resource} />
+            ))}
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer
+          className="
+            mt-auto pt-10 text-sm text-slate-500
+          "
         >
-          User Manual
-        </a>
-      </div>
+          <div
+            className="
+              flex flex-wrap items-center justify-between
+              gap-4 border-t border-slate-200 pt-5
+            "
+          >
+            <TranslationAttribution />
 
-      {/* Link Box 3 */}
-      <div className={`[grid-area:linkboxRow3] ${linkDivClasses}`}>
-        <a
-          className="sixth before after"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://shawnBanasick.github.io/ken-q-analysis/index.html"
-        >
-          Ken-Q Analysis <br />
-          Web Application
-        </a>
+            <span className="text-xs text-slate-400">{t('Open-source research software')}</span>
+          </div>
+        </footer>
       </div>
-
-      {/* Link Box 4 */}
-      <div className={`[grid-area:linkboxRow4] ${linkDivClasses} !h-[50px]`}>
-        <a
-          className="sixth before after"
-          target="_blank"
-          rel="noopener noreferrer"
-          href="https://shawnbanasick.github.io/ken-q-data/index.html"
-        >
-          Ken-Q Data
-        </a>
-      </div>
-
-      {/* Rule 2 */}
-      <hr className="[grid-area:rule2] mt-[50px] w-[80%]" />
-
-      {/* Translation */}
-      {/* Translation */}
-      <div className="[grid-area:translation] h-[50px] flex items-center justify-center">
-        <TranslationAttribution />
-      </div>
-    </div>
+    </main>
   );
 };
 

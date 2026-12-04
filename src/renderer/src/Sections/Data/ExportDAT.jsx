@@ -24,8 +24,6 @@ const ExportDatButton = () => {
       respondentNames
     );
 
-    console.log('datString', JSON.stringify(datString));
-
     const dataContent = {
       projectName,
       type: 'datDownload',
@@ -41,13 +39,9 @@ const ExportDatButton = () => {
     try {
       // const buffer = new Uint8Array(data).buffer;
       window.bridge.sendLargeData('large-data', arrayBuffer, 'path');
-
-      // const result = await window.electronAPI.saveDocx(docxContent.buffer, filepath);
-      // console.log(result);
     } catch (error) {
       console.error('Failed to save file:', error);
     }
-    // FileSaver.saveAs(blob, `${projectName.substring(0, 8)}.DAT`);
   };
 
   return (

@@ -5,7 +5,7 @@ import fs from 'fs';
 
 const createDatFile = async (dataContent) => {
   const timeStamp = `${currentDate1()}_${currentTime1()}`;
-  let nameFile = `${dataContent.projectName}_${timeStamp}.STA`;
+  let nameFile = `${dataContent.projectName}_${timeStamp}.DAT`;
   const data = dataContent.data;
 
   const files = await dialog.showSaveDialog({

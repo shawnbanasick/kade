@@ -1,9 +1,14 @@
 import { electronAPI } from '@electron-toolkit/preload';
 import { contextBridge, ipcRenderer } from 'electron';
+import { createTitlebarOnDOMContentLoaded } from 'custom-electron-titlebar';
 
 if (process.contextIsolated) {
   try {
     console.log('contextIsolated');
+
+    // Theme configuration is automatically loaded from main process
+    createTitlebarOnDOMContentLoaded();
+
     contextBridge.exposeInMainWorld('electron', electronAPI);
     contextBridge.exposeInMainWorld('electronAPI', {
       openStaFile: () => ipcRenderer.send('dialog:openStaFile'),

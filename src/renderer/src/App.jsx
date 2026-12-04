@@ -227,7 +227,7 @@ const App = () => {
               className={`box-border h-25 p-1.25 pr-6.25 w-full text-center transition-all duration-300 ease-[ease] outline-none select-none hover:opacity-100 hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] border-b-1 border-gray-400 ${viewStart ? 'bg-primary-button' : 'bg-primary-button'}`}
               onClick={() => handleClick('viewStart')}
             >
-              <p className="title font-bold text-xl m-[5px_0_5px] text-black">{t('Start')}</p>
+              <p className="title font-bold text-lg m-[5px_0_5px] text-black">{t('Information')}</p>
             </button>
 
             <FileButton
@@ -318,7 +318,7 @@ const App = () => {
 
           <div
             id="actionWindow"
-            className="bg-white overflow-auto **:[box-sizing:inherit] [&_*:before]:[box-sizing:inherit] [&_*:after]:[box-sizing:inherit]"
+            className="overflow-auto **:[box-sizing:inherit] [&_*:before]:[box-sizing:inherit] [&_*:after]:[box-sizing:inherit]"
           >
             {viewStart && <Start view={viewStart} />}
             {viewInput && <Input view={viewInput} />}

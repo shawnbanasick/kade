@@ -28,6 +28,7 @@ const LoadExcelT1 = () => {
   const updateErrorStackTrace = inputState((state) => state.updateErrorStackTrace);
   const updateShowErrorMessageBar = inputState((state) => state.updateShowErrorMessageBar);
   const updateColorDataButton = appState((state) => state.updateColorDataButton);
+  const updateColorImportButton = appState((state) => state.updateColorImportButton);
 
   const handleClick = async () => {
     // check to see if data loaded and correlations started - true ==> throw error
@@ -40,6 +41,7 @@ const LoadExcelT1 = () => {
         parseExcelType1(excelData);
         revertLoadButtonsColors('excelT1');
         updateColorDataButton('bg-orange-button');
+        updateColorImportButton('bg-primary-button');
       } catch (error) {
         // catch unknown input error
         console.error('Error loading Excel Type 1 file:', error);

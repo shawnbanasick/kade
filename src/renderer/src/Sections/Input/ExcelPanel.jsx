@@ -67,8 +67,11 @@ const ExcelPanel = () => {
   };
 
   return (
-    <div id="excelPanelContainer" className="flex flex-col h-full overflow-y-auto pb-10">
-      <div className="text-4xl mt-2 mb-10">{t('Excel File Input')}</div>
+    <div
+      id="excelPanelContainer"
+      className="flex flex-col h-full overflow-y-auto pb-10 bg-[#f5f6f8]"
+    >
+      <div className="text-4xl mt-2 mb-10">{t('Spreadsheet File Input')}</div>
 
       <div
         id="excelPanelHeader"

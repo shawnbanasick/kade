@@ -92,7 +92,7 @@ function Input() {
       <ToastContainer transition={Zoom} />
       <div
         className={`
-        bg-white
+        bg-[#f5f6f8]
         w-[calc(100vw-135px)]
         box-border
         h-full
@@ -115,7 +115,9 @@ function Input() {
             onClick={() => handleTabClick('tab1')}
           />
 
-          <div className="tab-content bg-base-100 border-base-300 pt-6 pl-6">{tabs[0].content}</div>
+          <div className="tab-content border-base-300 pt-6 pl-6 bg-[#f5f6f8]">
+            {tabs[0].content}
+          </div>
 
           <input
             type="radio"
@@ -125,7 +127,9 @@ function Input() {
             onClick={() => handleTabClick('tab2')}
           />
 
-          <div className="tab-content bg-base-100 border-base-300 pt-6 pl-6">{tabs[1].content}</div>
+          <div className="tab-content border-base-300 pt-6 pl-6 bg-[#f5f6f8]">
+            {tabs[1].content}
+          </div>
 
           <input
             type="radio"
@@ -135,7 +139,7 @@ function Input() {
             onClick={() => handleTabClick('tab3')}
           />
 
-          <div className="tab-content bg-base-100 border-base-300 pt-6 pl-6">{tabs[2].content}</div>
+          <div className="tab-content pt-6 pl-6 bg-[#f5f6f8]">{tabs[2].content}</div>
 
           <input
             type="radio"
@@ -145,7 +149,9 @@ function Input() {
             onClick={() => handleTabClick('tab4')}
           />
 
-          <div className="tab-content bg-base-100 border-base-300 pt-6 pl-6">{tabs[3].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pt-6 pl-6">
+            {tabs[3].content}
+          </div>
 
           <input
             type="radio"
@@ -155,7 +161,9 @@ function Input() {
             onClick={() => handleTabClick('tab5')}
           />
 
-          <div className="tab-content bg-base-100 border-base-300 pt-6 pl-6">{tabs[4].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pt-6 pl-6">
+            {tabs[4].content}
+          </div>
 
           <input
             type="radio"
@@ -165,7 +173,9 @@ function Input() {
             onClick={() => handleTabClick('tab6')}
           />
 
-          <div className="tab-content bg-base-100 border-base-300 pt-2 pl-6">{tabs[5].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pt-2 pl-6">
+            {tabs[5].content}
+          </div>
 
           <input
             type="radio"
@@ -175,7 +185,9 @@ function Input() {
             onClick={() => handleTabClick('tab7')}
           />
 
-          <div className="tab-content bg-base-100 border-base-300 pt-6 pl-6">{tabs[6].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pt-6 pl-6">
+            {tabs[6].content}
+          </div>
         </div>
       </div>
     </>
