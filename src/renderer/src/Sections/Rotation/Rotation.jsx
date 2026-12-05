@@ -15,7 +15,9 @@ const Rotation = () => {
   const varimaxTrans = t('Varimax');
   const judgmentalTrans = t('Judgmental');
   const numberFactorsKeepTrans = t('Select the number of factors to keep for rotation');
-  const extractFactorsFirstTrans = t('Extract factors first');
+  const extractFactorsFirstTrans = t(
+    'No factors have been extracted. Please extract factors first.'
+  );
   const updateRotationActiveTabIndex = rotationState((state) => state.updateRotationActiveTabIndex);
   const rotationActiveTabIndex = rotationState((state) => state.rotationActiveTabIndex);
   const showKeepFacForRotButton = rotationState((state) => state.showKeepFacForRotButton);
@@ -30,7 +32,7 @@ const Rotation = () => {
       title: optionsTrans,
       content: (
         <div className="bg-[#f5f6f8] overflow-auto p-1.25 box-border h-full select-none">
-          <div className="text-4xl mb-6">{t('Rotation Options')}</div>
+          {showKeepFacForRotButton && <div className="text-4xl mb-6">{t('Rotation Options')}</div>}
           <div className="grid max-w-299.25 select-none grid-rows-[50px_120px_150px_1fr] ">
             {showKeepFacForRotButton ? (
               <div className="mr-5 mt-2.5 text-[22px]">{numberFactorsKeepTrans}:</div>

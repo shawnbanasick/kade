@@ -34,14 +34,14 @@ const doHeywoodCheck = (communalityArray, respondentNames, hasHeywoodCase) => {
     factorState.setState({ showEigenvaluesTable: false });
     factorState.setState({ showScreePlot: false });
     factorState.setState({ showKeepFacForRotButton: false });
-    appState.setState({ isFactorsButtonGreen: false });
+    appState.setState({ colorFactorsButton: 'bg-gray-button' });
     rotationState.setState({ showKeepFacForRotButton: false });
   } else {
     factorState.setState({ showUnrotatedFactorTable: true });
     factorState.setState({ showEigenvaluesTable: true });
     factorState.setState({ showScreePlot: true });
     factorState.setState({ showKeepFacForRotButton: true });
-    appState.setState({ isFactorsButtonGreen: true });
+    appState.setState({ colorFactorsButton: 'bg-green-button' });
     rotationState.setState({ showKeepFacForRotButton: true });
   }
 };

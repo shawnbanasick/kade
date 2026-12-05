@@ -41,6 +41,7 @@ const ResultsCalcOutputButton = () => {
     (state) => state.updateNotifyOutputCalculationSuccess
   );
   const showNotification = outputState((state) => state.notifyOutputCaculationSuccess);
+  const updateColorResultsButton = appState((state) => state.updateColorResultsButton);
 
   // const resultsCohenButtons2Value = outputState((state) => state.resultsCohenButtons2Value);
   const notifySuccess = async () => {
@@ -81,15 +82,14 @@ const ResultsCalcOutputButton = () => {
 
     if (userSelectedFactors.length !== 0) {
       outputDispatch();
-      // notify();
       updateShowDownloadOutputButtons(true);
-      updateIsOutputButtonGreen(true);
       updateOutputFactorSelectButtonsDisabled(true);
       updateDisplayOutputTabContent(true);
-      updateIsCalculateResultsButtonGreen(true);
-      updateIsCalculateResultsButtonOrange(false);
+      // updateIsCalculateResultsButtonGreen(true);
+      // updateIsCalculateResultsButtonOrange(false);
       updateIsCalculateResultsButtonDisabled(true);
       updateNotifyOutputCalculationSuccess(true);
+      updateColorResultsButton('bg-primary-button');
     }
   };
 

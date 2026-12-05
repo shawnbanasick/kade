@@ -20,7 +20,7 @@ const PCAButton = () => {
   const updateShowKeepFacForRotButton = rotationState(
     (state) => state.updateShowKeepFacForRotButton
   );
-  const updateIsFactorsButtonGreen = appState((state) => state.updateIsFactorsButtonGreen);
+  const updateColorFactorsButton = appState((state) => state.updateColorFactorsButton);
 
   const handleClick = async () => {
     await updateCalculatingPca(true);
@@ -29,7 +29,7 @@ const PCAButton = () => {
     await updateShowKeepFacForRotButton(true);
     await updateIsCentroidRevealButtonDisabled(true);
     await pcaDispatch();
-    await updateIsFactorsButtonGreen(true);
+    await updateColorFactorsButton('bg-primary-button');
   };
 
   return (

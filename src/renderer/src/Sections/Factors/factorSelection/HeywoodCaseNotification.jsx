@@ -32,7 +32,7 @@ const HeywoodCaseNotification = () => {
     (state) => state.updateShowKeepFacForRotButton
   );
   const updateHeywoodButtonDisabled = factorState((state) => state.updateHeywoodButtonDisabled);
-  const updateIsFactorsButtonGreen = appState((state) => state.updateIsFactorsButtonGreen);
+  const updateColorFactorsButton = appState((state) => state.updateColorFactorsButton);
   const updateShowHeywoodCaseNotifications = factorState(
     (state) => state.updateShowHeywoodCaseNotifications
   );
@@ -73,7 +73,7 @@ const HeywoodCaseNotification = () => {
     updateShowScreePlot(true);
     updateShowKeepFacForRotButton(true);
     updateHeywoodButtonDisabled(true);
-    updateIsFactorsButtonGreen(true);
+    updateColorFactorsButton('bg-primary-button');
     updateHeywoodContinueButtonActive(true);
     updateShowKeepFacForRotButton(true);
   };
@@ -85,7 +85,7 @@ const HeywoodCaseNotification = () => {
     updateShowScreePlot(true);
     updateShowKeepFacForRotButton(true);
     updateHeywoodButtonDisabled(true);
-    updateIsFactorsButtonGreen(true);
+    updateColorFactorsButton('bg-gray-button');
     updateHeywoodAdjustButtonActive(true);
   };
 

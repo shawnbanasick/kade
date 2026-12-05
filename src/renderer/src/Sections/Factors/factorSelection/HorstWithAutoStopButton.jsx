@@ -25,7 +25,7 @@ const Horst55CentroidModal = () => {
   const updateIsTuckerMacCallumCentroidDisabled = factorState(
     (state) => state.updateIsTuckerMacCallumCentroidDisabled
   );
-  const updateIsFactorsButtonGreen = appState((state) => state.updateIsFactorsButtonGreen);
+  const updateColorFactorsButton = appState((state) => state.updateColorFactorsButton);
   const updateShowKeepFacForRotButton = factorState((state) => state.updateShowKeepFacForRotButton);
   const updateIsCentroidFacSelectDisabled = factorState(
     (state) => state.updateIsCentroidFacSelectDisabled
@@ -46,7 +46,7 @@ const Horst55CentroidModal = () => {
     updateIsPcaButtonDisabled(true);
     updateDisabledCentroidFactorButton(true);
     updateShowKeepFacForRotButton(true);
-    updateIsFactorsButtonGreen(true);
+    updateColorFactorsButton('bg-primary-button');
     updateActiveHorst55CentroidButton(true);
     updateIsTraditionalCentroidDisabled(true);
     updateIsHorst55Disabled(true);

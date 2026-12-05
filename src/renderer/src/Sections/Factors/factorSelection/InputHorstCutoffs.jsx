@@ -23,7 +23,7 @@ const UseHorstAutoStop = () => {
   const updateShowScreePlot = factorState((state) => state.updateShowScreePlot);
   const updateHorstExtractActive = factorState((state) => state.updateHorstExtractActive);
   const updateHorstExtractDisabled = factorState((state) => state.updateHorstExtractDisabled);
-  const updateIsFactorsButtonGreen = appState((state) => state.updateIsFactorsButtonGreen);
+  const updateColorFactorsButton = appState((state) => state.updateColorFactorsButton);
   const updateShowKeepFacForRotButton = rotationState(
     (state) => state.updateShowKeepFacForRotButton
   );
@@ -39,7 +39,7 @@ const UseHorstAutoStop = () => {
     await updateShowEigenvaluesTable(true);
     await updateShowScreePlot(true);
     await updateShowKeepFacForRotButton(true);
-    await updateIsFactorsButtonGreen(true);
+    await updateColorFactorsButton('bg-primary-button');
     await updateHorstExtractActive(true);
     await updateHorstExtractDisabled(true);
   };

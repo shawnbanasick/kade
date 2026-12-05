@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import GeneralButton from '../../Utils/GeneralButton';
 import { useTranslation } from 'react-i18next';
+
 import projectHistoryState from '../GlobalState/projectHistoryState';
+import appState from '../GlobalState/appState';
+
 import resetManualRotation from '../../Utils/resetManualRotation';
 import resetBipolarFactors from '../../Utils/resetBipolarFactors';
 import resetAnalysis from '../../Utils/resetAnalysis';
@@ -18,6 +21,10 @@ const ResetAnalysisButton = () => {
 
   const projectHistoryArray = projectHistoryState((state) => state.projectHistoryArray);
   const updateProjectHistoryArray = projectHistoryState((state) => state.updateProjectHistoryArray);
+  const updateColorFactorsButton = appState((state) => state.updateColorFactorsButton);
+  const updateColorRotationButton = appState((state) => state.updateColorRotationButton);
+  const updateColorLoadingsButton = appState((state) => state.updateColorLoadingsButton);
+  const updateColorResultsButton = appState((state) => state.updateColorResultsButton);
 
   function handleOpen() {
     setModalOpen(true);
@@ -38,6 +45,10 @@ const ResetAnalysisButton = () => {
     resetBipolarFactors();
     resetSection5();
     resetSection6('resetAnalysis');
+    updateColorLoadingsButton('bg-grey-button');
+    updateColorFactorsButton('bg-grey-button');
+    updateColorRotationButton('bg-grey-button');
+    updateColorResultsButton('bg-grey-button');
     resetAnalysis();
     handleClose();
   }

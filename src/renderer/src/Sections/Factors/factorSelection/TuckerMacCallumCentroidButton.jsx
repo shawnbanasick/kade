@@ -16,7 +16,7 @@ const TuckerMacCallumCentroidButton = () => {
   const updateShowEigenvaluesTable = factorState((state) => state.updateShowEigenvaluesTable);
   const updateShowScreePlot = factorState((state) => state.updateShowScreePlot);
   const updateShowKeepFacForRotButton = factorState((state) => state.updateShowKeepFacForRotButton);
-  const updateIsFactorsButtonGreen = appState((state) => state.updateIsFactorsButtonGreen);
+  const updateColorFactorsButton = appState((state) => state.updateColorFactorsButton);
   const updateActiveTuckerMacCallumCentroidButton = factorState(
     (state) => state.updateActiveTuckerMacCallumCentroidButton
   );
@@ -55,7 +55,7 @@ const TuckerMacCallumCentroidButton = () => {
     updateIsTuckerMacCallumCentroidDisabled(true);
     updateTuckerMacCallumCentroidButton(true);
     updateIsCentroidFacSelectDisabled(true);
-    updateIsFactorsButtonGreen(true);
+    updateColorFactorsButton('bg-primary-button');
   };
 
   return (

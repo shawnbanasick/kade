@@ -2,14 +2,10 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import outputState from '../../GlobalState/outputState';
-// import calcState from '../../GlobalState/calcState';
+import appState from '../../GlobalState/appState';
 
 import GeneralButton from '../../../Utils/GeneralButton';
 import resetSection6 from '../../../Utils/resetSection6';
-// import appState from '../../GlobalState/appState';
-// import includes from 'lodash/includes';
-// import outputDispatch from '../calcualteOutputLogic/1_outputDispatch';
-// import filter from 'lodash/filter';
 
 const FactorSelectionForOutputButtons = () => {
   const { t } = useTranslation();
@@ -36,9 +32,7 @@ const FactorSelectionForOutputButtons = () => {
   const updateIsCalculateResultsButtonGreen = outputState(
     (state) => state.updateIsCalculateResultsButtonGreen
   );
-  const updateNotifyOutputCalculationSuccess = outputState(
-    (state) => state.updateNotifyOutputCalculationSuccess
-  );
+  const updateColorResultsButton = appState((state) => state.updateColorResultsButton);
 
   const newButtonFactorLabels = buttonFactorLabels.map((item, index) => ({
     ...item,
@@ -59,6 +53,7 @@ const FactorSelectionForOutputButtons = () => {
       updateDisplayOutputTabContent(false);
       updateIsCalculateResultsButtonOrange(false);
       updateIsCalculateResultsButtonGreen(false);
+      updateColorResultsButton('bg-grey-button');
       updateIsCalculateResultsButtonDisabled(false);
       toast.dismiss();
     } else {

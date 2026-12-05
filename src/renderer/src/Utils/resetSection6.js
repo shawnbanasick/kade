@@ -1,5 +1,5 @@
 import outputState from '../Sections/GlobalState/outputState';
-import FactorSelectButtonModal from '../Sections/Rotation/FactorKeepSelection/FactorSelectButtonModal';
+// import FactorSelectButtonModal from '../Sections/Rotation/FactorKeepSelection/FactorSelectButtonModal';
 
 const resetSection6 = (section) => {
   if (section === 'output') {
@@ -20,8 +20,11 @@ const resetSection6 = (section) => {
     outputState.setState({ showStandardErrorsDifferences: false });
     outputState.setState({ showFactorCharacteristicsTable: false });
     outputState.setState({ showDownloadOutputButtons: false });
-    // outputState.setState({ displayFactorVisualizations: false });
     outputState.setState({ shouldDisplayFactorVizOptions: false });
+    outputState.setState({ isCalculateResultsButtonGreen: false });
+    outputState.setState({ isCalculateResultsButtonOrange: false });
+    outputState.setState({ isCalculateResultsButtonDisabled: false });
+    outputState.setState({ outputFactorSelectButtonsDisabled: false });
 
     outputState.setState({ showDocxOptions: false });
     outputState.setState({ userSelectedFactors: [] });

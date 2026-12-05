@@ -34,7 +34,7 @@ const FactorSelectionForOutputButtons = () => {
   const updateShouldDisplayFacKept = rotationState((state) => state.updateShouldDisplayFacKept);
   const updateShowLoadingsTable = loadingState((state) => state.updateShowLoadingsTable);
 
-  const updateIsRotationButtonGreen = appState((state) => state.updateIsRotationButtonGreen);
+  const updateColorRotationButton = appState((state) => state.updateColorRotationButton);
 
   // getState
   const isCentroid = factorState((state) => state.activeCentroidRevealButton);
@@ -104,7 +104,7 @@ const FactorSelectionForOutputButtons = () => {
     // hide varimax
     resetVarimax();
 
-    updateIsRotationButtonGreen(true);
+    updateColorRotationButton('bg-primary-button');
   };
 
   const buttonsArray = [];

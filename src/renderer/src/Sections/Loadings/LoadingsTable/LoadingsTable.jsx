@@ -66,7 +66,8 @@ const LoadingsTable = (props) => {
   const updateNotifyDataSentToOutputSuccess = loadingState(
     (state) => state.updateNotifyDataSentToOutputSuccess
   );
-  const updateIsLoadingsButtonGreen = appState((state) => state.updateIsLoadingsButtonGreen);
+  const updateColorLoadingsButton = appState((state) => state.updateColorLoadingsButton);
+
   const updateIsLoadingsTableInitialRender = loadingState(
     (state) => state.updateIsLoadingsTableInitialRender
   );
@@ -108,7 +109,7 @@ const LoadingsTable = (props) => {
   const notify = async () => {
     await toast.success(i18n.t('Data sent to Output'), { autoClose: 1500 });
     await updateNotifyDataSentToOutputSuccess(false);
-    await updateIsLoadingsButtonGreen(true);
+    await updateColorLoadingsButton('bg-primary-button');
   };
 
   function resetWidthAndHeight() {
@@ -229,6 +230,7 @@ const LoadingsTable = (props) => {
     gridRef.current.api.redrawRows(currentLoadingsTable);
     setTimeout(() => {
       updateSendDataToOutputButtonColor('#d6dbe0');
+      updateColorLoadingsButton('bg-grey-button');
     }, 100);
   };
 
