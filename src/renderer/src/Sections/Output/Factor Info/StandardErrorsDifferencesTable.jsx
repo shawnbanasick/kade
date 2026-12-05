@@ -105,6 +105,7 @@ const StandardErrorsDifferencesTable = () => {
     <div>
       <div style={{ height: 300, width: widthVal }} className="ag-theme-fresh">
         <AgGridReact
+          className="bg-[#f5f6f8]"
           ref={gridApi}
           columnDefs={gridColDefsFacCorrTable2}
           rowData={gridRowDataFacCorrTable2}

@@ -37,7 +37,7 @@ function Drawer({ isOpen, onClose, children, side = 'right' }) {
 
       {/* Drawer panel */}
       <div
-        className={`fixed ${positionClass} bg-white dark:bg-zinc-900 z-50 shadow-2xl
+        className={`fixed ${positionClass} bg-[#f5f6f8] dark:bg-zinc-900 z-50 shadow-2xl
           transform transition-transform duration-300 ease-in-out ${slideClass}`}
       >
         {/* Drag region — important for Electron! */}

@@ -120,9 +120,9 @@ const FactorSelectionForOutputButtons = () => {
             <GeneralButton
               id="clearAllFacs"
               onClick={handleOnclick}
-              className="min-w-35 text-[20px] bg-grey-button h-7.5 p-0! items-center justify-center"
+              className="min-w-65 text-[20px] ml-20 bg-grey-button h-7.5 p-0! items-center justify-center"
             >
-              {t('Reset')}
+              {t('Clear Selections')}
             </GeneralButton>
           </div>
         </div>

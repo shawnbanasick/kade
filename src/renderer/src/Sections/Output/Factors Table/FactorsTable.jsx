@@ -101,7 +101,9 @@ const FactorsTable = (props) => {
     );
   }
   return (
-    <h2 className="mt-15 text-2xl ml-12.5!">{t('Select factors for output in the Options tab')}</h2>
+    <h2 className="pt-12.5 text-2xl pl-12.5!">
+      {t('Select factors for output in the Options tab')}
+    </h2>
   );
 };
 

@@ -91,10 +91,10 @@ const Output = () => {
 
   // Shared content window classes
   const window1Class =
-    'bg-white flex flex-col select-none min-w-[calc(100vw-166px)] h-full overflow-auto box-border';
+    'bg-[#f5f6f8] flex flex-col select-none min-w-[calc(100vw-166px)] h-full overflow-auto box-border';
 
   const window2Class =
-    'bg-white select-none h-full min-w-[calc(100vw-186px)] overflow-auto box-border';
+    'bg-[#f5f6f8] select-none min-w-[calc(100vw-186px)] overflow-auto box-border';
 
   if (showNotification) {
     notifyError();
@@ -179,13 +179,13 @@ const Output = () => {
     {
       title: t('Options'),
       content: (
-        <div className={`${window1Class} mt-5.5`}>
+        <div className={`${window1Class} pt-5.5`}>
           {showTableDataNotSentWarning ? (
-            <div className="text-[25px] ml-12.5 mt-12.5">{t('No Data Click')}</div>
+            <div className="text-[25px] pl-12.5 pt-6.5">{t('No Data Click')}</div>
           ) : (
             <>
               <div className="text-4xl">{t('Generate Results')}</div>
-              <ResultsDistMethodButtons className="mt-6.25" textSize="2xl" />
+              <ResultsDistMethodButtons className="pt-6.25" textSize="2xl" />
               {resultsDistIdentType === 'stephensonMethod' && (
                 <div className="mt-6.25">
                   <DistStateSigLevelDrop1 />
@@ -213,7 +213,9 @@ const Output = () => {
       content: (
         <>
           <div
-            className={'bg-white flex select-none w-full min-w-0 overflow-hidden h-full box-border'}
+            className={
+              'bg-[#f5f6f8] flex select-none w-full min-w-0 overflow-hidden h-full box-border'
+            }
           >
             <FactorsTable
               gridColDefsFacTable={gridColDefsFacTable}
@@ -230,29 +232,35 @@ const Output = () => {
 
     {
       title: t('Distinguishing'),
-      content: <div className={window2Class}>{<DistinguishingStatementsList />}</div>,
+      content: (
+        <div className={`h-full pb-2 ${window2Class}`}>{<DistinguishingStatementsList />}</div>
+      ),
     },
     {
       title: t('Consensus'),
-      content: <div className={window2Class}>{<ConsensusStatementsList />}</div>,
+      content: <div className={`h-full pb-2 ${window2Class}`}>{<ConsensusStatementsList />}</div>,
     },
     {
       title: t('Visualizations'),
       content: (
-        <>
+        <div className="flex flex-col h-full min-h-0">
           {displayOutputTabContent ? (
-            <div className="flex flex-row justify-left w-full gap-8 items-center mb-2 border-b-2 border-gray-100 pb-5">
-              <div className="text-4xl min-w-100">{t('Factor Visualizations')}</div>
-              {/* <DisplayVisualizationsButtons /> */}
-              <ShowVizOptionsButton />
+            <div className="flex flex-row w-full items-center border-b-2 border-gray-100 pb-5 shrink-0">
+              <div className="flex flex-row w-[96%] justify-between items-center gap-5">
+                <div className="text-4xl min-w-0 truncate">{t('Factor Visualizations')}</div>
+                <div className="shrink-0">
+                  <ShowVizOptionsButton />
+                </div>
+              </div>
             </div>
           ) : (
-            <h2 className="mt-15 text-2xl ml-12.5">
+            <h2 className="pt-15 text-2xl pl-12.5 bg-[#f5f6f8] shrink-0">
               {t('Select factors for output in the Options tab')}
             </h2>
           )}
 
-          <div className="bg-[#f5f6f8] select-none h-full w-full overflow-auto box-border">
+          {/* This is the scroll container */}
+          <div className="bg-[#f5f6f8] select-none w-full flex-1 min-h-0 overflow-auto box-border">
             <FactorVizOptionsDrawer
               isOpen={shouldDisplayFactorVizOptions}
               onClose={() => updateShouldDisplayFactorVizOptions(false)}
@@ -266,13 +274,13 @@ const Output = () => {
             {displayOutputTabContent && <FactorVizDispatch />}
           </div>
           <ToastContainer transition={Zoom} autoClose={5000} />
-        </>
+        </div>
       ),
     },
     {
       title: t('Save Data'),
       content: (
-        <div className={window2Class}>
+        <div className={`h-full ${window2Class}`}>
           <DownloadResultsButtons />
           {mounted && (
             <div

@@ -5,6 +5,7 @@
   --color-primary-button: #a5d6a7;
   --color-orange-button: #ffa500;
   --color-grey-button: #d6dbe0;
+  --main-theme-color: #a5d6a7;
 }
 
 @layer base {

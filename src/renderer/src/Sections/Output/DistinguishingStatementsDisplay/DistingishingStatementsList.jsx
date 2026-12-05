@@ -134,10 +134,7 @@ const DistinguishingStatementsList = () => {
     if (distIdentType === 'stephensonMethod') {
       return (
         <div className="flex h-full flex-col">
-          <div
-            id="distinguishing-controls"
-            className="shrink-0 bg-white pb-5 border-b-2 border-gray-200"
-          >
+          <div id="distinguishing-controls" className="shrink-0 pb-5 border-b-2 border-gray-200">
             <div className="mb-5 text-4xl">{t('Distinguishing Statements')}</div>
             <DistinguishingTypeButtons
               textSize="xl"
@@ -150,7 +147,7 @@ const DistinguishingStatementsList = () => {
             <DistStateListButtons label={thresholdLabel} />
           </div>
 
-          <div id="distinguishing-data" className="minh-0 flex-1 overflow-y-auto pb-37.5">
+          <div id="distinguishing-data" className="min-h-0 flex-1 overflow-y-auto pb-37.5">
             {displayData.map((factorItem, index1) => (
               <React.Fragment key={`key${index1.toString()}`}>
                 <div className="text-2xl font-bold mt-6">{`${t('Factor')} ${factorItem.userSelectedFactor.slice(7)}`}</div>
@@ -211,7 +208,7 @@ const DistinguishingStatementsList = () => {
 
           <div
             id="distinguishing-controls-cohens"
-            className="shrink-0 bg-white pb-5 border-b-2 border-gray-200"
+            className="shrink-0 pb-5 border-b-2 border-gray-200"
           >
             <DistinguishingTypeButtons
               textSize="xl"
@@ -224,7 +221,7 @@ const DistinguishingStatementsList = () => {
             <DistStateListCohensButton />
           </div>
 
-          <div id="distinguishing-data-cohens" className="minh-0 flex-1 overflow-y-auto pb-37.5">
+          <div id="distinguishing-data-cohens" className="min-h-0 flex-1 overflow-y-auto pb-37.5">
             {displayCohenData.map((factorItem, index) => (
               <React.Fragment key={`key${index.toString()}`}>
                 <div className="text-2xl font-bold mt-4">{`${t('Factor')} ${factorItem.factor}`}</div>

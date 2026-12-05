@@ -1,7 +1,7 @@
 import { electronAPI } from '@electron-toolkit/preload';
 import { contextBridge, ipcRenderer } from 'electron';
 import { nativeImage } from 'electron';
-import { createTitlebarOnDOMContentLoaded, TitlebarColor } from 'custom-electron-titlebar';
+import { TitlebarColor, Titlebar } from 'custom-electron-titlebar';
 import icon from '../../resources/icon.png?asset';
 
 if (process.contextIsolated) {
@@ -10,45 +10,59 @@ if (process.contextIsolated) {
 
     // Theme configuration is automatically loaded from main process
     // createTitlebarOnDOMContentLoaded();
-    createTitlebarOnDOMContentLoaded({
-      // Colors
-      backgroundColor: TitlebarColor.fromHex('#2b2d31'),
-      menuBarBackgroundColor: TitlebarColor.fromHex('#2b2d31'),
-      itemBackgroundColor: TitlebarColor.fromHex('#3f4248'), // hover color
 
-      icon: nativeImage.createFromPath(icon),
-      iconSize: 20, // 16 | 20 | 24 | 32 | 48 | 64
+    window.addEventListener('DOMContentLoaded', () => {
+      const titlebar = new Titlebar({
+        // Colors
+        backgroundColor: TitlebarColor.fromHex('#2b2d31'),
+        menuBarBackgroundColor: TitlebarColor.fromHex('#2b2d31'),
+        itemBackgroundColor: TitlebarColor.fromHex('#3f4248'), // hover color
 
-      // Menu behaviour
-      menuPosition: 'left', // 'left' | 'bottom'
-      enableMnemonics: true,
-      menuTransparency: 0,
+        icon: nativeImage.createFromPath(icon),
+        iconSize: 20, // 16 | 20 | 24 | 32 | 48 | 64
 
-      // Window behaviour
-      unfocusEffect: true,
-      minimizable: true,
-      maximizable: true,
-      closeable: true,
+        // Menu behaviour
+        menuPosition: 'left', // 'left' | 'bottom'
+        enableMnemonics: true,
+        menuTransparency: 0,
 
-      tooltips: {
-        minimize: 'Minimize',
-        maximize: 'Maximize',
-        restoreDown: 'Restore',
-        close: 'Close',
-      },
+        // Window behaviour
+        unfocusEffect: true,
+        minimizable: true,
+        maximizable: true,
+        closeable: true,
 
-      // Inline theme (replaces titlebar.theme.json). Icon color is only
-      // settable here. If these colors clash with the ones above, drop one set.
-      themeConfig: {
-        version: 1,
-        fontFamily: 'Segoe UI, Arial, sans-serif',
-        fontSize: 14,
-        colors: {
-          titlebarForeground: '#e6e6e6',
-          svg: '#e6e6e6',
-          menuSeparator: '#4a4d52',
+        tooltips: {
+          minimize: 'Minimize',
+          maximize: 'Maximize',
+          restoreDown: 'Restore',
+          close: 'Close',
         },
-      },
+
+        // Inline theme (replaces titlebar.theme.json). Icon color is only
+        // settable here. If these colors clash with the ones above, drop one set.
+        themeConfig: {
+          version: 1,
+          fontFamily: 'Segoe UI, Arial, sans-serif',
+          fontSize: 14,
+          colors: {
+            titlebarForeground: '#e6e6e6',
+            svg: '#e6e6e6',
+            menuSeparator: '#4a4d52',
+          },
+        },
+      });
+      ipcRenderer.on('languageSignal', (_event, lng) => {
+        console.log('[titlebar] languageSignal', lng);
+        if (typeof titlebar.refreshMenu === 'function') {
+          titlebar.refreshMenu();
+        } else {
+          console.warn(
+            '[titlebar] refreshMenu missing; version:',
+            Object.getOwnPropertyNames(Object.getPrototypeOf(titlebar))
+          );
+        }
+      });
     });
 
     contextBridge.exposeInMainWorld('electron', electronAPI);

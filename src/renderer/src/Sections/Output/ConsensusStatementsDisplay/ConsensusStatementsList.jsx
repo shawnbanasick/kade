@@ -236,7 +236,7 @@ const ConsensusStatementsList = () => {
   if (distIdentType === 'stephensonMethod') {
     return (
       <div className="flex h-full flex-col">
-        <div id="consensus-controls" className="shrink-0 bg-white pb-5 border-b-2 border-gray-200">
+        <div id="consensus-controls" className="shrink-0  pb-5 border-b-2 border-gray-200">
           <div className="mb-5 text-4xl">{t('Consensus Statements')}</div>
           <DistinguishingTypeButtons
             textSize="xl"
@@ -249,7 +249,7 @@ const ConsensusStatementsList = () => {
           <DistStateListButtons label={thresholdLabel} />
         </div>
 
-        <div id="consensus-data" className="minh-0 flex-1 overflow-y-auto pb-37.5">
+        <div id="consensus-data" className="min-h-0 flex-1 overflow-y-auto pb-37.5">
           <table className="border-collapse border border-black mb-10 mr-5 mt-4">
             <thead>
               <tr>
@@ -306,7 +306,7 @@ const ConsensusStatementsList = () => {
           <DistStateListCohensButton />
         </div>
 
-        <div id="consensus-data-cohens" className="minh-0 flex-1 overflow-y-auto pb-37.5">
+        <div id="consensus-data-cohens" className="min-h-0 flex-1 overflow-y-auto pb-37.5">
           <table className="border-collapse border border-black mt-4">
             <thead>
               <tr>

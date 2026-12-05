@@ -101,6 +101,7 @@ const FactorCorrelationsTable = () => {
       <div style={{ height: 'auto', width: widthVal }} className="ag-theme-fresh">
         <AgGridReact
           id="facCorTable"
+          className="bg-[#f5f6f8]"
           ref={gridApi}
           columnDefs={gridColDefsFacCorrTable}
           rowData={gridRowDataFacCorrTable}

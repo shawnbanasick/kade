@@ -112,6 +112,8 @@ const FactorCharacteristicsTable = () => {
       <div style={{ height: 140, width: widthVal }} className="ag-theme-fresh">
         <AgGridReact
           ref={gridApi}
+          className="bg-[#f5f6f8]"
+
           columnDefs={gridColDefsFacCorrTable}
           rowData={gridRowDataFacCorrTable}
           gridOptions={gridOptions}

@@ -66,7 +66,8 @@ const DisplayVisualizationsButtons = () => {
     return (
       <>
         <ToastContainer transition={Zoom} />
-        <div className="flex flew-row pl-33.5 justify-left items-center gap-5 w-full h-7.5">
+
+        <div className="flex flex-row flex-wrap items-center gap-5 min-h-7.5">
           <GeneralButton
             id="viewVisualizationsDisplayOptions"
             onClick={handleOpenVizOptions}

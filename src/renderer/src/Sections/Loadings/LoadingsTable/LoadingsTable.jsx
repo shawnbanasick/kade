@@ -42,7 +42,7 @@ function getWidth(numFacsForTableWidth, bipolarSplitAdditionalCols) {
 
 function getHeight(numQsorts = 1) {
   let heightVal1 = 40 + 26 * numQsorts;
-  let heightVal2 = window.innerHeight - 320;
+  let heightVal2 = window.innerHeight - 350;
   if (heightVal1 < heightVal2) {
     return heightVal1 + 'px';
   }

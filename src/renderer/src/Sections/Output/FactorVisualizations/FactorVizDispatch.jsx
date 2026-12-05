@@ -40,9 +40,9 @@ const FactorVizDispatch = (props) => {
   if (!hasData) return null;
 
   return (
-    <div>
+    <div className="flex flex-col gap-10 p-5">
       {factorData.map((i, index) => (
-        <div key={`key${index.toString()}`}>
+        <div key={`key${index.toString()}`} className="mx-auto">
           <FactorViz key={`viz${index}`} {...factorData[index]} {...props} {...styles} />
         </div>
       ))}

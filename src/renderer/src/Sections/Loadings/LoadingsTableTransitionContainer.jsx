@@ -27,14 +27,18 @@ const LoadingsTableTransitionContainer = () => {
 
   if (showLoadingsTable) {
     return (
-      <div>
+      <div className="bg-[#f5f6f8]">
         <div className="text-4xl mb-6">{t('Factor Loadings')}</div>
 
         <LoadingsTable childTrans={childTrans} />
       </div>
     );
   }
-  return <div className="h-37.5 mt-12.5 text-[22px]">{t('No factor loadings calculated')}</div>;
+  return (
+    <div className="h-37.5 mt-12.5 text-[22px] bg-[#f5f6f8]">
+      {t('No factor loadings calculated')}
+    </div>
+  );
 };
 
 export default LoadingsTableTransitionContainer;

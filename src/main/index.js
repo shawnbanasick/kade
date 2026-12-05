@@ -145,22 +145,50 @@ async function createWindow() {
   });
 
   menuBuilder = MenuFactory(mainWindow, app.name);
+  rebuildMenu();
+
+  // i18nextMainBackend.on('initialized', () => {
+  //   i18nextMainBackend.changeLanguage('en');
+  //   i18nextMainBackend.off('initialized');
+  // });
+
+  // // Only act after i18n has finished initializing to avoid a spurious error
+  // i18nextMainBackend.on('languageChanged', (lng) => {
+  //   if (i18nextMainBackend.isInitialized) {
+  //     console.log('Language changed to', lng);
+  //     settings.set('currentLanguage', lng);
+  //     menuBuilder.buildMenu(i18nextMainBackend);
+  //     mainWindow.webContents.send('languageSignal', lng);
+  //   }
+  // });
+}
+
+function rebuildMenu() {
+  if (!menuBuilder) return;
+  // buildMenu must call Menu.setApplicationMenu(...) internally
   menuBuilder.buildMenu(i18nextMainBackend);
+}
 
-  i18nextMainBackend.on('initialized', () => {
-    i18nextMainBackend.changeLanguage('en');
-    i18nextMainBackend.off('initialized');
-  });
-
-  // Only act after i18n has finished initializing to avoid a spurious error
+function setupI18nListeners() {
   i18nextMainBackend.on('languageChanged', (lng) => {
-    if (i18nextMainBackend.isInitialized) {
-      console.log('Language changed to', lng);
-      settings.set('currentLanguage', lng);
-      menuBuilder.buildMenu(i18nextMainBackend);
-      mainWindow.webContents.send('languageSignal', lng);
+    if (!i18nextMainBackend.isInitialized) return;
+    settings.set('currentLanguage', lng);
+    rebuildMenu();
+    if (win && !win.isDestroyed()) {
+      win.webContents.send('languageSignal', lng);
     }
   });
+}
+
+async function applyInitialLanguage() {
+  const saved = (await settings.get('currentLanguage')) || 'en';
+  const apply = () => i18nextMainBackend.changeLanguage(saved);
+
+  if (i18nextMainBackend.isInitialized) {
+    apply();
+  } else {
+    i18nextMainBackend.once('initialized', apply);
+  }
 }
 
 app.commandLine.appendSwitch('disable-features', 'NetworkServiceSandbox');
@@ -354,6 +382,12 @@ if (!gotTheLock) {
         return { title: 'Error Saving File', text: err.message };
       }
     });
+
+    setupI18nListeners();
+    applyInitialLanguage();
+
+    // Lets the renderer trigger a language change too
+    ipcMain.handle('change-language', (_, lng) => i18nextMainBackend.changeLanguage(lng));
 
     createWindow();
 

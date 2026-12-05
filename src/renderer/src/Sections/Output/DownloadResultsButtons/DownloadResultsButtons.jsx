@@ -16,16 +16,18 @@ const DownloadResultsButtons = () => {
 
   if (!displayOutputTabContent) {
     return (
-      <h2 className="mt-12.5 text-2xl ml-12.5">
-        {t('Select factors for output in the Options tab')}
-      </h2>
+      <div className="bg-[#f5f6f8] min-h-full">
+        <h2 className="pt-12.5 text-2xl pl-12.5">
+          {t('Select factors for output in the Options tab')}
+        </h2>
+      </div>
     );
   }
 
   return (
-    <div className="bg-[#f5f6f8] h-full w-full overflow-auto p-5">
+    <div className="bg-[#f5f6f8] min-h-full p-5 pb-22 box-border">
       <div className="text-4xl bg-[#f5f6f8]">{t('Export Results')}</div>
-      <div className={`h-[100px] mt-[30px] ${displayOutputTabContent ? 'visible' : 'hidden'}`}>
+      <div className="mt-[30px]">
         <div className="w-fit text-[24px] mr-[5px] mt-0!">{t('Save data as...')}</div>
         <div className="flex flex-col gap-5 outline-offset-0 rounded-lg ">
           <div className="flex flex-row flex-wrap gap-4">

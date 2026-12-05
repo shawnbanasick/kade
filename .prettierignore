@@ -1,5 +1,9 @@
+node_modules
 out
 dist
+build
+*.min.js
+package-lock.json
 pnpm-lock.yaml
 LICENSE.md
 tsconfig.json
