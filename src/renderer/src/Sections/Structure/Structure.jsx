@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
-import StructViz from './StructViz';
-import structureState from '../GlobalState/structureState';
-import ForceGraph from '../Correlations/ForceDirectedGraph/ForceDirectedGraph';
+import { useTranslation } from 'react-i18next';
+
 import correlationState from '../GlobalState/correlationState';
 import appState from '../GlobalState/appState';
+import structureState from '../GlobalState/structureState';
+
+import StructViz from './StructViz';
+import ForceGraph from '../Correlations/ForceDirectedGraph/ForceDirectedGraph';
 
 const Structure = () => {
   const structureTabActive = structureState((state) => state.structureTabActive);
@@ -18,6 +21,9 @@ const Structure = () => {
   const isDataButtonGreen = appState((state) => state.isDataButtonGreen);
   const isInputButtonGreen = appState((state) => state.isInputButtonGreen);
   const isCorrelationsButtonGreen = appState((state) => state.isCorrelationsButtonGreen);
+  const showCorrelationMatrix = correlationState((state) => state.showCorrelationMatrix);
+
+  const { t } = useTranslation();
 
   let forcedGraphData;
   if (linkFilter === 'positive') {
@@ -50,6 +56,21 @@ const Structure = () => {
       ),
     },
   ];
+
+  if (!showCorrelationMatrix) {
+    return (
+      <div className="bg-[#f5f6f8] min-h-full pl-10 pt-10">
+        <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance p-12 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
+          <h2 className="text-3xl font-bold mb-4 text-gray-800">
+            {t('No correlation data available')}
+          </h2>
+          <div className="flex text-center text-lg text-gray-600">
+            {t("Please check your data or settings in section '2. Project'")}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

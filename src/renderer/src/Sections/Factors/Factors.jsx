@@ -19,9 +19,13 @@ const Factors = () => {
 
   if (!showCorrelationMatrix) {
     return (
-      <div className="flex flex-col w-150 m-5 bg-[#f5f6f8] border-2 border-gray-100 rounded-lg shadow-lg p-6 items-center justify-center gap-2">
-        <div className="text-lg text-gray-800 font-semibold">{t('No factor data available')}</div>
-        <div className="text-sm text-gray-800">{t('Please check your data or settings.')}</div>
+      <div className="bg-[#f5f6f8] min-h-full pl-10 pt-10">
+        <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance p-12 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
+          <h2 className="text-3xl font-bold mb-4 text-gray-800">{t('No factor data available')}</h2>
+          <div className="flex text-center text-lg text-gray-600">
+            {t('Please check your data or settings')}
+          </div>
+        </div>
       </div>
     );
   }

@@ -3,6 +3,10 @@ import { useState, useEffect } from 'react';
 import { ToastContainer, toast, Zoom } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
+import outputState from '../GlobalState/outputState';
+import calcState from '../GlobalState/calcState';
+import loadingState from '../GlobalState/loadingState';
+
 import FactorsTable from './Factors Table/FactorsTable';
 import FactorVizOptions from './FactorViz/FactorVizOptions';
 import FactorVizDispatch from './FactorVisualizations/FactorVizDispatch';
@@ -27,9 +31,6 @@ import ResultsCalcOutputButton from './ResultsCalcOutputButton';
 import ResultsDistMethodButtons from './ResultsDistMethodButtons';
 import FactorVizOptionsDrawer from './FactorVisualizations/FactorVizOptionsDrawer';
 
-import outputState from '../GlobalState/outputState';
-import calcState from '../GlobalState/calcState';
-
 // import DisplayVisualizationsButtons from './DisplayVisualizationsButtons/DisplayVisualizationsButtons';
 
 import i18n from 'i18next';
@@ -51,6 +52,8 @@ const Output = () => {
     (state) => state.updateShouldDisplayFactorVizOptions
   );
   const displayOutputTabContent = outputState((state) => state.displayOutputTabContent);
+  const userSelectedFactors = outputState((state) => state.userSelectedFactors);
+  const showLoadingsTable = loadingState((state) => state.showLoadingsTable);
 
   const notifyError = async () => {
     await toast.error('Error >>> Reset threshold levels', {
@@ -96,11 +99,21 @@ const Output = () => {
   const window2Class =
     'bg-[#f5f6f8] select-none min-w-[calc(100vw-186px)] overflow-auto box-border';
 
+  const SelectFactorsFirstWarning = () => {
+    return (
+      <div className="bg-[#f5f6f8] min-h-full pl-10 pt-10">
+        <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance p-12 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
+          <h2 className="text-2xl text-center font-semibold mb-4 text-gray-800">
+            {t('Select factors for output in the "Options" tab')}
+          </h2>
+        </div>
+      </div>
+    );
+  };
+
   if (showNotification) {
     notifyError();
   }
-
-  const userSelectedFactors = outputState((state) => state.userSelectedFactors);
 
   const closeModal = () => {
     updateShowDocxOptions(false);
@@ -210,7 +223,7 @@ const Output = () => {
     },
     {
       title: t('Factors'),
-      content: (
+      content: displayOutputTabContent ? (
         <>
           <div
             className={
@@ -223,41 +236,47 @@ const Output = () => {
             />
           </div>
         </>
+      ) : (
+        SelectFactorsFirstWarning()
       ),
     },
     {
       title: t('Characteristics'),
-      content: <div className={window2Class}>{<OutputFactorTablesTransitionContainer />}</div>,
+      content: displayOutputTabContent ? (
+        <div className={window2Class}>{<OutputFactorTablesTransitionContainer />}</div>
+      ) : (
+        SelectFactorsFirstWarning()
+      ),
     },
 
     {
       title: t('Distinguishing'),
-      content: (
+      content: displayOutputTabContent ? (
         <div className={`h-full pb-2 ${window2Class}`}>{<DistinguishingStatementsList />}</div>
+      ) : (
+        SelectFactorsFirstWarning()
       ),
     },
     {
       title: t('Consensus'),
-      content: <div className={`h-full pb-2 ${window2Class}`}>{<ConsensusStatementsList />}</div>,
+      content: displayOutputTabContent ? (
+        <div className={`h-full pb-2 ${window2Class}`}>{<ConsensusStatementsList />}</div>
+      ) : (
+        SelectFactorsFirstWarning()
+      ),
     },
     {
       title: t('Visualizations'),
-      content: (
+      content: displayOutputTabContent ? (
         <div className="flex flex-col h-full min-h-0">
-          {displayOutputTabContent ? (
-            <div className="flex flex-row w-full items-center border-b-2 border-gray-100 pb-5 shrink-0">
-              <div className="flex flex-row w-[96%] justify-between items-center gap-5">
-                <div className="text-4xl min-w-0 truncate">{t('Factor Visualizations')}</div>
-                <div className="shrink-0">
-                  <ShowVizOptionsButton />
-                </div>
+          <div className="flex flex-row w-full items-center border-b-2 border-gray-100 pb-5 shrink-0">
+            <div className="flex flex-row w-[96%] justify-between items-center gap-5">
+              <div className="text-4xl min-w-0 truncate">{t('Factor Visualizations')}</div>
+              <div className="shrink-0">
+                <ShowVizOptionsButton />
               </div>
             </div>
-          ) : (
-            <h2 className="pt-15 text-2xl pl-12.5 bg-[#f5f6f8] shrink-0">
-              {t('Select factors for output in the Options tab')}
-            </h2>
-          )}
+          </div>
 
           {/* This is the scroll container */}
           <div className="bg-[#f5f6f8] select-none w-full flex-1 min-h-0 overflow-auto box-border">
@@ -271,15 +290,17 @@ const Output = () => {
               <RefreshFactorVizButton marginTop={10} marginBottom={80} />
             </FactorVizOptionsDrawer>
             <div style={{ height: 50 }} />
-            {displayOutputTabContent && <FactorVizDispatch />}
+            <FactorVizDispatch />
           </div>
-          <ToastContainer transition={Zoom} autoClose={5000} />
+          {/* <ToastContainer transition={Zoom} autoClose={5000} /> */}
         </div>
+      ) : (
+        SelectFactorsFirstWarning()
       ),
     },
     {
       title: t('Save Data'),
-      content: (
+      content: displayOutputTabContent ? (
         <div className={`h-full ${window2Class}`}>
           <DownloadResultsButtons />
           {mounted && (
@@ -315,9 +336,39 @@ const Output = () => {
             </div>
           )}
         </div>
+      ) : (
+        SelectFactorsFirstWarning()
       ),
     },
   ];
+
+  if (!showLoadingsTable) {
+    return (
+      <div className="bg-[#f5f6f8] min-h-full pl-10 pt-10">
+        <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance p-12 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
+          <h2 className="text-3xl font-bold mb-4 text-gray-800">
+            {t('No factor loadings calculated')}
+          </h2>
+          <div className="flex text-center text-lg text-gray-600">
+            {t('Extract factors and decide the number to keep first.')}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (showTableDataNotSentWarning) {
+    return (
+      <div className="bg-[#f5f6f8] min-h-full pl-10 pt-10">
+        <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance p-12 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
+          <h2 className="text-3xl font-bold mb-4 text-gray-800">{t('No table data received')}</h2>
+          <div className="flex text-center text-lg text-gray-600">
+            {t('Send table data in section "7. Loadings".')}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

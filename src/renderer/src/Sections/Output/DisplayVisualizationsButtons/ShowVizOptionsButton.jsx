@@ -1,5 +1,5 @@
 import GeneralButton from '../../../Utils/GeneralButton';
-import { ToastContainer, toast, Zoom } from 'react-toastify';
+// import { ToastContainer, toast, Zoom } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
 import outputState from '../../GlobalState/outputState';
@@ -65,7 +65,7 @@ const DisplayVisualizationsButtons = () => {
   if (displayOutputTabContent && shouldDisplay) {
     return (
       <>
-        <ToastContainer transition={Zoom} />
+        {/* <ToastContainer transition={Zoom} /> */}
 
         <div className="flex flex-row flex-wrap items-center gap-5 min-h-7.5">
           <GeneralButton

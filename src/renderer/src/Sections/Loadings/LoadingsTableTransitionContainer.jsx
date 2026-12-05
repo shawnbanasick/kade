@@ -34,11 +34,6 @@ const LoadingsTableTransitionContainer = () => {
       </div>
     );
   }
-  return (
-    <div className="h-37.5 mt-12.5 text-[22px] bg-[#f5f6f8]">
-      {t('No factor loadings calculated')}
-    </div>
-  );
 };
 
 export default LoadingsTableTransitionContainer;

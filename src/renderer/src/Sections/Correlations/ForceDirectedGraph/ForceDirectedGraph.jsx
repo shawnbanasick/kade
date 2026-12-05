@@ -7,7 +7,6 @@ import { ToastContainer, toast, Zoom } from 'react-toastify';
 import coreState from '../../GlobalState/coreState';
 import structureState from '../../GlobalState/structureState';
 import outputState from '../../GlobalState/outputState';
-import correlationState from '../../GlobalState/correlationState';
 
 import PcaScenarios from './PcaScenarios';
 import ForceGraphDataSelectRadio from './ForceGraphDataSelectRadio';
@@ -33,18 +32,17 @@ const ForceGraph = ({
   const svgRef = useRef(null);
   const tooltipRef = useRef(null);
   const colorScaleRef = useRef(null);
+
   const { t } = useTranslation();
+
   const [isGrayscale, setIsGrayscale] = useState(false);
   const [forceStrength, setForceStrength] = useState(-5);
+
   const showAutoFlags = structureState((state) => state.showAutoFlags);
   const updateShowAutoFlags = structureState((state) => state.updateShowAutoFlags);
   const addCorrelationGraphSavedImage = outputState((state) => state.addCorrelationGraphSavedImage);
-  // const showCorrelationMatrix = correlationState((state) => state.showCorrelationMatrix);
+  const projectName = coreState((state) => state.projectName);
 
-  const projectName = coreState.getState().projectName;
-  const date = currentDate();
-  const time = currentTime();
-  // const dateTime = `${date}_${time}`;
   const completeFileName = `${projectName}-correlation_network_${getDateTime()}_(${correlationThreshold})`;
 
   const minCorrelation = correlationThreshold * 100;
@@ -1053,15 +1051,6 @@ const ForceGraph = ({
         });
     }
   };
-
-  if (!correlationData || correlationData.length === 0) {
-    return (
-      <div className="flex flex-col w-110 bg-[#f5f6f8] border-2 border-gray-100 rounded-lg shadow-lg p-6 items-center justify-center gap-2">
-        <div className="text-lg font-semibold">{t('No correlation data available')}</div>
-        <div className="text-sm text-gray-500">{t('Please check your data or settings.')}</div>
-      </div>
-    );
-  }
 
   return (
     <>

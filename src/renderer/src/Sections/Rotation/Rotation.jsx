@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next';
+
+import rotationState from '../GlobalState/rotationState';
+
 import FactorsKeptNotification from './FactorKeepSelection/FactorsKeptNotification';
 import FireVarimaxButton from './RotationButtons/FireVarimaxButton';
 import InitializeJudgementalButton from './RotationButtons/InitializeJudgmentalButton';
 import FactorSelectButtons from './FactorKeepSelection/FactorSelectButtons';
 import FactorSelectButtonModal from './FactorKeepSelection/FactorSelectButtonModal';
-import { useTranslation } from 'react-i18next';
 import VarimaxHeywoodWarning from './RotationButtons/VarimaxHeywoodWarning';
-import rotationState from '../GlobalState/rotationState';
 import JudgementalTitleDiv from './JudgementalRotation/plot/JudgementalTitleDiv';
 
 const Rotation = () => {
@@ -15,9 +17,8 @@ const Rotation = () => {
   const varimaxTrans = t('Varimax');
   const judgmentalTrans = t('Judgmental');
   const numberFactorsKeepTrans = t('Select the number of factors to keep for rotation');
-  const extractFactorsFirstTrans = t(
-    'No factors have been extracted. Please extract factors first.'
-  );
+  const extractFactorsFirstTrans = t('No factors have been extracted.');
+  const extractFactorsFirstTrans2 = t('Extract factors first.');
   const updateRotationActiveTabIndex = rotationState((state) => state.updateRotationActiveTabIndex);
   const rotationActiveTabIndex = rotationState((state) => state.rotationActiveTabIndex);
   const showKeepFacForRotButton = rotationState((state) => state.showKeepFacForRotButton);
@@ -32,19 +33,13 @@ const Rotation = () => {
       title: optionsTrans,
       content: (
         <div className="bg-[#f5f6f8] overflow-auto p-1.25 box-border h-full select-none">
-          {showKeepFacForRotButton && <div className="text-4xl mb-6">{t('Rotation Options')}</div>}
-          <div className="grid max-w-299.25 select-none grid-rows-[50px_120px_150px_1fr] ">
-            {showKeepFacForRotButton ? (
-              <div className="mr-5 mt-2.5 text-[22px]">{numberFactorsKeepTrans}:</div>
-            ) : (
-              <div className="mr-5 mt-2.5 text-[22px]">{extractFactorsFirstTrans}</div>
-            )}
-            <div className="flex flex-row">
-              <FactorSelectButtons />
-              <FactorSelectButtonModal />
-            </div>
-            <FactorsKeptNotification />
+          <div className="text-4xl mb-6">{t('Rotation Options')}</div>
+          <div className="mr-5 mt-2.5 text-[22px]">{numberFactorsKeepTrans}:</div>
+          <div className="flex flex-row">
+            <FactorSelectButtons />
+            <FactorSelectButtonModal />
           </div>
+          <FactorsKeptNotification />
         </div>
       ),
     },
@@ -72,6 +67,17 @@ const Rotation = () => {
       ),
     },
   ];
+
+  if (!showKeepFacForRotButton) {
+    return (
+      <div className="bg-[#f5f6f8] min-h-full pl-10 pt-10">
+        <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance p-12 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
+          <h2 className="text-3xl font-bold mb-4 text-gray-800">{extractFactorsFirstTrans}</h2>
+          <div className="flex text-center text-lg text-gray-600">{extractFactorsFirstTrans2}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

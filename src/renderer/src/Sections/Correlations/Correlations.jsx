@@ -35,19 +35,6 @@ const Correlations = () => {
     updateCorrelationTabActive(tabId);
   };
 
-  const NavigationWarning = () => {
-    return (
-      <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance m-12 p-2 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
-        <h2 className="text-3xl font-bold mb-4 text-gray-800">
-          {t("Verify Q sorts in section '2. Project'")}
-        </h2>
-        <div className="flex text-center text-lg text-gray-600">
-          <div className="text-[16px]">{t('No correlations calculated')}</div>
-        </div>
-      </div>
-    );
-  };
-
   const MainContent = () => {
     return (
       <div
@@ -56,9 +43,6 @@ const Correlations = () => {
           gridTemplateAreas: `'header header header' 'main main main' 'footer footer footer'`,
         }}
       >
-        {/* <div className="justify-self-start" style={{ gridArea: 'header' }}>
-          {hasDataBeenConfirmed ? null : NavigationWarning()}
-        </div> */}
         <div className="justify-self-start" style={{ gridArea: 'main' }}>
           {showCorrelationMatrix ? <CorrelationTable /> : null}
         </div>
@@ -104,9 +88,7 @@ const Correlations = () => {
         <div className="flex flex-col items-center justify-center gap-2 w-150  text-balance p-12 bg-white rounded-lg shadow-md border-2 border-gray-200 ">
           <h2 className="text-3xl font-bold mb-4 text-gray-800">{t('No data loaded')}</h2>
           <div className="flex text-center text-lg text-gray-600">
-            {t(
-              'Confirm that the statements, Q sorts, and the Q sort pattern have all been entered correctly'
-            )}
+            {t("Verify Q sorts in section '2. Project'")}
           </div>
         </div>
       </div>
