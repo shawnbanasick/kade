@@ -23,8 +23,8 @@ const DownloadResultsButtons = () => {
   }
 
   return (
-    <>
-      <div className="text-4xl">{t('Export Results')}</div>
+    <div className="bg-[#f5f6f8] h-full w-full overflow-auto p-5">
+      <div className="text-4xl bg-[#f5f6f8]">{t('Export Results')}</div>
       <div className={`h-[100px] mt-[30px] ${displayOutputTabContent ? 'visible' : 'hidden'}`}>
         <div className="w-fit text-[24px] mr-[5px] mt-0!">{t('Save data as...')}</div>
         <div className="flex flex-col gap-5 outline-offset-0 rounded-lg ">
@@ -32,7 +32,7 @@ const DownloadResultsButtons = () => {
             {/* -- ZIP FILE CARD -- */}
             <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200  bg-white shadow-sm">
               {/* Image area (click to enlarge) */}
-              <div className="bg-gray-50 p-4  min-h-40">
+              <div className="bg-white p-4  min-h-40">
                 {`${t('Includes')}:`}
                 <ul className="list-disc! list-inside columns-2  mt-2 gap-x-1 text-sm text-balance leading-relaxed ml-3 ">
                   <li className="text-sm break-inside-avoid text-balanced leading-relaxed text-gray-600">
@@ -48,10 +48,13 @@ const DownloadResultsButtons = () => {
                     {t('Q Sort Data')}
                   </li>
                   <li className="text-sm break-inside-avoid text-balanced leading-relaxed text-gray-600">
-                    {t('Scree Plot Image')}
+                    {t('Scree Plot')}
                   </li>
                   <li className="text-sm break-inside-avoid text-balanced leading-relaxed text-gray-600">
                     {t('Factor Images')}
+                  </li>
+                  <li className="text-sm break-inside-avoid text-balanced leading-relaxed text-gray-600">
+                    {t('Other Images')}
                   </li>
                 </ul>
               </div>
@@ -76,7 +79,7 @@ const DownloadResultsButtons = () => {
             {/* -- MS WORD CARD -- */}
             <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
               {/* Image area (click to enlarge) */}
-              <div className="bg-gray-50 p-4 min-h-40 items-center justify-center flex">
+              <div className="bg-white p-4 min-h-40 items-center justify-center flex">
                 <img src={DocxIcon} className="h-[120px]" alt="docx Icon" />
               </div>
 
@@ -99,7 +102,7 @@ const DownloadResultsButtons = () => {
             </div>
             {/* -- EXCEL CARD -- */}
             <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-              <div className="bg-gray-50 p-4 min-h-40 items-center justify-center flex">
+              <div className="bg-white p-4 min-h-40 items-center justify-center flex">
                 <img src={XlsxIcon} alt="xlsx Icon" className="h-[120px]" />
               </div>
 
@@ -121,7 +124,7 @@ const DownloadResultsButtons = () => {
             </div>
             {/* -- TEXT CSV CARD -- */}
             <div className="flex w-[282px] h-92 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-              <div className="bg-gray-50 p-4 min-h-40 items-center justify-center flex">
+              <div className="bg-white p-4 min-h-40 items-center justify-center flex">
                 <img src={CsvIcon} className="h-[120px]" alt="csv Icon" />
               </div>
 
@@ -151,7 +154,7 @@ const DownloadResultsButtons = () => {
           <DownloadResultsAsCsv />
         </div> */}
       </div>
-    </>
+    </div>
   );
 };
 

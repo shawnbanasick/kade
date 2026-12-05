@@ -26,7 +26,7 @@ const ForceGraphDataSelectRadio = () => {
   ];
 
   return (
-    <div className="flex flex-col rounded-lg bg-white">
+    <div className="flex flex-col rounded-lg bg-[#f5f6f8]">
       <label className="label">
         <span className="label-text font-medium">{t('Correlation Links')}: </span>
       </label>

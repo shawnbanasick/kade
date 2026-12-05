@@ -73,7 +73,7 @@ const Structure = () => {
           onClick={() => updateStructureTabActive('tab1')}
         />
 
-        <div className="tab-content bg-base-100 border-base-300 p-4">{tabs[1].content}</div>
+        <div className="tab-content bg-[#f5f6f8]! border-base-300 p-4">{tabs[1].content}</div>
 
         <input
           type="radio"
@@ -83,7 +83,7 @@ const Structure = () => {
           onClick={() => updateStructureTabActive('tab2')}
         />
 
-        <div className="tab-content box-border overflow-auto bg-base-100 border-base-300 p-4 pb-0">
+        <div className="tab-content box-border overflow-auto bg-[#f5f6f8]! border-base-300 p-4 pb-0">
           {tabs[0].content}
         </div>
       </div>

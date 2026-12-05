@@ -29,9 +29,9 @@ const Rotation = () => {
     {
       title: optionsTrans,
       content: (
-        <div className="bg-white overflow-auto p-1.25 box-border h-full select-none">
+        <div className="bg-[#f5f6f8] overflow-auto p-1.25 box-border h-full select-none">
           <div className="text-4xl mb-6">{t('Rotation Options')}</div>
-          <div className="grid bg-white max-w-299.25 select-none grid-rows-[50px_120px_150px_1fr] ">
+          <div className="grid max-w-299.25 select-none grid-rows-[50px_120px_150px_1fr] ">
             {showKeepFacForRotButton ? (
               <div className="mr-5 mt-2.5 text-[22px]">{numberFactorsKeepTrans}:</div>
             ) : (
@@ -50,7 +50,7 @@ const Rotation = () => {
       title: varimaxTrans,
       content: (
         <div>
-          <div className="bg-white overflow-auto p-1.25 box-border h-full select-none">
+          <div className="bg-[#f5f6f8] overflow-auto p-1.25 box-border h-full select-none">
             <FireVarimaxButton />
             <VarimaxHeywoodWarning />
           </div>
@@ -62,7 +62,7 @@ const Rotation = () => {
       content: (
         <div>
           <div className="text-4xl mt-6 mb-3">{t('Judgmental Rotation')}</div>
-          <div className="bg-white overflow-auto h-full">
+          <div className="bg-[#f5f6f8] overflow-auto h-full">
             <InitializeJudgementalButton />
             <JudgementalTitleDiv />
           </div>
@@ -93,7 +93,7 @@ const Rotation = () => {
           onClick={() => handleTabClick('tab1')}
         />
 
-        <div className="tab-content bg-base-100 border-base-300 p-6">{tabs[0].content}</div>
+        <div className="tab-content bg-[#f5f6f8] border-base-300 p-6">{tabs[0].content}</div>
 
         <input
           type="radio"
@@ -103,7 +103,7 @@ const Rotation = () => {
           onClick={() => handleTabClick('tab2')}
         />
 
-        <div className="tab-content box-border overflow-auto bg-base-100 border-base-300 p-6">
+        <div className="tab-content box-border overflow-auto bg-[#f5f6f8] border-base-300 p-6">
           {tabs[1].content}
         </div>
 
@@ -115,7 +115,7 @@ const Rotation = () => {
           onClick={() => handleTabClick('tab3')}
         />
 
-        <div className="tab-content overflow-auto bg-base-100 border-base-300 pl-6 pr-1 pt-1">
+        <div className="tab-content overflow-auto bg-[#f5f6f8] border-base-300 pl-6 pr-1 pt-1">
           {tabs[2].content}
         </div>
       </div>

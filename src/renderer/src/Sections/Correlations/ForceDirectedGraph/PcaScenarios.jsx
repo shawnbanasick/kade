@@ -62,7 +62,7 @@ const PcaScenarios = (props) => {
   const selectedValue = selectedOption?.value;
 
   return (
-    <div className="flex flex-col  rounded-lg bg-white ">
+    <div className="flex flex-col  rounded-lg bg-[#f5f6f8]">
       <label className="label mb-2">
         <span className="label-text font-medium">
           {t('PCA Scenarios - Select Number of Factors')}:{' '}

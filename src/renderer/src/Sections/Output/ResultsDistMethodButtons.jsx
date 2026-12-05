@@ -29,7 +29,7 @@ const DistinguishingTypeButtons = (props) => {
   return (
     <div className={`flex items-center gap-3 w-full justify-between ${props.className}`}>
       <div className="flex flex-row items-center gap-4">
-        <div className={`text-${props.textSize} mb-2  font-bold`}>
+        <div className={`text-${props.textSize} mb-2`}>
           1. {t('selectMethodForIdentifyingDistinguishingStatements')}:
         </div>
         <GeneralButton

@@ -252,7 +252,7 @@ const Output = () => {
             </h2>
           )}
 
-          <div className="bg-white select-none h-full w-full overflow-auto box-border">
+          <div className="bg-[#f5f6f8] select-none h-full w-full overflow-auto box-border">
             <FactorVizOptionsDrawer
               isOpen={shouldDisplayFactorVizOptions}
               onClose={() => updateShouldDisplayFactorVizOptions(false)}
@@ -337,7 +337,9 @@ const Output = () => {
             aria-label={tabs[0].title}
             onClick={() => handleTabClick('tab1')}
           />
-          <div className="tab-content bg-base-100 border-base-300 pl-6 pt-6">{tabs[0].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pl-6 pt-6">
+            {tabs[0].content}
+          </div>
 
           <input
             type="radio"
@@ -346,7 +348,9 @@ const Output = () => {
             aria-label={tabs[1].title}
             onClick={() => handleTabClick('tab2')}
           />
-          <div className="tab-content bg-base-100 border-base-300 pl-6 pt-6">{tabs[1].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pl-6 pt-6">
+            {tabs[1].content}
+          </div>
 
           <input
             type="radio"
@@ -355,7 +359,9 @@ const Output = () => {
             aria-label={tabs[2].title}
             onClick={() => handleTabClick('tab3')}
           />
-          <div className="tab-content bg-base-100 border-base-300 pl-6 pt-6">{tabs[2].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pl-6 pt-6">
+            {tabs[2].content}
+          </div>
 
           <input
             type="radio"
@@ -364,7 +370,9 @@ const Output = () => {
             aria-label={tabs[3].title}
             onClick={() => handleTabClick('tab4')}
           />
-          <div className="tab-content bg-base-100 border-base-300 pl-6 pt-6">{tabs[3].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pl-6 pt-6">
+            {tabs[3].content}
+          </div>
 
           <input
             type="radio"
@@ -373,7 +381,9 @@ const Output = () => {
             aria-label={tabs[4].title}
             onClick={() => handleTabClick('tab5')}
           />
-          <div className="tab-content bg-base-100 border-base-300 pl-6 pt-6">{tabs[4].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pl-6 pt-6">
+            {tabs[4].content}
+          </div>
           <input
             type="radio"
             name="my_tabs_6"
@@ -381,7 +391,9 @@ const Output = () => {
             aria-label={tabs[5].title}
             onClick={() => handleTabClick('tab6')}
           />
-          <div className="tab-content bg-base-100 border-base-300 pl-6 pt-6">{tabs[5].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pl-6 pt-6">
+            {tabs[5].content}
+          </div>
           <input
             type="radio"
             name="my_tabs_6"
@@ -389,7 +401,9 @@ const Output = () => {
             aria-label={tabs[6].title}
             onClick={() => handleTabClick('tab7')}
           />
-          <div className="tab-content bg-base-100 border-base-300 pl-6 pt-6">{tabs[6].content}</div>
+          <div className="tab-content bg-[#f5f6f8] border-base-300 pl-6 pt-6">
+            {tabs[6].content}
+          </div>
         </div>
       </div>
     </div>
