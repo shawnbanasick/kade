@@ -92,7 +92,7 @@ const LoadKadeZip = () => {
         >
           <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
         </svg>
-        <div className="font-sans text-lg font-bold">{t('Load KADE Zip File')}</div>
+        <div className="font-sans text-lg font-semibold">{t('Load KADE Zip File')}</div>
       </div>
     </NewLoadButton>
   );

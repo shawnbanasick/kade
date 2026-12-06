@@ -177,7 +177,7 @@ const CsvPanel = () => {
                 className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 <img
-                  className="h-[205px] w-[250px] outline outline-1 outline-gray-300"
+                  className="h-[205px] w-[250px] outline-1 outline-gray-300"
                   alt={t('Q Sorts CSV File Example')}
                   src={excel2Image}
                 />

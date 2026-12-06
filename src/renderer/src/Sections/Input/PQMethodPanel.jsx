@@ -25,7 +25,7 @@ const PQMethodPanel = () => {
       <div className="flex flex-row gap-4">
         <div className="flex w-[282px] flex-col  rounded-lg border border-gray-200 bg-white shadow-sm">
           {/* Image area (click to enlarge) */}
-          <div className="bg-gray-50 p-4">
+          <div className="p-4">
             <button
               type="button"
               // aria-label={`Enlarge image: ${step.title}`}
@@ -56,14 +56,14 @@ const PQMethodPanel = () => {
 
         <div className="flex w-[282px] flex-col  rounded-lg border border-gray-200 bg-white shadow-sm">
           {/* Image area (click to enlarge) */}
-          <div className="bg-gray-50 p-4">
+          <div className="p-4">
             <button
               type="button"
               // aria-label={`Enlarge image: ${step.title}`}
               className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
             >
               <img
-                className="h-[205px] w-[250px] outline outline-1 outline-gray-300"
+                className="h-[205px] w-[250px] outline-1 outline-gray-300"
                 // alt={step.alt}
                 src={pqMethodImage1}
               />

@@ -16,10 +16,7 @@ const KandedPanel = () => {
       <div id="ExcelKadeDataWindow" className="pt-3">
         <div className="text-4xl mt-2 mb-10">{t('KADE Excel File Input')}</div>
 
-        <div
-          id="excelKadePanelHeader"
-          className="font-['Helvetica'] text-black text-xl font-bold h-7.5 mb-5"
-        >
+        <div id="excelKadePanelHeader" className="font-['Helvetica'] text-black text-xl h-7.5 mb-5">
           {t('Load a KADE or Ken-Q Analysis (web) XLSX output file')}
         </div>
       </div>
@@ -28,7 +25,7 @@ const KandedPanel = () => {
         <div id="KadeZipResultsDataWindow">
           <div className="flex w-[282px] flex-col rounded-lg border border-gray-200 bg-white shadow-sm">
             {/* Image area (click to enlarge) */}
-            <div className="bg-gray-50 p-4">
+            <div className=" p-4">
               <button
                 type="button"
                 // aria-label={`Enlarge image: ${step.title}`}
@@ -45,7 +42,7 @@ const KandedPanel = () => {
             {/* Text area */}
             <div className="flex flex-col gap-2 p-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-20 shrink-0 items-center justify-center rounded-md  bg-primary-button text-sm font-bold text-black">
+                <span className="flex h-6 w-20 shrink-0 items-center justify-center rounded-md  bg-primary-button text-sm font-semibold text-black">
                   KADE ZIP
                 </span>
                 <h3 className="text-sm font-semibold text-gray-900">
@@ -61,7 +58,7 @@ const KandedPanel = () => {
         <div id="KadeExcelResultsDataWindow">
           <div className="flex w-[282px] flex-col  rounded-lg border border-gray-200 bg-white shadow-sm">
             {/* Image area (click to enlarge) */}
-            <div className="bg-gray-50 p-4">
+            <div className="p-4">
               <button
                 type="button"
                 // aria-label={`Enlarge image: ${step.title}`}
@@ -78,7 +75,7 @@ const KandedPanel = () => {
             {/* Text area */}
             <div className="flex flex-col gap-2 p-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-20 shrink-0 items-center justify-center rounded-md  bg-primary-button text-sm font-bold text-black">
+                <span className="flex h-6 w-20 shrink-0 items-center justify-center rounded-md  bg-primary-button text-sm font-semibold text-black">
                   KADE XLSX
                 </span>
                 <h3 className="text-sm font-semibold text-gray-900">

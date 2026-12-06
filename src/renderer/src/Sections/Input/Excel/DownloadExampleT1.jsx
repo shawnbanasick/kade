@@ -33,7 +33,7 @@ const DownloadExampleT1 = () => {
 
   return (
     <NewLoadButton
-      className={`w-87.5 h-18.75 rounded-lg bg-[#ffffff] outline-2 outline-gray-400`}
+      className={`w-87.5 h-18.75 rounded-lg bg-[#ffffff] outline-2 outline-gray-300`}
       onClick={handleClick}
     >
       <div
@@ -48,7 +48,7 @@ const DownloadExampleT1 = () => {
             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
           />
         </svg>
-        <div className="font-sans text-sm font-bold">{t('Download Type 1 Template')}</div>
+        <div className="font-sans text-base">{t('Download Type 1 Template')}</div>
       </div>
     </NewLoadButton>
   );

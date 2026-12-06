@@ -73,10 +73,7 @@ const ExcelPanel = () => {
     >
       <div className="text-4xl mt-2 mb-10">{t('Spreadsheet File Input')}</div>
 
-      <div
-        id="excelPanelHeader"
-        className="font-['Helvetica'] text-black text-xl font-bold h-7.5 mb-5 "
-      >
+      <div id="excelPanelHeader" className="font-['Helvetica'] text-black text-xl h-7.5 mb-5 ">
         {t('Load a Type 1 OR Type 2 Spreadsheet (XLSX) File')}
       </div>
 
@@ -105,7 +102,7 @@ const ExcelPanel = () => {
             {/* Text area */}
             <div className="flex flex-col gap-2 p-4">
               <div className="flex items-center gap-2">
-                <span className="flex h-6 w-14 shrink-0 items-center justify-center font-extrabold rounded-md bg-primary-button text-sm text-black">
+                <span className="flex h-6 w-14 shrink-0 items-center justify-center font-semibold rounded-md bg-primary-button text-sm text-black">
                   {`Type ${index + 1}`}
                 </span>
                 <h3 className="text-sm font-semibold text-gray-900">{step.title}</h3>
@@ -139,7 +136,7 @@ const ExcelPanel = () => {
                           <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
                         </svg>
                       )}
-                      <div className="font-sans text-sm font-bold">{buttonText}</div>
+                      <div className="font-sans text-sm font-semibold">{buttonText}</div>
                     </div>
                   </NewLoadButton>
                   <DownloadExampleT2 />

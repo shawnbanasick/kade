@@ -74,7 +74,7 @@ const LoadBuzzwordData = () => {
           </svg>
         )}
 
-        <div className="font-sans text-lg font-bold">{buttonText}</div>
+        <div className="font-sans text-lg w-auto font-semibold">{buttonText}</div>
       </div>
     </NewLoadButton>
   );

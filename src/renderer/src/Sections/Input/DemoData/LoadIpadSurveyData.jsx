@@ -72,7 +72,7 @@ const LoadIpadSurveyData = () => {
               <path d="M13 8V2H7v6H2l8 8 8-8h-5zM0 18h20v2H0v-2z" />
             </svg>
           )}
-          <div className="font-sans text-lg font-bold">{buttonText}</div>
+          <div className="font-sans text-lg w-auto font-semibold">{buttonText}</div>
         </div>
       </NewLoadButton>
     </div>
