@@ -85,15 +85,6 @@ const App = () => {
   const viewLicense = appState((state) => state.viewLicense);
   const viewStructure = appState((state) => state.viewStructure);
 
-  // const isInputButtonGreen = appState((state) => state.isInputButtonGreen);
-  // const isDataButtonGreen = appState((state) => state.isDataButtonGreen);
-  // const isCorrelationsButtonGreen = appState((state) => state.isCorrelationsButtonGreen);
-  // const isStructureButtonGreen = appState((state) => state.isStructureButtonGreen);
-  // const isFactorsButtonGreen = appState((state) => state.isFactorsButtonGreen);
-  // const isRotationButtonGreen = appState((state) => state.isRotationButtonGreen);
-  // const isLoadingsButtonGreen = appState((state) => state.isLoadingsButtonGreen);
-  // const isOutputButtonGreen = appState((state) => state.isOutputButtonGreen);
-
   const colorImportButton = appState((state) => state.colorImportButton);
   const colorDataButton = appState((state) => state.colorDataButton);
   const colorCorrelationsButton = appState((state) => state.colorCorrelationsButton);
@@ -215,6 +206,8 @@ const App = () => {
   };
 
   let showTopBar = false;
+  const activeTab = `font-bold text-[15px]`;
+  const normalTab = `font-normal text-base`;
 
   return (
     <div id="AppWrap" className="box-border font-sans  h-full w-full">
@@ -234,62 +227,64 @@ const App = () => {
               active={viewInput}
               onClick={() => handleClick('viewInput')}
             >
-              <p className="title">{`1. ${t('Data')}`}</p>
+              <p className={`${viewInput ? activeTab : normalTab}`}>{`1. ${t('Data')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorDataButton}`}
               active={viewData ? 1 : 0}
               onClick={() => handleClick('viewData')}
             >
-              <p className="title">{`2. ${t('Project')}`}</p>
+              <p className={`${viewData ? activeTab : normalTab}`}>{`2. ${t('Project')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorCorrelationsButton}`}
               active={viewCorrelations}
               onClick={() => handleClick('viewCorrelations')}
             >
-              <p className="title">{`3. ${t('Correlations')}`}</p>
+              <p
+                className={`${viewCorrelations ? activeTab : normalTab}`}
+              >{`3. ${t('Correlations')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorStructureButton}`}
               active={viewStructure}
               onClick={() => handleClick('viewStructure')}
             >
-              <p className="title">{`4. ${t('Structure')}`}</p>
+              <p className={`${viewStructure ? activeTab : normalTab}`}>{`4. ${t('Structure')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorFactorsButton}`}
               active={viewFactors}
               onClick={() => handleClick('viewFactors')}
             >
-              <p className="title">{`5. ${t('Factors')}`}</p>
+              <p className={`${viewFactors ? activeTab : normalTab}`}>{`5. ${t('Factors')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorRotationButton}`}
               active={viewRotation}
               onClick={() => handleClick('viewRotation')}
             >
-              <p className="title">{`6. ${t('Rotation')}`}</p>
+              <p className={`${viewRotation ? activeTab : normalTab}`}>{`6. ${t('Rotation')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorLoadingsButton}`}
               active={viewLoadings}
               onClick={() => handleClick('viewLoadings')}
             >
-              <p className="title">{`7. ${t('Loadings')}`}</p>
+              <p className={`${viewLoadings ? activeTab : normalTab}`}>{`7. ${t('Loadings')}`}</p>
             </FileButton>
             <FileButton
               className={`${colorResultsButton}`}
               active={viewOutput}
               onClick={() => handleClick('viewOutput')}
             >
-              <p className="title">{`8. ${t('Results')}`}</p>
+              <p className={`${viewOutput ? activeTab : normalTab}`}>{`8. ${t('Results')}`}</p>
             </FileButton>
             <FileButton
               active={viewProjectHistory}
               onClick={() => handleClick('viewProjectHistory')}
             >
-              <p className="title">{t('Project Log')}</p>
+              <p className={`${viewProjectHistory ? activeTab : normalTab}`}>{t('Project Log')}</p>
             </FileButton>
 
             {showUpdateModal ? (
@@ -299,17 +294,17 @@ const App = () => {
             )}
 
             <FileButton $active={viewClearProject} onClick={() => handleClick('viewClearProject')}>
-              <p className="title">{t('Clear Project')}</p>
+              <p className={`${viewClearProject ? activeTab : normalTab}`}>{t('Clear Project')}</p>
             </FileButton>
             <FileButton $active={viewHelp} onClick={() => handleClick('viewHelp')}>
-              <p className="title">{t('Help')}</p>
+              <p className={`${viewHelp ? activeTab : normalTab}`}>{t('Help')}</p>
             </FileButton>
             <FileButton
               className="attributionBox"
               $active={viewLicense}
               onClick={() => handleClick('viewLicense')}
             >
-              <p className="title">
+              <p className={`${viewLicense ? activeTab : normalTab}`}>
                 {t('Attribution')} <br /> / {t('License')}
               </p>
             </FileButton>
