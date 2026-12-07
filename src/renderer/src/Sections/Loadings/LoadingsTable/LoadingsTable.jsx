@@ -138,10 +138,9 @@ const LoadingsTable = (props) => {
 
   const grabTableLocalState = () => {
     const currentLoadingsTable = [];
-    const nodeArray = gridRef.current.api.getRenderedNodes();
-    for (let i = 0; i < nodeArray.length; i += 1) {
-      currentLoadingsTable.push(nodeArray[i].data);
-    }
+    gridRef.current.api.forEachNode((node) => {
+      currentLoadingsTable.push(node.data);
+    });
     return currentLoadingsTable;
   };
 
@@ -185,7 +184,9 @@ const LoadingsTable = (props) => {
       rowNode.data.highlightingClass = `${holder2}${highlightType}`;
       currentLoadingsTable2.push(rowNode.data);
     }
-    gridRef.current.api.redrawRows(currentLoadingsTable2);
+
+    gridRef.current.api.redrawRows();
+
     updateHighlighting(highlightType);
   };
 
@@ -200,7 +201,9 @@ const LoadingsTable = (props) => {
         currentLoadingsTable[i][checkboxIndex] = factorGroupIndexValue === k;
       }
     }
-    gridRef.current.api.redrawRows(currentLoadingsTable);
+
+    gridRef.current.api.redrawRows();
+
     setTimeout(() => {
       updateSendDataToOutputButtonColor('orange');
     }, 100);
@@ -221,13 +224,15 @@ const LoadingsTable = (props) => {
     updateHighlightFactor7(false);
     updateHighlightFactor8(false);
     updateIsOutputButtonGreen(false);
+
     const currentLoadingsTable = grabTableLocalState();
+
     for (let i = 0; i < currentLoadingsTable.length; i += 1) {
       for (let k = 0; k < numFacsForTableWidth; k += 1) {
         currentLoadingsTable[i][`check${k + 1}`] = false;
       }
     }
-    gridRef.current.api.redrawRows(currentLoadingsTable);
+    gridRef.current.api.redrawRows();
     setTimeout(() => {
       updateSendDataToOutputButtonColor('#d6dbe0');
       updateColorLoadingsButton('bg-grey-button');
@@ -336,6 +341,7 @@ const LoadingsTable = (props) => {
           >
             <AgGridReact
               ref={gridRef}
+              getRowId={(params) => String(params.data.resNum)}
               key={loadingState((state) => state.gridKey)}
               id="loadingsTable"
               onGridReady={onGridReady}

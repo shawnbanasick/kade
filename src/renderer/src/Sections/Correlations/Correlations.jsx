@@ -111,7 +111,7 @@ const Correlations = () => {
         <input
           type="radio"
           name="my_tabs_Corr"
-          className={`tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] ${correlationTabActive === 'tab1' ? 'tab-active bg-[#a5d6a7]' : 'bg-[#d6dbe0]'}`}
+          className={`tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] ${correlationTabActive === 'tab1' ? 'tab-active font-semibold bg-[#a5d6a7]' : 'bg-[#d6dbe0]'}`}
           aria-label={tabs[0].title}
           onClick={() => handleTabClick('tab1')}
         />
@@ -121,7 +121,7 @@ const Correlations = () => {
         <input
           type="radio"
           name="my_tabs_Corr"
-          className={`tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] ${correlationTabActive === 'tab2' ? 'tab-active bg-[#a5d6a7]' : 'bg-[#d6dbe0]'}`}
+          className={`tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent] ${correlationTabActive === 'tab2' ? 'tab-active font-semibold bg-[#a5d6a7]' : 'bg-[#d6dbe0]'}`}
           aria-label={tabs[1].title}
           onClick={() => handleTabClick('tab2')}
         />

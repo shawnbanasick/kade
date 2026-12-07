@@ -16,7 +16,7 @@ const PQMethodPanel = () => {
 
         <div
           id="pqmethodDataWindowHeader"
-          className="font-['Helvetica'] text-black  text-xl font-bold h-7.5 mb-5"
+          className="font-['Helvetica'] text-black  text-xl h-7.5 mb-5"
         >
           {t('Load both a statements STA file and Q sorts DAT file')}
         </div>

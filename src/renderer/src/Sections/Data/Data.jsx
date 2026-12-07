@@ -223,7 +223,9 @@ const Data = () => {
 
   const tabColor = ({ id, needsVerification }) => {
     if (needsVerification && !areQsortsVerified) return 'bg-orange-button';
-    return dataActiveTab === id ? 'tab-active bg-primary-button text-black' : 'bg-grey-button';
+    return dataActiveTab === id
+      ? 'tab-active bg-primary-button text-black font-semibold'
+      : 'bg-grey-button';
   };
 
   // todo - also require "areStatementsLoaded" so Data is inaccessible until all three are loaded

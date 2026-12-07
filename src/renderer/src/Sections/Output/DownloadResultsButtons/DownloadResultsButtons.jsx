@@ -7,7 +7,8 @@ import DownloadNewExcel from './DownloadNewExcel';
 import DownloadAllResults from './DownloadAllResults';
 import XlsxIcon from '../../images/XLSX_Icon3.svg';
 import DocxIcon from '../../images/DOCX_Icon3.svg';
-import CsvIcon from '../../images/CSV_Icon3.svg';
+// import CsvIcon from '../../images/CSV_Icon3.svg';
+import TxtIcon from '../../images/TXT_Icon3.svg';
 
 const DownloadResultsButtons = () => {
   const { t } = useTranslation();
@@ -64,14 +65,16 @@ const DownloadResultsButtons = () => {
               {/* Text area */}
               <div className="flex flex-col gap-2 p-4 min-h-52 justify-between">
                 <div className="flex items-center  mt-1.5 gap-2">
-                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-bold text-black">
+                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-semibold text-black">
                     ZIP
                   </span>
-                  <h3 className="text-sm font-semibold text-gray-900">{t('All Data')}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">
+                    {t('Compressed File Format')}
+                  </h3>
                 </div>
                 <div className="text-sm text-balanced leading-relaxed text-gray-600">
                   {t(
-                    'Includes both input and output files. The zip file can be used to re-import the project into KADE.'
+                    'Includes data files, results data files (docx and xlsx), standard image files and user-selected image files.'
                   )}
                 </div>
                 <DownloadAllResults />
@@ -88,7 +91,7 @@ const DownloadResultsButtons = () => {
               {/* Text area */}
               <div className="flex flex-col gap-2 p-4 min-h-52 justify-between">
                 <div className="flex items-center  mt-1.5 gap-2">
-                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-bold text-black">
+                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-semibold text-black">
                     DOCX
                   </span>
                   <h3 className="text-sm font-semibold text-gray-900">{t('MS Word Format')}</h3>
@@ -111,14 +114,14 @@ const DownloadResultsButtons = () => {
               {/* Text area */}
               <div className="flex flex-col gap-2 p-4 min-h-52 justify-between">
                 <div className="flex items-center  mt-1.5 gap-2">
-                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-bold text-black">
+                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-semibold text-black">
                     XLSX
                   </span>
                   <h3 className="text-sm font-semibold text-gray-900">{t('MS Excel Format')}</h3>
                 </div>
                 <div className="text-sm text-balanced leading-relaxed text-gray-600 min-h-20">
                   {t(
-                    'Includes both input and output files. The xlsx file can be used to re-import the project into KADE.'
+                    'Includes both imported data and results data. The xlsx file can be used to re-import the project into KADE.'
                   )}
                 </div>
                 <DownloadNewExcel />
@@ -127,18 +130,16 @@ const DownloadResultsButtons = () => {
             {/* -- TEXT CSV CARD -- */}
             <div className="flex w-[282px] h-92 flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
               <div className="bg-white p-4 min-h-40 items-center justify-center flex">
-                <img src={CsvIcon} className="h-[120px]" alt="csv Icon" />
+                <img src={TxtIcon} className="h-[120px]" alt="txt Icon" />
               </div>
 
               {/* Text area */}
               <div className="flex flex-col gap-2 p-4 min-h-52 justify-between">
-                <div className="flex items-center  gap-2">
-                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-bold text-black">
-                    CSV
+                <div className="flex items-center pt-1 gap-2">
+                  <span className="flex h-6 w-12 shrink-0 items-center justify-center rounded-full  bg-primary-button text-sm font-semibold text-black">
+                    TXT
                   </span>
-                  <h3 className="text-sm font-semibold text-gray-900">
-                    {t('Comma-Separated Values Format')}
-                  </h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{t('Text Format')}</h3>
                 </div>
                 <div className="text-sm text-balanced leading-relaxed text-gray-600">
                   {t('Safest format for long-term storage and data exchange.')}

@@ -24,10 +24,10 @@ const loadingsTableDataPrep = (numFactors) => {
 
   // calculate the factor groupings so they can be assigned in col defs
   const highlighting = loadingState.getState().highlighting;
-  const factorGroupings = sortByFactorGroup([...factorMatrix1], highlighting);
+  const factorGroupings = sortByFactorGroup(factorMatrix1, highlighting);
 
   // set up Table Headers
-  const tempRotFacStateArray = [];
+  // const tempRotFacStateArray = [];
   const gridColDefsLoadingsTable = [
     {
       headerName: NumTrans,
@@ -120,38 +120,43 @@ const loadingsTableDataPrep = (numFactors) => {
   const gridRowDataLoadingsTable = [];
   for (let j = 0; j < respondentNames.length; j += 1) {
     const responNum = j + 1;
-    const tempArray = {};
-    const tempArray2 = [];
-    tempArray.resNum = responNum;
-    tempArray.respondent = respondentNames[j];
-    tempArray.factorGroup = factorGroupings[j][1];
-    tempArray.highlightingClass = factorGroupings[j][3];
-    tempArray.defaultSort = factorGroupings[j][2];
+    const rowData = {};
+    rowData.resNum = responNum;
+    rowData.respondent = respondentNames?.[j];
+    rowData.factorGroup = factorGroupings?.[j]?.[1];
+    rowData.highlightingClass = factorGroupings?.[j]?.[3];
 
-    for (let k = 0; k < factorMatrix1.length; k += 1) {
+    // Set the default sort order based on the factor groupings
+    const rawSort = Number(factorGroupings?.[j]?.[2]);
+    rowData.defaultSort = Number.isFinite(rawSort) ? rawSort : Number.MAX_SAFE_INTEGER;
+
+    for (let k = 0; k < numFactors; k += 1) {
       const facNum = k + 1;
-      const tempVal = evenRound(factorMatrix1[k][j], 4);
-      tempArray[`factor${facNum}`] = tempVal;
+      const tempVal = evenRound(factorMatrix1?.[k]?.[j], 4);
+      rowData[`factor${facNum}`] = tempVal;
       // to set up tempRotStateArray
-      tempArray2.push(tempVal);
       if (fSigCriterionResults.length > 0) {
-        tempArray[`check${facNum}`] = fSigCriterionResults[j][k];
+        rowData[`check${facNum}`] = fSigCriterionResults?.[j]?.[k] ?? false;
       } else {
-        tempArray[`check${facNum}`] = false;
+        rowData[`check${facNum}`] = false;
       }
     }
-    tempRotFacStateArray.push(tempArray2);
-    gridRowDataLoadingsTable.push(tempArray);
+    gridRowDataLoadingsTable.push(rowData);
   }
 
   // to default order chart by highest factor loading
-  gridRowDataLoadingsTable.sort((a, b) => a.defaultSort - b.defaultSort);
+  gridRowDataLoadingsTable.sort((a, b) => {
+    const diff = a.defaultSort - b.defaultSort;
+    return diff !== 0 ? diff : a.resNum - b.resNum;
+  });
 
-  loadingState.setState({ gridColDefsLoadingsTable: gridColDefsLoadingsTable });
-  loadingState.setState({ gridRowDataLoadingsTable: gridRowDataLoadingsTable });
-  loadingState.setState({ isLoadingFactorsKept: false });
-  loadingState.setState({ isLoadingAutoflag: false });
-  loadingState.setState({ isLoadingsTableInitialRender: true });
+  loadingState.setState({
+    gridColDefsLoadingsTable: gridColDefsLoadingsTable,
+    gridRowDataLoadingsTable: gridRowDataLoadingsTable,
+    isLoadingFactorsKept: false,
+    isLoadingAutoflag: false,
+    isLoadingsTableInitialRender: true,
+  });
 };
 
 export default loadingsTableDataPrep;

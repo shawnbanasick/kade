@@ -89,7 +89,7 @@ const Output = () => {
 
   const tabInputClass = (tabId) =>
     `tab w-[10vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,_0_0_1px_transparent]  ${
-      outputActiveTabIndex === tabId ? 'tab-active bg-[#a5d6a7]' : 'bg-[#d6dbe0]'
+      outputActiveTabIndex === tabId ? 'tab-active font-semibold bg-[#a5d6a7]' : 'bg-[#d6dbe0]'
     }`;
 
   // Shared content window classes

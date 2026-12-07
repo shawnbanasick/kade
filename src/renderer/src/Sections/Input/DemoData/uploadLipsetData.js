@@ -4,22 +4,6 @@ import inputState from '../../GlobalState/inputState';
 import i18n from 'i18next';
 
 export default function uploadLipsetData() {
-  // const updateProjectHistoryArray = projectHistoryState((state) => state.updateProjectHistoryArray);
-  // // update core state
-  // const updateProjectName = coreState((state) => state.updateProjectName);
-  // const updateStatements = coreState((state) => state.updateStatements);
-  // const updateNumQsorts = coreState((state) => state.updateNumQsorts);
-  // const updateNumStatements = coreState((state) => state.updateNumStatements);
-  // const updateQSortPattern = coreState((state) => state.updateQSortPattern);
-  // const updateMultiplierArray = coreState((state) => state.updateMultiplierArray);
-  // const updateMainDataObject = coreState((state) => state.updateMainDataObject);
-  // const updateSortsDisplayText = coreState((state) => state.updateSortsDisplayText);
-  // const updateStatementNumArray = coreState((state) => state.updateStatementNumArray);
-  // const updateRespondentNames = coreState((state) => state.updateRespondentNames);
-  // // update input state
-  // const updateAreQsortsLoaded = inputState((state) => state.updateAreQsortsLoaded);
-  // const updateAreStatementsLoaded = inputState((state) => state.updateAreStatementsLoaded);
-
   coreState.setState({ projectName: 'Lipset Demo' });
 
   const logMessageObj1 = {
@@ -214,20 +198,16 @@ export default function uploadLipsetData() {
       'US8: -2,2,0,-3,-4,4,0,-1,-1,-1,1,-1,1,-1,4,0,0,1,-3,1,2,2,3,3,-3,1,-4,3,0,-2,-2,-2,2',
       'FR9: 3,1,0,1,-4,-3,2,2,-2,0,0,-2,1,4,-1,-2,2,-1,2,1,3,-3,-3,-2,1,0,-1,-4,0,-1,3,-1,4',
     ],
-  });
-
-  coreState.setState({
     statementNumArray: [
       1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
       27, 28, 29, 30, 31, 32, 33,
     ],
-  });
-
-  coreState.setState({
     respondentNames: ['US1', 'US2', 'US3', 'US4', 'JP5', 'CA6', 'UK7', 'US8', 'FR9'],
   });
 
-  inputState.setState({ areQsortsLoaded: true });
-  inputState.setState({ areStatementsLoaded: true });
-  inputState.setState({ isQsortPatternLoaded: true });
+  inputState.setState({
+    areQsortsLoaded: true,
+    areStatementsLoaded: true,
+    isQsortPatternLoaded: true,
+  });
 }

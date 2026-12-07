@@ -18,7 +18,7 @@ const CsvPanel = () => {
 
   let step4Text = t('This step is not required for forced Q Sorts.');
   let step4ImageArea = (
-    <div className="flex flex-col gap-4 items-center justify-center bg-gray-50 p-2 h-[205px] w-[250px]">
+    <div className="flex flex-col gap-4 items-center justify-center outline-1 outline-gray-200 rounded-md p-2 h-[205px] w-[250px]">
       <div>Not Required</div>
       <div>Skip this step</div>
     </div>
@@ -45,10 +45,7 @@ const CsvPanel = () => {
       <div id="csvDataWindow" className="flex flex-col gap-4">
         <div className="text-4xl mt-2 mb-6">{t('CSV File Input')}</div>
 
-        <div
-          id="csvPanelHeader"
-          className="font-['Helvetica'] text-black text-xl font-bold h-7.5 mb-3"
-        >
+        <div id="csvPanelHeader" className="font-['Helvetica'] text-black text-xl h-7.5 mb-3">
           {t('Load both a statements text file and a Q sorts CSV file')}
         </div>
       </div>
@@ -58,7 +55,7 @@ const CsvPanel = () => {
           {/* -- PROJECT NAME CARD -- */}
           <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
             {/* Image area (click to enlarge) */}
-            <div className="bg-gray-50 p-4">
+            <div className="p-4">
               <button
                 type="button"
                 className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
@@ -84,13 +81,13 @@ const CsvPanel = () => {
           {/* -- IMPORT STATEMENTS CARD -- */}
           <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
             {/* Image area (click to enlarge) */}
-            <div className="bg-gray-50 p-4">
+            <div className="p-4">
               <button
                 type="button"
                 className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 <img
-                  className="h-[205px] w-[250px] outline outline-1 outline-gray-300"
+                  className="h-[205px] w-[250px] outline-1 outline-gray-300"
                   alt={t('Statements Text File Example')}
                   src={statementsTextImage}
                 />
@@ -115,7 +112,7 @@ const CsvPanel = () => {
           </div>
           {/* -- FORCED / UNFORCED CARD -- */}
           <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-            <div className="bg-gray-50 p-4">
+            <div className="p-4">
               <button
                 type="button"
                 className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
@@ -147,7 +144,7 @@ const CsvPanel = () => {
           </div>
           {/* -- Q SORT PATTERN CARD -- */}
           <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-            <div className="bg-gray-50 p-4">
+            <div className="p-4">
               {isForced === 'forced' ? (
                 step4ImageArea
               ) : (
@@ -171,7 +168,7 @@ const CsvPanel = () => {
 
           {/* -- IMPORT CSV SORTS CARD -- */}
           <div className="flex w-[282px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-            <div className="bg-gray-50 p-4">
+            <div className="p-4">
               <button
                 type="button"
                 className="block cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
