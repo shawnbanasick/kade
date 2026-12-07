@@ -1,54 +1,76 @@
-import sumArrayValues from '../../../Utils/sumArrayValues';
-import evenRound from '../../../Utils/evenRound';
-import getComparisonOfNumAndDen from './5_getComparisonOfNumAndDen';
-import doFactorRotations from './5_doFactorRotations';
+const CONS = 0.7071066;
+const TOLERANCE = 0.00116;
 
-const varimaxCalculations = function (factorA, factorB) {
-  let AA = 0.0;
-  let BB = 0.0;
-  let CC = 0.0;
-  let DD = 0.0;
-  const uArray = [];
-  const tArray = [];
-  const ccArray = [];
-  const ddArray = [];
-  let rotatedFactors;
-  const factorALength = factorA.length;
-  let U, tPrep, tPrep2, ccPrep, ddPrep;
+/** Returns { cosP, sinP }, or null if this pair should not be rotated. */
+const getRotationAngle = (T, B) => {
+  let cos4t, sin4t;
 
-  for (let i = 0, iLen = factorALength; i < iLen; i++) {
-    // (3776)
-    U = (factorA[i] + factorB[i]) * (factorA[i] - factorB[i]);
-    uArray.push(U);
-    // (3777)
-    tPrep = factorA[i] * factorB[i];
-    // (3778)
-    tPrep2 = tPrep + tPrep;
-    tArray.push(tPrep2);
-    // (3779)
-    ccPrep = (U + tPrep2) * (U - tPrep2);
-    ccArray.push(ccPrep);
-    // (3780)
-    ddPrep = 2 * U * tPrep2;
-    ddArray.push(ddPrep);
+  if (T < B) {
+    const tan4t = Math.abs(T) / Math.abs(B);
+    if (tan4t < TOLERANCE) {
+      return B < 0 ? { cosP: CONS, sinP: CONS } : null;
+    }
+    cos4t = 1 / Math.sqrt(1 + tan4t * tan4t);
+    sin4t = tan4t * cos4t;
+  } else if (T === B) {
+    if (T + B < TOLERANCE) return null;
+    cos4t = CONS;
+    sin4t = CONS;
+  } else {
+    const ctn4t = Math.abs(T / B);
+    if (ctn4t < TOLERANCE) {
+      cos4t = 0;
+      sin4t = 1;
+    } else {
+      sin4t = 1 / Math.sqrt(1 + ctn4t * ctn4t);
+      cos4t = ctn4t * sin4t;
+    }
   }
 
-  // (3779)
-  CC = evenRound(sumArrayValues(ccArray), 17);
-  // (3780)
-  DD = evenRound(sumArrayValues(ddArray), 17);
-  // (3781)
-  AA = evenRound(sumArrayValues(uArray), 17);
-  // (3782)
-  BB = evenRound(sumArrayValues(tArray), 17);
+  const cos2t = Math.sqrt((1 + cos4t) / 2);
+  const sin2t = sin4t / (2 * cos2t);
+  const cost = Math.sqrt((1 + cos2t) / 2);
+  const sint = sin2t / (2 * cost);
 
-  // (3784-3785)
-  const T = evenRound(DD - evenRound(2 * AA * evenRound(BB / factorALength, 17), 17), 17);
-  const B = evenRound(CC - evenRound((AA * AA - BB * BB) / factorALength, 8), 8);
+  let cosP, sinP;
+  if (B > 0) {
+    cosP = cost;
+    sinP = sint;
+  } else {
+    cosP = CONS * cost + CONS * sint;
+    sinP = Math.abs(CONS * cost - CONS * sint);
+  }
+  if (T <= 0) sinP = -sinP;
 
-  const CospAndSinp = getComparisonOfNumAndDen(T, B);
-  rotatedFactors = doFactorRotations(CospAndSinp, factorA, factorB);
-  return rotatedFactors;
+  return { cosP, sinP };
+};
+
+const rotatePair = (a, b, { cosP, sinP }) => [
+  a.map((x, i) => x * cosP + b[i] * sinP),
+  b.map((y, i) => -a[i] * sinP + y * cosP),
+];
+
+const varimaxCalculations = (factorA, factorB) => {
+  const n = factorA.length;
+  let AA = 0,
+    BB = 0,
+    CC = 0,
+    DD = 0;
+
+  for (let i = 0; i < n; i++) {
+    const U = (factorA[i] + factorB[i]) * (factorA[i] - factorB[i]);
+    const T = 2 * factorA[i] * factorB[i];
+    CC += (U + T) * (U - T);
+    DD += 2 * U * T;
+    AA += U;
+    BB += T;
+  }
+
+  const T = DD - (2 * AA * BB) / n;
+  const B = CC - (AA * AA - BB * BB) / n;
+
+  const angle = getRotationAngle(T, B);
+  return angle ? rotatePair(factorA, factorB, angle) : [factorA, factorB];
 };
 
 export default varimaxCalculations;

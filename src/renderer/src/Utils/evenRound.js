@@ -1,4 +1,5 @@
-const evenRound = (value, precision) => {
+const evenRound = (value, places) => {
+  // const evenRound = (value, precision) => {
   // params num, decimalPlaces
   // var scale = decimalPlaces || 0;
   // var number = Math.round(num * Math.pow(10, scale)) / Math.pow(10, scale);
@@ -7,6 +8,15 @@ const evenRound = (value, precision) => {
   // } else {
   //     return number;
   // }
+
+  // const roundTo = (value, places) => {
+  const rounded = Number(value.toFixed(places));
+  return rounded === 0 ? 0 : rounded; // avoid -0
+  // };
+
+  /*
+export default roundTo;
+
   let mode = 'default';
 
   var m, f, isHalf, sgn; // helper variables
@@ -38,6 +48,7 @@ const evenRound = (value, precision) => {
     }
   }
   return (isHalf ? value : Math.round(value)) / m;
+  */
 };
 
 export default evenRound;

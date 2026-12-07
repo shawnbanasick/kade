@@ -1,41 +1,22 @@
 import evenRound from '../../../Utils/evenRound';
 import transposeMatrix from '../../../Utils/transposeMatrix';
 
-const unStandardize = function (standardizedResults, sumSquares) {
-  const results = [];
-  const nLoopLen = standardizedResults.length;
-  let n, p;
-  let arrayFrag, pLoopLen, newArrayFrag, arrayItem, resultsTransposed;
-  let crit;
+const OUTPUT_PRECISION = 5;
 
-  for (n = 0; n < nLoopLen; n++) {
-    arrayFrag = standardizedResults[n];
-    newArrayFrag = [];
-    pLoopLen = arrayFrag.length;
+const unStandardize = (standardizedResults, sumSquares) => {
+  const scale = sumSquares.map(Math.sqrt);
 
-    crit = 0;
-    for (p = 0; p < pLoopLen; p++) {
-      arrayItem = 0;
-      arrayItem = evenRound(arrayFrag[p], 5) * evenRound(Math.sqrt(sumSquares[p]), 5);
-      newArrayFrag.push(evenRound(arrayItem, 5));
-      crit += arrayItem * Math.abs(arrayItem);
-    }
+  const results = standardizedResults.map((row) => {
+    const denormalized = row.map((value, p) => value * scale[p]);
 
-    // invert (reflect) mostly negative factors
-    // todo - on rare occasions seems to be differences with R package - see jimmy's email
-    if (crit < 0) {
-      var q;
-      const qLoopLen = newArrayFrag.length;
-      for (q = 0; q < qLoopLen; q++) {
-        newArrayFrag[q] = -newArrayFrag[q];
-      }
-    }
-    results.push(newArrayFrag);
-  }
+    // Reflect factors with mostly negative loadings (CRIT in the Fortran)
+    const crit = denormalized.reduce((sum, v) => sum + v * Math.abs(v), 0);
+    const sign = crit < 0 ? -1 : 1;
 
-  resultsTransposed = transposeMatrix(results);
+    return denormalized.map((v) => evenRound(sign * v, OUTPUT_PRECISION));
+  });
 
-  return resultsTransposed;
+  return transposeMatrix(results);
 };
 
 export default unStandardize;

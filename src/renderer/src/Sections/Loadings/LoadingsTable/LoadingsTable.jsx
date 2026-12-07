@@ -190,23 +190,24 @@ const LoadingsTable = (props) => {
     updateHighlighting(highlightType);
   };
 
+  const getCheckFields = () =>
+    gridColDefsLoadingsTable.map((col) => col.field).filter((field) => /^check\d+$/.test(field));
+
   const flagAllQsorts = () => {
-    const currentLoadingsTable = grabTableLocalState();
+    const api = gridRef.current.api;
     const factorGroupArray = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8'];
-    for (let i = 0; i < currentLoadingsTable.length; i += 1) {
-      const factorGroup = currentLoadingsTable[i].factorGroup.slice(0, 2);
-      const factorGroupIndexValue = factorGroupArray.indexOf(factorGroup);
-      for (let k = 0; k < numFacsForTableWidth; k += 1) {
-        const checkboxIndex = `check${k + 1}`;
-        currentLoadingsTable[i][checkboxIndex] = factorGroupIndexValue === k;
-      }
-    }
+    const checkFields = getCheckFields();
 
-    gridRef.current.api.redrawRows();
+    api.forEachNode((node) => {
+      const groupIndex = factorGroupArray.indexOf(node.data.factorGroup?.slice(0, 2));
+      checkFields.forEach((field) => {
+        const factorIndex = Number(field.slice(5)) - 1; // 'check3' -> 2
+        node.data[field] = factorIndex === groupIndex;
+      });
+    });
 
-    setTimeout(() => {
-      updateSendDataToOutputButtonColor('orange');
-    }, 100);
+    api.refreshCells({ force: true });
+    setTimeout(() => updateSendDataToOutputButtonColor('orange'), 100);
   };
 
   const clearAllCheckboxes = () => {
@@ -225,14 +226,15 @@ const LoadingsTable = (props) => {
     updateHighlightFactor8(false);
     updateIsOutputButtonGreen(false);
 
-    const currentLoadingsTable = grabTableLocalState();
+    const api = gridRef.current.api;
+    const checkFields = getCheckFields();
+    api.forEachNode((node) => {
+      checkFields.forEach((field) => {
+        node.data[field] = false;
+      });
+    });
+    api.refreshCells({ force: true });
 
-    for (let i = 0; i < currentLoadingsTable.length; i += 1) {
-      for (let k = 0; k < numFacsForTableWidth; k += 1) {
-        currentLoadingsTable[i][`check${k + 1}`] = false;
-      }
-    }
-    gridRef.current.api.redrawRows();
     setTimeout(() => {
       updateSendDataToOutputButtonColor('#d6dbe0');
       updateColorLoadingsButton('bg-grey-button');

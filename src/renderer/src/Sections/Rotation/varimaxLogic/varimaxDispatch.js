@@ -29,12 +29,19 @@ const varimaxDispatch = function () {
 
   factorsForRotation.length = numFactorsKeptForRot;
 
+  console.log(factorsForRotation, 'factorsForRotation in varimaxDispatch');
+  console.log(respondentNames, 'respondentNames in varimaxDispatch');
+  console.log(numFactors, 'numFactors in varimaxDispatch');
+  console.log(numFactorsKeptForRot, 'numFactorsKeptForRot in varimaxDispatch');
+
   // do varimax prep work
   const sumSquares = calcSumSquares(factorsForRotation); // ok, same
   const standardizedFactorMatrix = calcStandardizedFactorMatrix(sumSquares, factorsForRotation); // ok, same
 
   // calculate rotations
   const rotatedResults = doVarimaxRotations(standardizedFactorMatrix, sumSquares);
+
+  console.log('rotatedResults', JSON.stringify(rotatedResults));
 
   // transposedRotatedResults in Lipset is now each factor = row, 9 cols, 7 rows
   const transposedRotatedResults = transposeMatrix(rotatedResults);
