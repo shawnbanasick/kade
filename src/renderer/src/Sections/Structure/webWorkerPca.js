@@ -10,12 +10,19 @@ import inflectPrincipalComponents from '../Factors/PcaLogic/inflectPrincipalComp
 import calcSumSquares from '../Rotation/varimaxLogic/2calcSumSquares';
 import calcStandardizedFactorMatrix from '../Rotation/varimaxLogic/2calcStandardizedFactorMatrix';
 import doVarimaxRotations from '../Rotation/varimaxLogic/2doVarimaxRotations';
+import unStandardize from '../Rotation/varimaxLogic/3_unStandardize';
+import { varimaxKaiserSvd } from './varimaxKaiserSvd';
 import evenRound from '../../Utils/evenRound';
 import calcCommunalities from '../Correlations/ForceDirectedGraph/calcCommunalities';
 import forceCalcSigCriterionValues from '../Correlations/ForceDirectedGraph/forceCalcSigCriteriaValues';
 import getPercentVarianceArray from './getPercentVarianceArray';
 
 const MAX_FACTORS = 8;
+
+// true: rotate with the same algorithm and start as R's stats::varimax, so the diagram matches
+// R's ackwards. false: the Fortran-style pairwise rotation used by the main varimax analysis
+// (it can reach a different local optimum at some levels).
+const USE_R_VARIMAX = true;
 
 /**
  * For each level, finds (per sort) the 1-indexed factor with the highest
@@ -114,7 +121,9 @@ registerPromiseWorker(function (array) {
 
     // order factors by variance explained so numbering is stable and matches R
     const rotatedResults = sortFactorsByVariance(
-      doVarimaxRotations(standardizedFactorMatrix, sumSquares)
+      USE_R_VARIMAX
+        ? unStandardize(varimaxKaiserSvd(standardizedFactorMatrix), sumSquares)
+        : doVarimaxRotations(standardizedFactorMatrix, sumSquares)
     );
     autoflagDataArray.push([...rotatedResults]);
 

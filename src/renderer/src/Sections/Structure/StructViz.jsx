@@ -205,6 +205,8 @@ function FlowInner() {
 
   const addHierarchySavedImage = outputState((state) => state.addHierarchySavedImage);
 
+  console.log('edges in FlowInner:', JSON.stringify(edges));
+
   const getImageOptions = () => {
     const container = flowRef.current;
     const { minX, minY, maxX, maxY } = getContentBounds(container);
@@ -513,7 +515,7 @@ function FlowInner() {
         >
           <Background />
           <Controls className="hidden" />
-          <Panel position="top-left" style={{ marginLeft: '557px', marginTop: '100px' }}>
+          <Panel position="top-left" style={{ marginLeft: '657px', marginTop: '50px' }}>
             <EdgeLegend />
           </Panel>
           <Panel position="bottom-left" className="mb-5 ml-2.5">

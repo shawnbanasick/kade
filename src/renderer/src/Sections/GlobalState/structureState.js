@@ -1,4 +1,3 @@
-import { update } from 'lodash';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 
@@ -13,8 +12,8 @@ const structureState = create(
     responseArray: [],
     refreshVizButtonColor: '#d6dbe0',
     structureTabActive: 'tab1',
-    structureCorrelationThreshold: 0.4,
-    horizontalSpacing: 120,
+    structureCorrelationThreshold: 0.3,
+    horizontalSpacing: 20,
     verticalSpacing: 115,
     explainedVarianceArrays: [],
     showAutoFlags: false,
