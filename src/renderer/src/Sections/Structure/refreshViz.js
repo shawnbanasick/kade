@@ -1,8 +1,11 @@
 import structureState from '../GlobalState/structureState';
 import { MarkerType } from 'reactflow';
+import { getArrowLength, getEdgeColor, getEdgeStrokeWidth } from './edgeStyle';
+
+const formatLabel = (r) => r.toFixed(2).replace('0.', '.');
 
 const refreshViz = () => {
-  const newCutoff = structureState.getState().structureCorrelationThreshold; // ← match the correct state key
+  const newCutoff = structureState.getState().structureCorrelationThreshold;
   const data = structureState.getState().responseArray;
   const initialEdges = [];
 
@@ -10,43 +13,48 @@ const refreshViz = () => {
   const sourceCounters = {};
 
   data.forEach((item) => {
-    const absValue = Math.abs(item[3]);
-    const isNegative = item[3] < 0;
+    const r = item[3];
+    const absValue = Math.abs(r);
 
-    if (absValue > newCutoff) {
-      const source = item[1];
+    // R keeps edges with |r| >= cutoff
+    if (absValue < newCutoff) return;
 
-      // Track how many edges we've already added for this source
-      if (sourceCounters[source] === undefined) sourceCounters[source] = 0;
-      const edgeIndex = sourceCounters[source]++;
+    const source = item[1];
 
-      // Alternate: even indices offset up (-12), odd indices offset down (+12)
-      const labelOffset = edgeIndex % 2 === 0 ? -12 : 12;
+    // Track how many edges we've already added for this source
+    if (sourceCounters[source] === undefined) sourceCounters[source] = 0;
+    const edgeIndex = sourceCounters[source]++;
 
-      initialEdges.push({
-        id: item[0],
-        source,
-        target: item[2],
-        label: item[3].toString().replace('0.', '.'),
-        type: 'straightWithLabel', // ← custom SVG-native label edge
-        interactionWidth: 20,
-        labelY: labelOffset,
-        style: {
-          strokeWidth: absValue > 0.9 ? 3 : 1.5,
-          stroke: 'black',
-          strokeDasharray: isNegative ? '6 3' : undefined,
-        },
-        markerEnd: {
-          type: MarkerType.ArrowClosed,
-          width: 8,
-          height: 8,
-          color: 'black',
-        },
-      });
-    }
+    // Alternate: even indices offset up (-12), odd indices offset down (+12)
+    const labelOffset = edgeIndex % 2 === 0 ? -12 : 12;
+
+    const color = getEdgeColor(r);
+    // In userSpaceOnUse units the arrow is width / 4 px long (the marker's viewBox is 20 wide)
+    const arrowSize = 4 * getArrowLength(absValue);
+
+    initialEdges.push({
+      id: item[0],
+      source,
+      target: item[2],
+      label: formatLabel(r),
+      type: 'straightWithLabel', // custom SVG-native label edge
+      interactionWidth: 20,
+      labelY: labelOffset,
+      style: {
+        strokeWidth: getEdgeStrokeWidth(absValue),
+        stroke: color,
+      },
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: arrowSize,
+        height: arrowSize,
+        color,
+        markerUnits: 'userSpaceOnUse',
+      },
+    });
   });
 
-  structureState.setState({ initialEdges }); // ← moved outside the loop
+  structureState.setState({ initialEdges });
 };
 
 export default refreshViz;

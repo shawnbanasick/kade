@@ -58,13 +58,19 @@ const structureDispatch = () => {
           };
           initialEdges.push(tempObj);
         }
-        structureState.setState({ responseArray: data });
-        structureState.setState({ initialEdges: initialEdges });
-        structureState.setState({ explainedVarianceArrays: explainedVarianceArrays });
-        correlationState.setState({ factorIndices: factorIndices });
-        correlationState.setState({ forcedGraphDataPos: forcedPos });
-        correlationState.setState({ forcedGraphDataNeg: forcedNeg });
-        correlationState.setState({ forcedGraphDataAll: forcedAll });
+        structureState.setState({
+          responseArray: data,
+          initialEdges: initialEdges,
+          explainedVarianceArrays: explainedVarianceArrays,
+          layoutOrder: response[6],
+          layoutAnchors: response[7],
+        });
+        correlationState.setState({
+          factorIndices: factorIndices,
+          forcedGraphDataPos: forcedPos,
+          forcedGraphDataNeg: forcedNeg,
+          forcedGraphDataAll: forcedAll,
+        });
       });
     })
     .catch(function (error) {

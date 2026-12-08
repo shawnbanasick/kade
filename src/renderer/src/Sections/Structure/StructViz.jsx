@@ -26,6 +26,10 @@ import getNodes from './getNodes';
 import UserNumberInput from './UserNumberInput';
 import refreshViz from './refreshViz';
 import exportToDrawio from './exportToDrawio';
+import LevelLabelNode from './LevelLabelNode';
+import { applyBassAckwardsLayout } from './applyBassAckwardsLayout';
+
+const nodeTypes = { levelLabel: LevelLabelNode };
 
 const edgeTypes = { straightWithLabel: StraightEdgeWithLabel };
 
@@ -196,6 +200,9 @@ function FlowInner() {
   const projectName = coreState.getState().projectName;
   const showCorrelationMatrix = correlationState((state) => state.showCorrelationMatrix);
 
+  const layoutOrder = structureState((state) => state.layoutOrder);
+  const layoutAnchors = structureState((state) => state.layoutAnchors);
+
   const addHierarchySavedImage = outputState((state) => state.addHierarchySavedImage);
 
   const getImageOptions = () => {
@@ -254,10 +261,21 @@ function FlowInner() {
     return constantWidthObj;
   }, [nodeSizeMode, explainedVarianceArrays, varianceScaleFactor]);
 
-  const nodes = useMemo(
+  const baseNodes = useMemo(
     () =>
       getNodes(labelObj, widthObj, paddingTopVal, heightVal, horizontalSpacing, verticalSpacing),
     [widthObj, horizontalSpacing, verticalSpacing]
+  );
+
+  const { nodes, labelNodes } = useMemo(
+    () =>
+      applyBassAckwardsLayout(baseNodes, {
+        layoutOrder,
+        layoutAnchors,
+        widthObj,
+        horizontalSpacing,
+      }),
+    [baseNodes, layoutOrder, layoutAnchors, widthObj, horizontalSpacing]
   );
 
   const onEdgesChange = useCallback(
@@ -480,7 +498,8 @@ function FlowInner() {
         </div>
         <ReactFlow
           id="SvgNode"
-          nodes={nodes}
+          nodes={[...nodes, ...labelNodes]}
+          nodeTypes={nodeTypes}
           edges={edges}
           edgeTypes={edgeTypes}
           onEdgesChange={onEdgesChange}
