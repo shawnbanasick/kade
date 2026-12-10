@@ -3,6 +3,7 @@ import * as d3 from 'd3';
 import d3ToPng from 'd3-svg-to-png';
 import { useTranslation } from 'react-i18next';
 import { ToastContainer, toast, Zoom } from 'react-toastify';
+import { Lock, LockOpen } from 'lucide-react';
 
 import coreState from '../../GlobalState/coreState';
 import structureState from '../../GlobalState/structureState';
@@ -32,6 +33,8 @@ const ForceGraph = ({
   const svgRef = useRef(null);
   const tooltipRef = useRef(null);
   const colorScaleRef = useRef(null);
+  const simulationRef = useRef(null);
+  const nodesRef = useRef([]);
 
   const { t } = useTranslation();
 
@@ -42,6 +45,9 @@ const ForceGraph = ({
   const updateShowAutoFlags = structureState((state) => state.updateShowAutoFlags);
   const addCorrelationGraphSavedImage = outputState((state) => state.addCorrelationGraphSavedImage);
   const projectName = coreState((state) => state.projectName);
+  const forceGraphFrozen = structureState((state) => state.forceGraphFrozen);
+  const freezeForceGraph = structureState((state) => state.freezeForceGraph);
+  const unfreezeForceGraph = structureState((state) => state.unfreezeForceGraph);
 
   const completeFileName = `${projectName}-correlation_network_${getDateTime()}_(${correlationThreshold})`;
 
@@ -70,6 +76,7 @@ const ForceGraph = ({
   let correlationData = data;
 
   const [currentFactorIndex, setCurrentFactorIndex] = useState(0);
+  const currentFactorIndexRef = useRef(0);
 
   const shapeGenerators = {
     1: (r) => {
@@ -671,20 +678,80 @@ const ForceGraph = ({
     });
   };
 
+  const toggleFreezeLayout = () => {
+    const simulation = simulationRef.current;
+    const nodes = nodesRef.current;
+
+    if (!simulation || !nodes.length) return;
+
+    if (forceGraphFrozen) {
+      // Release all fixed positions
+      nodes.forEach((node) => {
+        node.fx = null;
+        node.fy = null;
+      });
+      unfreezeForceGraph();
+      // Restart from the current positions
+      simulation.alphaTarget(0).alpha(0.5).restart();
+    } else {
+      // Stop the simulation immediately
+      simulation.stop();
+      // Capture the current positions
+      const positions = nodes.map((node) => ({
+        id: node.id,
+        x: node.x,
+        y: node.y,
+      }));
+      // Fix all nodes at their current positions
+      nodes.forEach((node) => {
+        node.fx = node.x;
+        node.fy = node.y;
+        node.vx = 0;
+        node.vy = 0;
+      });
+      freezeForceGraph(positions);
+    }
+  };
+
   // ** Main D3 rendering effect **
   useEffect(() => {
     if (!correlationData || correlationData.length === 0 || !svgRef.current) return;
 
     d3.select(svgRef.current).selectAll('*').remove();
+    const { forceGraphFrozen: isFrozen, forceGraphNodePositions: savedPositions } =
+      structureState.getState();
+    const positionMap = new Map(savedPositions.map((position) => [position.id, position]));
+    // Ensure the saved layout belongs to the current set of nodes
+    const canRestore =
+      isFrozen &&
+      positionMap.size === correlationData.length &&
+      correlationData.every((d) => positionMap.has(d.respondent));
+    if (isFrozen && !canRestore) {
+      structureState.getState().unfreezeForceGraph();
+    }
+    const nodes = correlationData.map((d) => {
+      const saved = canRestore ? positionMap.get(d.respondent) : null;
+      return {
+        id: d.respondent,
+        pc: d.pc,
+        flag: d.flag,
+        pca: d.pc?.[currentFactorIndexRef.current] ?? 1,
+        allPcData: d.pc,
+        allFlagData: d.flag,
 
-    const nodes = correlationData.map((d) => ({
-      id: d.respondent,
-      pc: d.pc,
-      flag: d.flag,
-      pca: d.pc && d.pc[0] ? d.pc[0] : 1,
-      allPcData: d.pc,
-      allFlagData: d.flag,
-    }));
+        ...(saved
+          ? {
+              x: saved.x,
+              y: saved.y,
+              fx: saved.x,
+              fy: saved.y,
+              vx: 0,
+              vy: 0,
+            }
+          : {}),
+      };
+    });
+    nodesRef.current = nodes;
 
     const links = [];
     correlationData.forEach((row) => {
@@ -753,19 +820,33 @@ const ForceGraph = ({
       .attr('fill', 'transparent')
       .style('cursor', 'grab');
 
-    const g = zoomContainer.append('g').attr('transform', `translate(0, 150)`);
+    const g = zoomContainer.append('g').attr('transform', 'translate(0, 150)');
 
     const zoom = d3
       .zoom()
       .scaleExtent([0.1, 10])
       .filter(function (event) {
-        return event.type !== 'mousedown' || event.target.tagName !== 'circle';
+        return event.type !== 'mousedown' || !event.target.closest('.node-shape');
       })
       .on('zoom', (event) => {
-        g.attr('transform', `translate(0, 50) ${event.transform}`);
+        const { x, y, k } = event.transform;
+
+        g.attr('transform', `translate(0, 150) ${event.transform}`);
+
+        structureState.getState().updateForceGraphZoom({ x, y, k });
       });
 
     zoomContainer.call(zoom);
+
+    // Restore the previous zoom and pan
+    const savedZoom = structureState.getState().forceGraphZoom;
+
+    if (savedZoom) {
+      zoomContainer.call(
+        zoom.transform,
+        d3.zoomIdentity.translate(savedZoom.x, savedZoom.y).scale(savedZoom.k)
+      );
+    }
 
     zoomContainer
       .on('mousedown.cursor', function (event) {
@@ -798,6 +879,12 @@ const ForceGraph = ({
       .force('center', d3.forceCenter(width / 2, (height - 250) / 2))
       .force('collision', d3.forceCollide().radius(30));
 
+    // freeze the simulation if we have saved positions to restore
+    simulationRef.current = simulation;
+    if (canRestore) {
+      simulation.stop();
+    }
+
     const tooltip = d3.select(tooltipRef.current);
 
     const link = g
@@ -820,7 +907,17 @@ const ForceGraph = ({
       .data(nodes)
       .enter()
       .append('g')
-      .call(d3.drag().on('start', dragstarted).on('drag', dragged).on('end', dragended));
+      .call(
+        d3
+          .drag()
+          .filter((event) => {
+            return !structureState.getState().forceGraphFrozen && !event.ctrlKey && !event.button;
+          })
+          .on('start', dragstarted)
+          .on('drag', dragged)
+          .on('end', dragended)
+      );
+    // .call(d3.drag().on('start', dragstarted).on('drag', dragged).on('end', dragended));
 
     if (isGrayscale) {
       node
@@ -835,7 +932,7 @@ const ForceGraph = ({
         .attr('stroke-width', 2)
         .style('stroke-dasharray', (d) => {
           if (!showAutoFlags) return 'none';
-          return d.allFlagData && d.allFlagData[0] ? '5, 5' : 'none';
+          return d.allFlagData && d.allFlagData[currentFactorIndexRef.current] ? '5, 5' : 'none';
         })
         .style('cursor', 'pointer')
         .attr('class', 'node-shape');
@@ -846,12 +943,12 @@ const ForceGraph = ({
         .attr('fill', (d) => colorScale(d.pca || 1))
         .attr('stroke', (d) => {
           if (!showAutoFlags) return '#fff';
-          return d.allFlagData && d.allFlagData[0] ? '#000' : '#fff';
+          return d.allFlagData && d.allFlagData[currentFactorIndexRef.current] ? '#000' : '#fff';
         })
         .attr('stroke-width', 2)
         .style('stroke-dasharray', (d) => {
           if (!showAutoFlags) return 'none';
-          return d.allFlagData && d.allFlagData[0] ? '5, 5' : 'none';
+          return d.allFlagData && d.allFlagData[currentFactorIndexRef.current] ? '5, 5' : 'none';
         })
         .style('cursor', 'pointer')
         .attr('class', 'node-shape');
@@ -914,14 +1011,18 @@ const ForceGraph = ({
         tooltip.style('opacity', 0);
       });
 
-    simulation.on('tick', () => {
+    // manually update positions on each tick, so we can also call it once immediately to render the initial state
+    const updatePositions = () => {
       link
         .attr('x1', (d) => d.source.x)
         .attr('y1', (d) => d.source.y)
         .attr('x2', (d) => d.target.x)
         .attr('y2', (d) => d.target.y);
       node.attr('transform', (d) => `translate(${d.x},${d.y})`);
-    });
+    };
+    simulation.on('tick', updatePositions);
+    // Render immediately, even if the simulation is stopped
+    updatePositions();
 
     function dragstarted(event, d) {
       event.sourceEvent.stopPropagation();
@@ -947,11 +1048,26 @@ const ForceGraph = ({
       zoomContainer.transition().duration(750).call(zoom.transform, d3.zoomIdentity);
     };
     svg.node().resetZoom = resetZoomFn;
+    // Restore the current PCA scenario after rebuilding the graph
+    handleSelectionChange(null, currentFactorIndexRef.current);
 
     return () => {
       simulation.stop();
+      simulationRef.current = null;
+      nodesRef.current = [];
     };
-  }, [correlationData, width, height, title, subtitle, minCorrelation, isGrayscale, forceStrength]);
+  }, [
+    correlationData,
+    width,
+    height,
+    title,
+    subtitle,
+    minCorrelation,
+    isGrayscale,
+    forceStrength,
+    forceGraphFrozen,
+    showAutoFlags,
+  ]);
 
   const resetZoom = () => {
     if (svgRef.current && svgRef.current.resetZoom) {
@@ -998,18 +1114,23 @@ const ForceGraph = ({
   }, [showAutoFlags, width]);
 
   const handleSelectionChange = (id, value) => {
+    const factorIndex = Number(value);
+
+    currentFactorIndexRef.current = factorIndex;
+    setCurrentFactorIndex(factorIndex);
+
     if (!svgRef.current || !colorScaleRef.current) return;
-    setCurrentFactorIndex(value);
+
+    value = factorIndex;
 
     const shapeSelector = isGrayscale ? 'path.node-shape' : 'circle.node-shape';
     const shapes = d3.select(svgRef.current).select('.zoom-container').selectAll(shapeSelector);
 
     const activeFactorsSet = new Set();
     shapes.each(function (d) {
-      if (d && d.allPcData && d.allPcData[value]) {
-        d.pca = d.allPcData[value];
-      }
-      if (d && d.pca) activeFactorsSet.add(d.pca);
+      if (!d) return;
+      d.pca = d.allPcData?.[value] ?? 1;
+      activeFactorsSet.add(d.pca);
     });
     renderLegendFactors(Array.from(activeFactorsSet).sort((a, b) => a - b));
 
@@ -1114,6 +1235,26 @@ const ForceGraph = ({
                   <span className="text-sm w-6 mb-2">{100 + forceStrength}</span>
                 </div>
               </div>
+              {/* FREEZE LAYOUT */}
+              <button
+                type="button"
+                onClick={toggleFreezeLayout}
+                aria-pressed={forceGraphFrozen}
+                className={`px-4 py-2 h-8 w-47 rounded-md transition-colors flex items-center justify-center gap-2 text-black hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] ${forceGraphFrozen ? 'bg-primary-button' : 'bg-grey-button'}`}
+                title={
+                  forceGraphFrozen
+                    ? t('Resume the force simulation')
+                    : t('Lock the current node positions')
+                }
+              >
+                {forceGraphFrozen ? (
+                  <Lock className="w-5 h-5 shrink-0" />
+                ) : (
+                  <LockOpen className="w-5 h-5 shrink-0" />
+                )}
+
+                {forceGraphFrozen ? t('Unfreeze Layout') : t('Freeze Layout')}
+              </button>
             </div>
             {/* end autoflag toggle and strength slider */}
             {/* reset and grayscale buttons div */}
