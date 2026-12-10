@@ -1,7 +1,6 @@
 import uniq from 'lodash/uniq';
 import cloneDeep from 'lodash/cloneDeep';
 import evenRound from '../../../Utils/evenRound';
-import calcState from '../../GlobalState/calcState';
 
 const findLargestFactorWeights = function (significantLoadingsArray) {
   // remove unique sorts (value 99) from array
@@ -43,7 +42,7 @@ const findLargestFactorWeights = function (significantLoadingsArray) {
   });
 
   // array
-  calcState.setState({ sigFactorNumbersArray: sigFactorNumbersArray });
+  // calcState.setState({ sigFactorNumbersArray: sigFactorNumbersArray });
 
   return [significantLoadingsArray, sigFactorNumbersArray, maxFactorValuesArray];
 };

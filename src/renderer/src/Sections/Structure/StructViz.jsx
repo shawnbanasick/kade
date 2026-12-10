@@ -29,6 +29,10 @@ import exportToDrawio from './exportToDrawio';
 import LevelLabelNode from './LevelLabelNode';
 import { applyBassAckwardsLayout } from './applyBassAckwardsLayout';
 
+import FlaggedParticipantsPanel from './FlaggedParticipantsPanel';
+import { flaggedToCsv } from './flaggedParticipants';
+import { saveCsv } from './saveCsv';
+
 const nodeTypes = { levelLabel: LevelLabelNode };
 
 const edgeTypes = { straightWithLabel: StraightEdgeWithLabel };
@@ -205,7 +209,26 @@ function FlowInner() {
 
   const addHierarchySavedImage = outputState((state) => state.addHierarchySavedImage);
 
+  const flaggedByFactor = structureState((state) => state.flaggedByFactor);
+  const [selected, setSelected] = useState(null); // { level, factor }
+
+  // replace with your real participant names if the app has them
+  const getName = (sortIndex) => `Sort ${sortIndex + 1}`;
+
   console.log('edges in FlowInner:', JSON.stringify(edges));
+
+  const handleNodeClick = useCallback((event, node) => {
+    const match = /^(\d+)-(\d+)$/.exec(node.id);
+    if (match) setSelected({ level: Number(match[1]), factor: Number(match[2]) });
+  }, []);
+
+  const handleDownloadCsv = async () => {
+    if (!flaggedByFactor) return;
+    await saveCsv(
+      flaggedToCsv(flaggedByFactor, getName),
+      `${getBaseName()}_${getDateTime()}_flagged_participants.csv`
+    );
+  };
 
   const getImageOptions = () => {
     const container = flowRef.current;
@@ -498,6 +521,14 @@ function FlowInner() {
             />
           )}
         </div>
+        <div className="absolute top-35 right-4 z-10">
+          <FlaggedParticipantsPanel
+            selected={selected}
+            flaggedByFactor={flaggedByFactor}
+            getName={getName}
+            onClose={() => setSelected(null)}
+          />
+        </div>
         <ReactFlow
           id="SvgNode"
           nodes={[...nodes, ...labelNodes]}
@@ -507,6 +538,8 @@ function FlowInner() {
           onEdgesChange={onEdgesChange}
           onEdgesDelete={onEdgesDelete}
           deleteKeyCode={['Backspace', 'Delete']}
+          onNodeClick={handleNodeClick}
+          onPaneClick={() => setSelected(null)}
           elementsSelectable={true}
           edgesFocusable={true}
           edgesUpdatable={true}
@@ -584,6 +617,29 @@ function FlowInner() {
                   <path d="M14.5 17.5h7" />
                 </svg>
                 {t('Save to KADE Zip')}
+              </button>
+              <button
+                onClick={handleDownloadCsv}
+                className="px-4 py-2 bg-grey-button text-black rounded-md hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] transition-colors flex items-center gap-2"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M11 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10l4 4v3" />
+                  <path d="M7 3v4h7V3" />
+                  <path d="M7 20v-6h4" />
+                  <path d="M18 14v7" />
+                  <path d="M14.5 17.5h7" />
+                </svg>
+                {t('Download Data CSV')}
               </button>
             </div>
           </Panel>

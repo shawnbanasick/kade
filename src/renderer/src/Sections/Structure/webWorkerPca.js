@@ -2,6 +2,7 @@ import registerPromiseWorker from 'promise-worker/register';
 import getSvd from '../Factors/PcaLogic/svd';
 import { calcAlignedScoreEdges } from './bassAckwardsEdges';
 import { calcLayoutAnchors, calcLayoutOrder } from './bassAckwardsLayout';
+import { buildFlaggedByFactor } from './flaggedParticipants';
 import sortEigenValues from '../Factors/PcaLogic/sortEigenValues';
 import calcEigenVectors from '../Factors/PcaLogic/calcEigenVectors';
 import calcEigenCumulPercentArray from '../Factors/PcaLogic/calcEigenCumulPercentArray';
@@ -19,10 +20,10 @@ import getPercentVarianceArray from './getPercentVarianceArray';
 
 const MAX_FACTORS = 8;
 
-// true: rotate with the same algorithm and start as R's stats::varimax, so the diagram matches
-// R's ackwards. false: the Fortran-style pairwise rotation used by the main varimax analysis
-// (it can reach a different local optimum at some levels).
-const USE_R_VARIMAX = true;
+// false (default): the Fortran-style pairwise rotation used by the main varimax analysis, so the
+// diagram and the autoflagging agree with it. true: rotate like R's stats::varimax instead, for
+// checking against R's ackwards (it can reach a different local optimum at some levels).
+const USE_R_VARIMAX = false;
 
 /**
  * For each level, finds (per sort) the 1-indexed factor with the highest
@@ -179,6 +180,9 @@ registerPromiseWorker(function (array) {
   });
   // END AUTOFLAG
 
+  // which participants are flagged on which factor at each level (for the diagram's click panel / CSV)
+  const flaggedByFactor = buildFlaggedByFactor(autoflagDataArray, autoflagResultsArray);
+
   // one entry per sort: [false (level 1 / FUPC), ...flagged-on-this-level for each level]
   const flagsBySort = autoflagResultsArray.length
     ? transposeMatrix(
@@ -205,5 +209,6 @@ registerPromiseWorker(function (array) {
     explainedVarianceArrays,
     layoutOrder,
     layoutAnchors,
+    flaggedByFactor,
   ];
 });

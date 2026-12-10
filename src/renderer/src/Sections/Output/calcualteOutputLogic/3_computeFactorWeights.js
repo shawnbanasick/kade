@@ -1,5 +1,5 @@
 import evenRound from '../../../Utils/evenRound';
-import calcState from '../../GlobalState/calcState';
+// import calcState from '../../GlobalState/calcState';
 
 const computeFactorWeights = (significantLoadingsArray) => {
   // source code line 4440
@@ -21,7 +21,7 @@ const computeFactorWeights = (significantLoadingsArray) => {
     }
     significantLoadingsArray[i].push(w);
   }
-  calcState.setState({ sortWeights: significantLoadingsArray });
+  // calcState.setState({ sortWeights: significantLoadingsArray });
 
   return significantLoadingsArray;
 };

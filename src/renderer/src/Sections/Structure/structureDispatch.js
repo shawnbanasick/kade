@@ -12,6 +12,7 @@ const structureDispatch = () => {
   const forcedAll = cloneDeep(correlationState.getState().forcedGraphDataAll);
   const forcedPos = cloneDeep(correlationState.getState().forcedGraphDataPos);
   const forcedNeg = cloneDeep(correlationState.getState().forcedGraphDataNeg);
+  const statements = cloneDeep(coreState.getState().statements);
 
   const totalStatements = coreState.getState().numStatements;
   const numberofPrincipalComps = determineNumberPCs();
@@ -27,7 +28,15 @@ const structureDispatch = () => {
   // receive webWorker response
   promiseWorker
     .postMessage(
-      JSON.stringify([X, numberofPrincipalComps, totalStatements, forcedAll, forcedPos, forcedNeg])
+      JSON.stringify([
+        X,
+        numberofPrincipalComps,
+        totalStatements,
+        forcedAll,
+        forcedPos,
+        forcedNeg,
+        statements,
+      ])
     )
     .then(function (response) {
       let data = [...response[0]];
@@ -64,6 +73,7 @@ const structureDispatch = () => {
           explainedVarianceArrays: explainedVarianceArrays,
           layoutOrder: response[6],
           layoutAnchors: response[7],
+          flaggedByFactor: response[8],
         });
         correlationState.setState({
           factorIndices: factorIndices,

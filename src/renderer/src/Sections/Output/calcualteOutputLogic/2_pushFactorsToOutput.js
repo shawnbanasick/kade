@@ -18,9 +18,9 @@ import calcCohensD from './3_calcCohensD';
 const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
   // pulls array - ["factor 1", "factor 2", "factor 3", "factor 4", "factor 5", "factor 6", "factor 7", "factor 8"]
   let userSelectedFactors = cloneDeep(outputState.getState().userSelectedFactors);
-  // console.log(JSON.stringify(userSelectedFactors));
   const numFactorsSelectedForOutput = userSelectedFactors.length;
   const results = cloneDeep(loadingState.getState().currentLoadingsTable);
+  const statements = cloneDeep(coreState.getState().statements);
 
   // strip spaces from userSelectedFactors
   // create check array of userSelectedFactors
@@ -85,8 +85,10 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
   // check for sorts flagged for more than one factor - error display
   if (multipleFactorsFlaggedArray.length > 0) {
     const flaggedArrayText = multipleFactorsFlaggedArray.join(', ');
-    outputState.setState({ sortsFlaggedOnTwoFactors: flaggedArrayText });
-    outputState.setState({ showMultipleFactorsFlaggedWarningModal: true });
+    outputState.setState({
+      sortsFlaggedOnTwoFactors: flaggedArrayText,
+      showMultipleFactorsFlaggedWarningModal: true,
+    });
   }
 
   // check for Q sorts flagged on 2 or more factors
@@ -104,19 +106,32 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
   // show warning modal and stop calcs if factor with no flag selected
   if (problemFactorsArray.length > 0) {
     problemFactorsArray = problemFactorsArray.join(', ');
-    outputState.setState({ factorsWithoutLoading: problemFactorsArray });
-    outputState.setState({ showNoLoadingsFlaggedWarningModal: true });
+    outputState.setState({
+      factorsWithoutLoading: problemFactorsArray,
+      showNoLoadingsFlaggedWarningModal: true,
+    });
     return 'haltOutputProcessing';
   }
 
   const factorWeights = computeFactorWeights(significantLoadingsArray);
+
+  calcState.setState({ sortWeights: [...factorWeights] });
+
   const largestFactorWeights = findLargestFactorWeights(factorWeights);
+
+  calcState.setState({ sigFactorNumbersArray: [...largestFactorWeights[1]] });
+
+  const sigFactorNumbersArray = [...largestFactorWeights[1]];
   const weightedFactorScores = weightFactorScores(...largestFactorWeights);
   const weightedRawSorts = weightRawSorts(weightedFactorScores);
-  const combinedWeightedSorts = combineWeightedSorts(weightedRawSorts);
-  const calculatedZScores = calculateZScores(combinedWeightedSorts);
+  const combinedWeightedSorts = combineWeightedSorts(weightedRawSorts, [...sigFactorNumbersArray]);
 
-  // console.log('zScores', JSON.stringify(calculatedZScores));
+  calcState.setState({ sigSortsArray: combinedWeightedSorts[1] });
+
+  // parameters: statements, sigFactorNumbersArray, combinedWeightedSorts
+  const calculatedZScores = calculateZScores(combinedWeightedSorts[0], statements, [
+    ...sigFactorNumbersArray,
+  ]);
 
   const toZScoreMatrix = (data) => {
     // data is the outer array of 3 factor arrays
@@ -128,10 +143,7 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
     );
   };
   let newData = JSON.parse(JSON.stringify(calculatedZScores));
-  // console.log('newData', JSON.stringify(newData));
   const zScoreMatrix = toZScoreMatrix(newData);
-  // console.log(JSON.stringify(toZScoreMatrix(newData)));
-  // console.log(JSON.stringify(calcCohensD(toZScoreMatrix(newData), 3, 0.3)));
 
   outputState.setState({
     cohens10: calcCohensD([...zScoreMatrix], numFactorsSelectedForOutput, 0.1),
@@ -186,7 +198,6 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
   }
   const correlationTableArrayFormatted2 = correlationTableArray;
 
-  // const userSelectedFactors = state.getState("userSelectedFactors");
   const sortWeights = cloneDeep(calcState.getState().sortWeights);
 
   // to hold data in STATE until later insertion into output results - to match PQMethod order
@@ -238,9 +249,11 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
     temp1.header = true;
     sheetNamesHolder3.push(temp1);
   }
-  calcState.setState({ sheetNamesHolder1: sheetNamesHolder1 });
-  calcState.setState({ sheetNamesHolder2: sheetNamesHolder2 });
-  calcState.setState({ sheetNamesHolder3: sheetNamesHolder3 });
+  calcState.setState({
+    sheetNamesHolder1: sheetNamesHolder1,
+    sheetNamesHolder2: sheetNamesHolder2,
+    sheetNamesHolder3: sheetNamesHolder3,
+  });
 
   // console.log('sigSortsArray: ', JSON.stringify(sigSortsArray));
   // pull raw sorts for factor tables
@@ -256,16 +269,15 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
     rawSorts.push(tempArray);
   }
 
-  // console.log('rawSorts', JSON.stringify(rawSorts));
-
   // for each factor check get a sigSort (if another remains)
   // get the raw sort for that specific sigSort
   // write that sigSorts raw sort data into testObj
   const compositeFactorMasterArray = [];
   const matchCount = [];
-  //  FOR EACH FACTOR LOOP
+
+  //**  FOR EACH FACTOR LOOP
   for (let j = 0; j < analysisOutput.length; j += 1) {
-    // FACTOR WEIGHTS TABLES STARTS FROM HERE
+    // ** FACTOR WEIGHTS TABLES STARTS FROM HERE
     const factorWeightFactorArray = [[i18n.t('Nm'), i18n.t('Q sort'), i18n.t('Weight')]];
     const factorWeightName = userSelectedFactors[j];
     for (let w = 0; w < sortWeights.length; w += 1) {
@@ -276,11 +288,9 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
         factorWeightFactorArray.push(factorWeightTempArray);
       }
     }
-    // output.push(factorWeightFactorArray);
     factorWeightFactorArrayHolder.push(factorWeightFactorArray);
 
-    // FACTOR SCORE MINI CORRELATION TABLES STARTS FROM HERE
-
+    // ** FACTOR SCORE MINI CORRELATION TABLES STARTS FROM HERE
     // loop through sigSortsArray to get this factor's sig Sorts
     const miniSortsID = userSelectedFactors[j];
     const miniCorrelationFactorsArray = [];
@@ -289,7 +299,6 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
         miniCorrelationFactorsArray.push(sigSortsArray[t].SigSorts);
       }
     }
-
     // pull correlations from table
     const miniCorrelationArray = [];
     const miniCorrelationHeaderArray = [i18n.t('Q sort')];
@@ -319,16 +328,13 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
     }
     miniCorrelationArray.unshift(miniCorrelationHeaderArray);
 
-    // output.push(miniCorrelationArray);
     miniCorrelationArrayHolder.push(miniCorrelationArray);
 
-    // SYNTHETIC FACTOR OUTPUT STARTS FROM HERE
+    // ** SYNTHETIC FACTOR OUTPUT STARTS FROM HERE
     // convert arrays to object
     const synFactorArray = [];
     const matchCountArray = [];
     const compositeFactorArray = [];
-
-    // console.log(JSON.stringify(analysisOutput[0]));
 
     // simul calc two md arrays - one for tables, one for match counts
     for (let m = 0, mLen = analysisOutput[0].length; m < mLen; m += 1) {
@@ -355,9 +361,6 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
         analysisOutput[j][m].zScore,
         analysisOutput[j][m].sortValue
       );
-
-      // console.log(JSON.stringify(rawSorts[j]));
-      // console.log(JSON.stringify(sigSortsArray[j]));
 
       const sLen = rawSorts[j].length;
       for (let s = 0; s < sLen; s += 1) {
@@ -391,11 +394,13 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
     synFactorArray1Holder.push(synFactorArray1);
   }
 
-  calcState.setState({ factorWeightFactorArrayHolder: factorWeightFactorArrayHolder });
-  calcState.setState({ miniCorrelationArrayHolder: miniCorrelationArrayHolder });
-  calcState.setState({ synFactorArray1Holder: synFactorArray1Holder });
-  calcState.setState({ matchCount: matchCount });
-  calcState.setState({ compositeFactorMasterArray: compositeFactorMasterArray });
+  calcState.setState({
+    factorWeightFactorArrayHolder: factorWeightFactorArrayHolder,
+    miniCorrelationArrayHolder: miniCorrelationArrayHolder,
+    synFactorArray1Holder: synFactorArray1Holder,
+    matchCount: matchCount,
+    compositeFactorMasterArray: compositeFactorMasterArray,
+  });
 
   console.log('dispatch - 9 - pushFreeDistributionData complete');
 

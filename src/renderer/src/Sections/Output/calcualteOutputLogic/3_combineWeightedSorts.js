@@ -1,12 +1,10 @@
-import evenRound from '../../../Utils/evenRound';
-import average from '../../../Utils/average';
 import standardDeviation from '../../../Utils/standardDeviation';
-import calcState from '../../GlobalState/calcState';
-import cloneDeep from 'lodash/cloneDeep';
+import average from '../../../Utils/average';
+import evenRound from '../../../Utils/evenRound';
 
-const combineWeightedSorts = function (weightedSorts) {
+const combineWeightedSorts = function (weightedSorts, sigFactorNumbersArray1) {
   // returns ["factor 1", "factor 2", etc... ]
-  const sigFactorNumbersArray1 = cloneDeep(calcState.getState().sigFactorNumbersArray);
+  // const sigFactorNumbersArray1 = cloneDeep(calcState.getState().sigFactorNumbersArray);
   const sigFactorNumbersArray = sigFactorNumbersArray1.sort();
   let tempArray2, summedWeightedSorts;
 
@@ -60,8 +58,8 @@ const combineWeightedSorts = function (weightedSorts) {
     tempArray4.push(tempArray3a);
     summedWeightedSorts.push(tempArray4);
   }
-  calcState.setState({ sigSortsArray: sigSortsArray });
-  return summedWeightedSorts;
+  // calcState.setState({ sigSortsArray: sigSortsArray });
+  return [summedWeightedSorts, sigSortsArray];
 };
 
 export default combineWeightedSorts;
