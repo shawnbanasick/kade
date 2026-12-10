@@ -72,7 +72,7 @@ const sortFactorsByVariance = (rotated) => {
 registerPromiseWorker(function (array) {
   // array contents are stringified
   // [X, numberofPrincipalComps, totalStatements, forcedAll, forcedPos, forcedNeg]
-  const [X, numberofPrincipalComps, totalStatements, forcedAll, forcedPos, forcedNeg] =
+  const [X, numberofPrincipalComps, totalStatements, forcedAll, forcedPos, forcedNeg, statements] =
     JSON.parse(array);
 
   const rotationResultsArray = [];
