@@ -19,7 +19,23 @@ const structureState = create(
     showAutoFlags: false,
     selectedPcaScenario: 'one',
     hasParallelAnalysisFinished: false,
+    forceGraphFrozen: false,
+    forceGraphNodePositions: [],
+    forceGraphZoom: { x: 0, y: 0, k: 1 },
+    statementListsById: {},
 
+    updateStatementListsById: (inputValue) => set({ statementListsById: inputValue }),
+    updateForceGraphZoom: (value) => set({ forceGraphZoom: value }),
+    freezeForceGraph: (positions) =>
+      set({
+        forceGraphFrozen: true,
+        forceGraphNodePositions: positions,
+      }),
+    unfreezeForceGraph: () =>
+      set({
+        forceGraphFrozen: false,
+        forceGraphNodePositions: [],
+      }),
     updateHasParallelAnalysisFinished: (inputValue) =>
       set({ hasParallelAnalysisFinished: inputValue }),
     updateSelectedPcaScenario: (inputValue) => set({ selectedPcaScenario: inputValue }),

@@ -2,7 +2,11 @@ import registerPromiseWorker from 'promise-worker/register';
 import getSvd from '../Factors/PcaLogic/svd';
 import { calcAlignedScoreEdges } from './bassAckwardsEdges';
 import { calcLayoutAnchors, calcLayoutOrder } from './bassAckwardsLayout';
-import { buildFlaggedByFactor } from './flaggedParticipants';
+import {
+  buildFlaggedByFactor,
+  buildSortAssignments,
+  flagSingleFactor,
+} from './flaggedParticipants';
 import sortEigenValues from '../Factors/PcaLogic/sortEigenValues';
 import calcEigenVectors from '../Factors/PcaLogic/calcEigenVectors';
 import calcEigenCumulPercentArray from '../Factors/PcaLogic/calcEigenCumulPercentArray';
@@ -17,6 +21,7 @@ import evenRound from '../../Utils/evenRound';
 import calcCommunalities from '../Correlations/ForceDirectedGraph/calcCommunalities';
 import forceCalcSigCriterionValues from '../Correlations/ForceDirectedGraph/forceCalcSigCriteriaValues';
 import getPercentVarianceArray from './getPercentVarianceArray';
+import { calcLevelFactorArrays } from './factorArrays';
 
 const MAX_FACTORS = 8;
 
@@ -72,8 +77,17 @@ const sortFactorsByVariance = (rotated) => {
 registerPromiseWorker(function (array) {
   // array contents are stringified
   // [X, numberofPrincipalComps, totalStatements, forcedAll, forcedPos, forcedNeg]
-  const [X, numberofPrincipalComps, totalStatements, forcedAll, forcedPos, forcedNeg, statements] =
-    JSON.parse(array);
+  // participantIds (optional 7th element): one id string per Q-sort, in the same order as X
+  const [
+    X,
+    numberofPrincipalComps,
+    totalStatements,
+    forcedAll,
+    forcedPos,
+    forcedNeg,
+    participantIds,
+    rawSorts,
+  ] = JSON.parse(array);
 
   const rotationResultsArray = [];
   const autoflagDataArray = [];
@@ -142,6 +156,7 @@ registerPromiseWorker(function (array) {
   rotationResultsArray.unshift([...unrotatedComponents[0]]);
 
   const factorIndices = findHighestLoadingPcaFactorIndex(rotationResultsArray);
+  // console.log('factorIndices', JSON.stringify(factorIndices));
 
   // create the edge source array
   // level 1 is a single flat factor, so wrap it to match the other levels (factors x sorts)
@@ -173,22 +188,53 @@ registerPromiseWorker(function (array) {
   // BEGIN AUTOFLAG
   const significanceLevel = evenRound(1.96 * (1 / Math.sqrt(totalStatements)), 5);
 
+  // Level 1 is the first unrotated principal component, as a sorts x 1 matrix, so it goes
+  // through exactly the same autoflag functions as the rotated levels.
+  const firstComponentLoadings = unrotatedComponents[0].map((loading) => [loading]);
+  const flagInputs = [firstComponentLoadings, ...autoflagDataArray];
+
+  // console.log('flagInputs', JSON.stringify(flagInputs));
+
   // for each level: a true/false row per sort for each factor
-  const autoflagResultsArray = autoflagDataArray.map((levelData) => {
-    const communalityResults = calcCommunalities(levelData);
-    return forceCalcSigCriterionValues('flag', communalityResults[2], significanceLevel);
+  const autoflagResultsArray = flagInputs.map((levelData, levelIdx) => {
+    try {
+      const communalityResults = calcCommunalities(levelData);
+      return forceCalcSigCriterionValues('flag', communalityResults[2], significanceLevel);
+    } catch (error) {
+      // only level 1 has a single column; if the regular functions cannot take that,
+      // apply the equivalent single-factor rule instead
+      if (levelIdx !== 0) throw error;
+      console.warn('Autoflag for level 1 used the direct single-factor rule:', error);
+      return flagSingleFactor(levelData, significanceLevel);
+    }
   });
   // END AUTOFLAG
 
-  // which participants are flagged on which factor at each level (for the diagram's click panel / CSV)
-  const flaggedByFactor = buildFlaggedByFactor(autoflagDataArray, autoflagResultsArray);
+  // factorArrays[levelIdx][factorIdx] -> { z, score, rank, nFlagged } | null
+  const factorArrays = rawSorts
+    ? flagInputs.map((levelLoadings, levelIdx) =>
+        calcLevelFactorArrays(
+          levelLoadings,
+          autoflagResultsArray[levelIdx],
+          rawSorts,
+          rawSorts[0]
+        ).map((fa, f) => (fa ? { ...fa, id: `${levelIdx + 1}-${f + 1}` } : null))
+      )
+    : null;
+  // console.log('factorArrays', JSON.stringify(factorArrays));
 
-  // one entry per sort: [false (level 1 / FUPC), ...flagged-on-this-level for each level]
-  const flagsBySort = autoflagResultsArray.length
-    ? transposeMatrix(
-        autoflagResultsArray.map((level) => level.map((item) => item.includes(true)))
-      ).map((row) => [false, ...row])
-    : [];
+  // which participants are flagged on which factor at each level (for the diagram's click panel / CSV)
+  const flaggedByFactor = buildFlaggedByFactor(flagInputs, autoflagResultsArray);
+
+  // per factor solution: [factor, participant id, loading] for every Q-sort (99 = not flagged)
+  const getParticipantId = (sortIndex) =>
+    participantIds?.[sortIndex] ?? `P${String(sortIndex + 1).padStart(2, '0')}`;
+  const sortAssignments = buildSortAssignments(flagInputs, autoflagResultsArray, getParticipantId);
+
+  // one entry per sort: flagged-on-any-factor for level 1, then for each further level
+  const flagsBySort = transposeMatrix(
+    autoflagResultsArray.map((level) => level.map((item) => item.includes(true)))
+  );
 
   const factorIndicator = transposeMatrix([...factorIndices]);
 
@@ -210,5 +256,7 @@ registerPromiseWorker(function (array) {
     layoutOrder,
     layoutAnchors,
     flaggedByFactor,
+    sortAssignments,
+    factorArrays, // null if rawSorts was not provided
   ];
 });

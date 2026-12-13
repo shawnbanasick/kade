@@ -1219,9 +1219,9 @@ const ForceGraph = ({
             <PcaScenarios onSelectionChange={handleSelectionChange} isGrayscale={isGrayscale} />
             <div className="flex flex-col items-left">
               {/* Autoflag toggle */}
-              <div className="flex flex-col items-center">
-                <label className="text-sm font-medium mr-3">{t('Attraction Strength')}</label>
-                <div className="flex flex-row items-center gap-3">
+              <div className="flex flex-col items-center ">
+                <label className="text-sm font-sm mb-1 mr-3">{t('Attraction Strength')}</label>
+                <div className="flex h-3.5 mb-0.5 flex-row items-center gap-3">
                   <input
                     type="range"
                     min={-50}
@@ -1229,10 +1229,10 @@ const ForceGraph = ({
                     step={1}
                     value={forceStrength}
                     onChange={(e) => setForceStrength(Number(e.target.value))}
-                    className="w-32 h-5 mb-2"
+                    className="w-32 h-4 mb-2"
                     style={{ accentColor: '#a5d6a7' }}
                   />
-                  <span className="text-sm w-6 mb-2">{100 + forceStrength}</span>
+                  <div className="text-sm w-6 mb-2">{100 + forceStrength}</div>
                 </div>
               </div>
               {/* FREEZE LAYOUT */}

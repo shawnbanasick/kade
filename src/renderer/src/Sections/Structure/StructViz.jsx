@@ -208,6 +208,7 @@ function FlowInner() {
   const layoutAnchors = structureState((state) => state.layoutAnchors);
 
   const addHierarchySavedImage = outputState((state) => state.addHierarchySavedImage);
+  const statementListsById = structureState((state) => state.statementListsById);
 
   const flaggedByFactor = structureState((state) => state.flaggedByFactor);
   const [selected, setSelected] = useState(null); // { level, factor }
@@ -215,7 +216,7 @@ function FlowInner() {
   // replace with your real participant names if the app has them
   const getName = (sortIndex) => `Sort ${sortIndex + 1}`;
 
-  console.log('edges in FlowInner:', JSON.stringify(edges));
+  // console.log('edges in FlowInner:', JSON.stringify(edges));
 
   const handleNodeClick = useCallback((event, node) => {
     const match = /^(\d+)-(\d+)$/.exec(node.id);
@@ -521,12 +522,13 @@ function FlowInner() {
             />
           )}
         </div>
-        <div className="absolute top-35 right-4 z-10">
+        <div className="absolute top-35 left-210 z-10">
           <FlaggedParticipantsPanel
             selected={selected}
             flaggedByFactor={flaggedByFactor}
             getName={getName}
             onClose={() => setSelected(null)}
+            statementListsById={statementListsById}
           />
         </div>
         <ReactFlow

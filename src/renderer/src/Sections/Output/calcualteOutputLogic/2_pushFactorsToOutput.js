@@ -113,26 +113,31 @@ const pushFactorsToOutputArray = (outputData, sheetNamesXlsx, colSizes) => {
     return 'haltOutputProcessing';
   }
 
+  // ** CALCULATE FACTOR WEIGHTS AND Z-SCORES FOR EACH FACTOR **
+
+  console.log('significantLoadingsArray: ', JSON.stringify(significantLoadingsArray));
+
   const factorWeights = computeFactorWeights(significantLoadingsArray);
-
   calcState.setState({ sortWeights: [...factorWeights] });
-
   const largestFactorWeights = findLargestFactorWeights(factorWeights);
-
   calcState.setState({ sigFactorNumbersArray: [...largestFactorWeights[1]] });
-
   const sigFactorNumbersArray = [...largestFactorWeights[1]];
   const weightedFactorScores = weightFactorScores(...largestFactorWeights);
   const weightedRawSorts = weightRawSorts(weightedFactorScores);
   const combinedWeightedSorts = combineWeightedSorts(weightedRawSorts, [...sigFactorNumbersArray]);
-
   calcState.setState({ sigSortsArray: combinedWeightedSorts[1] });
-
   // parameters: statements, sigFactorNumbersArray, combinedWeightedSorts
   const calculatedZScores = calculateZScores(combinedWeightedSorts[0], statements, [
     ...sigFactorNumbersArray,
   ]);
 
+  // console.log('calculatedZScores: ', JSON.stringify(calculatedZScores));
+
+  /**
+   * Converts the calculated Z-scores into a matrix format.
+   * @param {Array} data - The array of Z-scores.
+   * @returns {Array} - The Z-score matrix.
+   */
   const toZScoreMatrix = (data) => {
     // data is the outer array of 3 factor arrays
     const numStatements = data[0].length;
