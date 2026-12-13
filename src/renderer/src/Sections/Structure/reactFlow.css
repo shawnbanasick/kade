@@ -5,6 +5,20 @@
   background-color: lightgray;
   opacity: 0.05;
 }
+/* Pointer cursor over the nodes (factor boxes) */
+.react-flow__node {
+  cursor: pointer !important;
+}
+
+/* Pointer cursor over the edges */
+.react-flow__edge {
+  cursor: pointer;
+}
+
+/* ...but keep the row labels (not clickable) as a normal cursor */
+.react-flow__node-levelLabel {
+  cursor: default !important;
+}
 
 .download-image.react-flow {
   background: lightgray;

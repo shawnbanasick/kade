@@ -10,6 +10,7 @@ const UserNumberInput = ({
   debounceMs = 500,
   className = '',
   onChange,
+  disabled = false,
 }) => {
   const [localValue, setLocalValue] = useState(value);
   const isMounted = useRef(false);
@@ -42,10 +43,10 @@ const UserNumberInput = ({
   };
 
   return (
-    <div className={`form-control flex flex-col p-0 pt-0 mr-2 ${className}`}>
+    <div className={`form-control flex flex-col p-0 pt-0 ${className}`}>
       {label && (
-        <label className="label mb-1 mt-1">
-          <span className="label-text font-medium">{label}:</span>
+        <label className="label mb-0.5 mt-1">
+          <span className="label-text font-medium">{label}</span>
         </label>
       )}
       <input
@@ -56,7 +57,8 @@ const UserNumberInput = ({
         min={min}
         max={max}
         step={step}
-        className="input input-bordered h-[42px] ml-4"
+        disabled={disabled}
+        className={`input input-bordered h-[42px] ${disabled ? 'bg-gray-200 cursor-not-allowed' : ''}`}
       />
     </div>
   );

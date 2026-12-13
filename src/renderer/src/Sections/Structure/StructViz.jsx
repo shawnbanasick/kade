@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ToastContainer, toast, Zoom } from 'react-toastify';
 import * as htmlToImage from 'html-to-image';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +10,9 @@ import ReactFlow, {
   ReactFlowProvider,
   Panel,
   useReactFlow,
+  useStoreApi,
 } from 'reactflow';
+import { Eye, EyeOff } from 'lucide-react';
 import 'reactflow/dist/style.css';
 
 import structureState from '../GlobalState/structureState';
@@ -29,6 +31,7 @@ import exportToDrawio from './exportToDrawio';
 import LevelLabelNode from './LevelLabelNode';
 import { applyBassAckwardsLayout } from './applyBassAckwardsLayout';
 
+import InfluencersPanel, { computeInfluencers } from './InfluencersPanel';
 import FlaggedParticipantsPanel from './FlaggedParticipantsPanel';
 import { flaggedToCsv } from './flaggedParticipants';
 import { saveCsv } from './saveCsv';
@@ -186,12 +189,49 @@ const computeVarianceWidths = (explainedVarianceArrays, scaleFactor = 3) => {
   return widthObj;
 };
 
+const btnClass =
+  'px-4 py-2 h-8 bg-grey-button text-black rounded-md hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] transition-colors flex items-center gap-2';
+
+const DownloadIcon = () => (
+  <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+    />
+  </svg>
+);
+
+const SaveIcon = () => (
+  <svg
+    className="w-5 h-5 shrink-0"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <path d="M11 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10l4 4v3" />
+    <path d="M7 3v4h7V3" />
+    <path d="M7 20v-6h4" />
+    <path d="M18 14v7" />
+    <path d="M14.5 17.5h7" />
+  </svg>
+);
+
 // ─── Inner component — has access to useReactFlow ────────────────────────────
 function FlowInner() {
   const flowRef = useRef(null);
   const [nodeSizeMode, setNodeSizeMode] = useState('constant'); // 'constant' or 'variance'
   const [varianceScaleFactor, setVarianceScaleFactor] = useState(5); // default scaling
+  const [showEdgeLabels, setShowEdgeLabels] = useState(true);
+
   const { t } = useTranslation();
+
+  // Always holds the latest nodes, so fitLeft can stay stable
+  const allNodesRef = useRef([]);
 
   const edges = structureState((state) => state.initialEdges);
   const updateEdges = structureState((state) => state.updateInitialEdges);
@@ -216,7 +256,10 @@ function FlowInner() {
   // replace with your real participant names if the app has them
   const getName = (sortIndex) => `Sort ${sortIndex + 1}`;
 
-  // console.log('edges in FlowInner:', JSON.stringify(edges));
+  const displayEdges = useMemo(
+    () => (showEdgeLabels ? edges : edges.map((e) => ({ ...e, label: undefined }))),
+    [edges, showEdgeLabels]
+  );
 
   const handleNodeClick = useCallback((event, node) => {
     const match = /^(\d+)-(\d+)$/.exec(node.id);
@@ -251,16 +294,28 @@ function FlowInner() {
   };
   const getBaseName = () => `KADE_${projectName}_${t('Hierarchical_Factor_Graph')}`;
 
-  const onInit = useCallback((instance) => {
-    instance.fitView({ padding: 0.2 });
-    // Shift the fitted view to the right by a fixed pixel amount
-    requestAnimationFrame(() => {
-      const viewport = instance.getViewport();
-      const container = flowRef.current;
-      const shiftAmount = container ? container.clientWidth * 0.3 : 175;
-      instance.setViewport({ ...viewport, x: viewport.x + shiftAmount, zoom: 0.8 });
-    });
-  }, []);
+  // set loccation of graph in the view area
+  const LEFT_MARGIN = 40; // px from the canvas's left edge
+  const VERTICAL_PADDING = 40;
+  const MAX_ZOOM = 1.5;
+
+  const { setViewport } = useReactFlow();
+  const store = useStoreApi();
+
+  // useEffect(() => {
+  //   const el = flowRef.current;
+  //   if (!el) return;
+  //   let timer;
+  //   const observer = new ResizeObserver(() => {
+  //     clearTimeout(timer);
+  //     timer = setTimeout(() => fitView({ padding: 0.2, duration: 200 }), 150);
+  //   });
+  //   observer.observe(el);
+  //   return () => {
+  //     clearTimeout(timer);
+  //     observer.disconnect();
+  //   };
+  // }, [fitView]);
 
   const notify = async () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -303,6 +358,8 @@ function FlowInner() {
       }),
     [baseNodes, layoutOrder, layoutAnchors, widthObj, horizontalSpacing]
   );
+
+  allNodesRef.current = [...nodes, ...labelNodes];
 
   const onEdgesChange = useCallback(
     (changes) => {
@@ -412,7 +469,7 @@ function FlowInner() {
     return `<?xml version="1.0" standalone="no"?>\r\n${svg}`;
   };
 
-  const generateDrawioString = () => exportToDrawio(nodes, edges, { includeLegend: true });
+  const generateDrawioString = () => exportToDrawio(nodes, displayEdges, { includeLegend: true });
 
   const handleSaveToKadeZip = async () => {
     try {
@@ -443,6 +500,76 @@ function FlowInner() {
     }
   };
 
+  // Compute the viewport ourselves: fit the graph, align it to the left edge,
+  // and center it vertically
+  const fitLeft = useCallback(
+    (duration = 0) => {
+      const container = flowRef.current;
+      if (!container) return;
+
+      const internals = Array.from(store.getState().nodeInternals.values()).filter(
+        (n) => n.width && n.height
+      );
+      if (!internals.length) return;
+
+      const minX = Math.min(...internals.map((n) => n.positionAbsolute.x));
+      const minY = Math.min(...internals.map((n) => n.positionAbsolute.y));
+      const maxX = Math.max(...internals.map((n) => n.positionAbsolute.x + n.width));
+      const maxY = Math.max(...internals.map((n) => n.positionAbsolute.y + n.height));
+
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      const boundsW = maxX - minX;
+      const boundsH = maxY - minY;
+
+      const zoom = Math.min(
+        (w - LEFT_MARGIN * 2) / boundsW,
+        (h - VERTICAL_PADDING * 2) / boundsH,
+        MAX_ZOOM
+      );
+
+      setViewport(
+        {
+          x: LEFT_MARGIN - minX * zoom,
+          y: (h - boundsH * zoom) / 2 - minY * zoom,
+          zoom,
+        },
+        { duration }
+      );
+    },
+    [store, setViewport]
+  );
+
+  // Re-snap when the layout inputs change
+  useEffect(() => {
+    const timer = setTimeout(() => fitLeft(0), 100);
+    return () => clearTimeout(timer);
+  }, [fitLeft, nodes, nodeSizeMode, horizontalSpacing, verticalSpacing]);
+
+  // useEffect(() => {
+  //   const el = flowRef.current;
+  //   if (!el) return;
+  //   let timer;
+  //   const observer = new ResizeObserver(() => {
+  //     clearTimeout(timer);
+  //     timer = setTimeout(() => fitLeft(200), 150);
+  //   });
+  //   observer.observe(el);
+  //   return () => {
+  //     clearTimeout(timer);
+  //     observer.disconnect();
+  //   };
+  // }, [fitLeft]);
+
+  const influencers = useMemo(
+    () => computeInfluencers(flaggedByFactor, getName),
+    // getName is a plain function defined each render, so omit it from deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [flaggedByFactor]
+  );
+
+  console.log(JSON.stringify(flaggedByFactor)?.slice(0, 600));
+
   if (!showCorrelationMatrix) {
     return (
       <div className="flex flex-col w-110 border-2 border-gray-100 bg-white rounded-lg shadow-lg p-6 items-center justify-center gap-2">
@@ -455,202 +582,173 @@ function FlowInner() {
   return (
     <>
       <ToastContainer transition={Zoom} />
-      <div className="text-4xl mb-3 mt-3">{t('Hierarchical Factor Graph')}</div>
-      <div ref={flowRef} className="relative w-[95%] h-[82%] bg-white">
-        <div className="flex flex-row gap-15 items-end react-flow__panel-top mb-5">
-          <UserNumberInput
-            onChange={handleCorrelationChange}
-            value={structureCorrelationThreshold}
-            label="Corr. Cutoff"
-            placeholder="Threshold"
-            min={0}
-            max={1}
-            step={0.01}
-            debounceMs={500}
-            className="w-15"
-          />
-          <UserNumberInput
-            onChange={handleVerticalSpacingChange}
-            value={verticalSpacing}
-            label="Vert. Spacing"
-            placeholder="Vertical Spacing"
-            min={0}
-            max={500}
-            step={1}
-            debounceMs={500}
-            className="w-15"
-          />
-          <UserNumberInput
-            onChange={handleHorizontalSpacingChange}
-            value={horizontalSpacing}
-            label="Hori. Spacing"
-            placeholder="Horizontal Spacing"
-            min={0}
-            max={500}
-            step={1}
-            debounceMs={500}
-            className="w-15"
-          />
+      <div className="text-4xl mb-2 mt-3">{t('Hierarchical Factor Graph')}</div>
 
-          {/* Node Size Mode Select */}
-          <div className="form-control flex flex-col p-0 pt-0 ml-5 mr-0 mb-3.5 ">
-            <label className="label mb-2">
-              <span className="label-text font-medium">Node Size:</span>
-            </label>
-            <select
-              value={nodeSizeMode}
-              onChange={(e) => setNodeSizeMode(e.target.value)}
-              className="input input-bordered h-5.5 text-xs px-2 py-0 "
-            >
-              <option value="constant">Constant</option>
-              <option value="variance">Explained Variance</option>
-            </select>
-          </div>
+      <div className="h-[93%]">
+        {/* ── Toolbar (wraps on narrow windows) ── */}
+        <div className="flex w-full text-basis h-auto min-h-20 items-center flex-wrap">
+          <div className="flex gap-8 items-end pb-1 justify-left w-full flex-wrap">
+            <UserNumberInput
+              onChange={handleCorrelationChange}
+              value={structureCorrelationThreshold}
+              label="Cutoff"
+              placeholder="Threshold"
+              min={0}
+              max={1}
+              step={0.01}
+              debounceMs={500}
+              className="w-15"
+            />
+            <UserNumberInput
+              onChange={handleVerticalSpacingChange}
+              value={verticalSpacing}
+              label="Vertical"
+              placeholder="Vertical Spacing"
+              min={0}
+              max={500}
+              step={1}
+              debounceMs={500}
+              className="w-15"
+            />
+            <UserNumberInput
+              onChange={handleHorizontalSpacingChange}
+              value={horizontalSpacing}
+              label="Horizontal"
+              placeholder="Horizontal Spacing"
+              min={0}
+              max={500}
+              step={1}
+              debounceMs={500}
+              className="w-15"
+            />
 
-          {/* Variance Scale Factor - only show when variance mode is active */}
-          {nodeSizeMode === 'variance' && (
+            <div className="form-control flex flex-col ml-2 mb-3.5">
+              <label className="label mb-2">
+                <span className="label-text font-medium">Node Size</span>
+              </label>
+              <select
+                value={nodeSizeMode}
+                onChange={(e) => setNodeSizeMode(e.target.value)}
+                className="input input-bordered h-5.5 text-xs px-2 py-0"
+              >
+                <option value="constant">Constant</option>
+                <option value="variance">Explained Variance</option>
+              </select>
+            </div>
+
             <UserNumberInput
               onChange={setVarianceScaleFactor}
               value={varianceScaleFactor}
-              label="Scale Factor"
+              label="Scale"
               placeholder="Scale"
               min={1}
               max={10}
               step={0.1}
               debounceMs={300}
               className="w-15"
+              disabled={nodeSizeMode !== 'variance'}
             />
-          )}
-        </div>
-        <div className="absolute top-35 left-210 z-10">
-          <FlaggedParticipantsPanel
-            selected={selected}
-            flaggedByFactor={flaggedByFactor}
-            getName={getName}
-            onClose={() => setSelected(null)}
-            statementListsById={statementListsById}
-          />
-        </div>
-        <ReactFlow
-          id="SvgNode"
-          nodes={[...nodes, ...labelNodes]}
-          nodeTypes={nodeTypes}
-          edges={edges}
-          edgeTypes={edgeTypes}
-          onEdgesChange={onEdgesChange}
-          onEdgesDelete={onEdgesDelete}
-          deleteKeyCode={['Backspace', 'Delete']}
-          onNodeClick={handleNodeClick}
-          onPaneClick={() => setSelected(null)}
-          elementsSelectable={true}
-          edgesFocusable={true}
-          edgesUpdatable={true}
-          onInit={onInit}
-          proOptions={{ hideAttribution: true }}
-        >
-          <Background />
-          <Controls className="hidden" />
-          <Panel position="top-left" style={{ marginLeft: '657px', marginTop: '50px' }}>
-            <EdgeLegend />
-          </Panel>
-          <Panel position="bottom-left" className="mb-5 ml-2.5">
-            <div id="hierarchyButtonGroup" className="flex gap-3">
-              <button
-                onClick={handleDownloadPng}
-                className="px-4 py-2 bg-grey-button text-black rounded-md hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] transition-colors flex items-center gap-2"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                  />
-                </svg>
-                Download PNG
-              </button>{' '}
-              <button
-                onClick={handleDownloadSvg}
-                className="px-4 py-2 bg-grey-button text-black rounded-md hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] transition-colors flex items-center gap-2"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                  />
-                </svg>
-                Download SVG
+
+            {/* Download buttons, stacked in pairs like ForceGraph */}
+            <div className="flex flex-col gap-2 items-left">
+              <button onClick={handleDownloadPng} className={btnClass}>
+                <DownloadIcon />
+                {t('Download PNG')}
               </button>
-              <button
-                onClick={handleDownloadDrawio}
-                className="px-4 py-2 bg-grey-button text-black rounded-md hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] transition-colors flex items-center gap-2"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                  />
-                </svg>
-                Download draw.io
-              </button>
-              <button
-                onClick={handleSaveToKadeZip}
-                className="px-4 py-2 bg-grey-button text-black rounded-md hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] transition-colors flex items-center gap-2"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M11 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10l4 4v3" />
-                  <path d="M7 3v4h7V3" />
-                  <path d="M7 20v-6h4" />
-                  <path d="M18 14v7" />
-                  <path d="M14.5 17.5h7" />
-                </svg>
-                {t('Save to KADE Zip')}
-              </button>
-              <button
-                onClick={handleDownloadCsv}
-                className="px-4 py-2 bg-grey-button text-black rounded-md hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] transition-colors flex items-center gap-2"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M11 20H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10l4 4v3" />
-                  <path d="M7 3v4h7V3" />
-                  <path d="M7 20v-6h4" />
-                  <path d="M18 14v7" />
-                  <path d="M14.5 17.5h7" />
-                </svg>
-                {t('Download Data CSV')}
+              <button onClick={handleDownloadDrawio} className={btnClass}>
+                <DownloadIcon />
+                {t('Download draw.io')}
               </button>
             </div>
-          </Panel>
-        </ReactFlow>
-      </div>
-      <div className="absolute top-35 left-180 w-50 bg-white rounded-md shadow-md p-2 text-xs text-gray-600">
-        <div className="mb-1 font-semibold">Controls:</div>
-        <div>🖱️ {t('Scroll to zoom')}</div>
-        <div>🖐️ {t('Drag background to pan')}</div>
+            <div className="flex flex-col gap-2 items-left">
+              <button onClick={handleDownloadSvg} className={btnClass}>
+                <DownloadIcon />
+                {t('Download SVG')}
+              </button>
+              <button onClick={handleSaveToKadeZip} className={btnClass}>
+                <SaveIcon />
+                {t('Save to KADE Zip')}
+              </button>
+            </div>
+            <div className="flex flex-col gap-2 items-left">
+              <button onClick={handleDownloadCsv} className={btnClass}>
+                <SaveIcon />
+                {t('Download Data CSV')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowEdgeLabels((v) => !v)}
+                aria-pressed={showEdgeLabels}
+                className={`${btnClass} ${showEdgeLabels ? 'bg-primary-button' : 'bg-grey-button'}`}
+              >
+                {showEdgeLabels ? (
+                  <Eye className="w-5 h-5 shrink-0" />
+                ) : (
+                  <EyeOff className="w-5 h-5 shrink-0" />
+                )}
+                {showEdgeLabels ? t('Hide Edge Values') : t('Show Edge Values')}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Canvas + overlays ── */}
+        <div className="flex gap-3 h-[90%]" id="svgOuterContainer">
+          <div
+            id="svgInnerContainer"
+            className="relative bg-white h-full flex-1 min-w-0 rounded-lg overflow-hidden outline-2 outline-gray-100"
+          >
+            <div ref={flowRef} className="w-full h-full bg-white">
+              <ReactFlow
+                id="SvgNode"
+                nodes={[...nodes, ...labelNodes]}
+                nodeTypes={nodeTypes}
+                edges={displayEdges}
+                edgeTypes={edgeTypes}
+                onEdgesChange={onEdgesChange}
+                onEdgesDelete={onEdgesDelete}
+                deleteKeyCode={['Backspace', 'Delete']}
+                onNodeClick={handleNodeClick}
+                onPaneClick={() => setSelected(null)}
+                elementsSelectable={true}
+                edgesFocusable={true}
+                edgesUpdatable={true}
+                nodesDraggable={false}
+                onInit={() => setTimeout(() => fitLeft(0), 100)}
+                proOptions={{ hideAttribution: true }}
+              >
+                <Background />
+                <Controls className="hidden" />
+                <Panel position="top-right" className="mt-2">
+                  <EdgeLegend />
+                </Panel>
+              </ReactFlow>
+            </div>
+
+            {/* Controls hint */}
+            <div className="absolute bottom-4 right-4 w-50 bg-white rounded-md shadow-md p-2 text-xs text-gray-600">
+              <div className="mb-1 font-semibold">Controls:</div>
+              <div>🖱️ {t('Scroll to zoom')}</div>
+              <div>🖐️ {t('Drag background to pan')}</div>
+            </div>
+          </div>
+
+          {/* Always visible; shows its "click for more information" message when nothing is selected */}
+          <div className="shrink-0 w-120 h-full flex flex-col gap-3">
+            <div className="flex-1 min-h-0 overflow-y-auto">
+              <FlaggedParticipantsPanel
+                selected={selected}
+                flaggedByFactor={flaggedByFactor}
+                getName={getName}
+                onClose={() => setSelected(null)}
+                statementListsById={statementListsById}
+              />
+            </div>
+            <div className="flex-1 min-h-0">
+              <InfluencersPanel influencers={influencers} />
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );
