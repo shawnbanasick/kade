@@ -90,22 +90,22 @@ const Structure = () => {
           type="radio"
           name="my_tabs_Corr"
           className={`tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] ${structureTabActive === 'tab1' ? 'tab-active font-semibold bg-[#a5d6a7]' : 'bg-[#d6dbe0]'}`}
-          aria-label={tabs[1].title}
+          aria-label={tabs[0].title}
           onClick={() => updateStructureTabActive('tab1')}
         />
 
-        <div className="tab-content bg-[#f5f6f8]! border-base-300 p-4">{tabs[1].content}</div>
+        <div className="tab-content bg-[#f5f6f8]! border-base-300 p-4">{tabs[0].content}</div>
 
         <input
           type="radio"
           name="my_tabs_Corr"
           className={`tab basis-[12vw] text-[clamp(1rem,1.5vw,1.1rem)] hover:shadow-[inset_0_0_0_4px_#666,0_0_1px_transparent] ${structureTabActive === 'tab2' ? 'tab-active font-semibold bg-[#a5d6a7]' : 'bg-[#d6dbe0]'}`}
-          aria-label={tabs[0].title}
+          aria-label={tabs[1].title}
           onClick={() => updateStructureTabActive('tab2')}
         />
 
         <div className="tab-content box-border overflow-auto bg-[#f5f6f8]! border-base-300 p-4 pb-0">
-          {tabs[0].content}
+          {tabs[1].content}
         </div>
       </div>
     </div>

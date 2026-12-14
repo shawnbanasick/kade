@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import structureState from '../GlobalState/structureState';
 /**
  * Side panel listing the participants autoflagged on the selected factor.
  * Render it OUTSIDE the element that is exported to PNG/SVG so it never
@@ -21,7 +22,15 @@ const statementText = (item) =>
 const csvCell = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
 
 const downloadFactorArrayCsv = (list, level, factor) => {
-  const header = ['Level', 'Factor', 'Rank', 'Statement number', 'Score', 'Z-score', 'Statement'];
+  const header = [
+    'Level',
+    'Factor',
+    'Rank',
+    'Statement number',
+    'Q sort value',
+    'Z-score',
+    'Statement',
+  ];
   const rows = list.map((item) => [
     level,
     factor,
@@ -77,8 +86,11 @@ const FlaggedParticipantsPanel = ({
   statementListsById,
 }) => {
   const { t } = useTranslation();
-  const [tab, setTab] = useState('participants'); // 'participants' | 'statements'
+  // const [tab, setTab] = useState('participants'); // 'participants' | 'statements'
   const [view, setView] = useState('all'); // 'all' | 'top' | 'bottom'
+
+  const tab = structureState((state) => state.tab);
+  const setTab = structureState((state) => state.updateTab);
 
   // null-safe: selected is null until a factor box is clicked
   const level = selected?.level;
@@ -113,14 +125,14 @@ const FlaggedParticipantsPanel = ({
 
   if (!selected) {
     return (
-      <div className="w-96 bg-white rounded-md shadow-md border border-gray-200 p-3 text-xs text-gray-500">
-        {t('Click on a factor box for information')}
+      <div className="w-full bg-white text-center font-semibold rounded-md shadow-md border border-gray-200 p-3 text-base text-gray-700">
+        {t('For information, click on a factor label (e.g. "2/1")')}
       </div>
     );
   }
 
   return (
-    <div className="w-96 max-h-[70%] flex flex-col bg-white rounded-md shadow-md border border-gray-200 text-xs">
+    <div className="w-120 max-h-[100%] flex flex-col bg-white rounded-md shadow-md border border-gray-200 text-xs">
       {/* fixed header */}
       <div className="p-3 pb-0 shrink-0">
         <div className="flex items-start justify-between mb-2">
@@ -146,7 +158,7 @@ const FlaggedParticipantsPanel = ({
             {t('Participants')} ({flagged?.length ?? 0})
           </button>
           <button className={tabClass('statements')} onClick={() => setTab('statements')}>
-            {t('Statements')}
+            {t('Factor Statements')}
           </button>
         </div>
       </div>
@@ -159,7 +171,7 @@ const FlaggedParticipantsPanel = ({
               <div className="text-gray-500">{t('No participants flagged on this factor')}</div>
             ) : (
               /* scrollable participants container */
-              <div className="max-h-118.5 min-h-0 overflow-y-auto border border-gray-200 rounded">
+              <div className="max-h-154 min-h-0 overflow-y-auto border border-gray-200 rounded">
                 <table className="w-full border-collapse">
                   <thead className="sticky top-0 bg-white shadow-[0_1px_0_0_theme(colors.gray.200)]">
                     <tr className="text-left text-gray-500">
@@ -210,11 +222,11 @@ const FlaggedParticipantsPanel = ({
               </div>
 
               {/* scrollable statements container */}
-              <div className="max-h-110 min-h-0 overflow-y-auto border border-gray-200 rounded">
+              <div className="max-h-154 min-h-0 overflow-y-auto border border-gray-200 rounded">
                 <table className="w-full border-collapse">
                   <thead className="sticky top-0 bg-white shadow-[0_1px_0_0_theme(colors.gray.200)]">
                     <tr className="text-left text-gray-500">
-                      <th className="py-1 pl-2 pr-2 font-normal w-10">{t('Score')}</th>
+                      <th className="py-1 pl-2 pr-2 text-center font-normal w-12">{t('Sort')}</th>
                       <th className="py-1 pr-2 font-normal">{t('Statement')}</th>
                       <th className="py-1 pr-2 text-right font-normal w-12">z</th>
                     </tr>

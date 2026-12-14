@@ -12,7 +12,9 @@ import ReactFlow, {
   useReactFlow,
   useStoreApi,
 } from 'reactflow';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Palette } from 'lucide-react';
+import { NEGATIVE_COLOR, BW_COLOR, getEdgeDash } from './edgeStyle';
+
 import 'reactflow/dist/style.css';
 
 import structureState from '../GlobalState/structureState';
@@ -30,10 +32,9 @@ import refreshViz from './refreshViz';
 import exportToDrawio from './exportToDrawio';
 import LevelLabelNode from './LevelLabelNode';
 import { applyBassAckwardsLayout } from './applyBassAckwardsLayout';
-
-import InfluencersPanel from './InfluencersPanel';
 import FlaggedParticipantsPanel from './FlaggedParticipantsPanel';
-import { flaggedToCsv } from './flaggedParticipants';
+import { factorsToCsv } from './flaggedParticipants';
+
 import { saveCsv } from './saveCsv';
 
 const nodeTypes = { levelLabel: LevelLabelNode };
@@ -224,11 +225,25 @@ const SaveIcon = () => (
 // ─── Inner component — has access to useReactFlow ────────────────────────────
 function FlowInner() {
   const flowRef = useRef(null);
-  const [nodeSizeMode, setNodeSizeMode] = useState('constant'); // 'constant' or 'variance'
-  const [varianceScaleFactor, setVarianceScaleFactor] = useState(5); // default scaling
-  const [showEdgeLabels, setShowEdgeLabels] = useState(true);
-
   const { t } = useTranslation();
+
+  // const [nodeSizeMode, setNodeSizeMode] = useState('variance'); // 'constant' or 'variance'
+  // const [varianceScaleFactor, setVarianceScaleFactor] = useState(8); // default scaling
+  // const [showEdgeLabels, setShowEdgeLabels] = useState(true);
+  // const [colorMode, setColorMode] = useState('bw'); // 'color' | 'bw'
+  // const [selected, setSelected] = useState(null); // { level, factor }
+
+  const nodeSizeMode = structureState((state) => state.nodeSizeMode);
+  const varianceScaleFactor = structureState((state) => state.varianceScaleFactor);
+  const showEdgeLabels = structureState((state) => state.showEdgeLabels);
+  const colorMode = structureState((state) => state.colorMode);
+  const selected = structureState((state) => state.selected);
+
+  const updateNodeSizeMode = structureState((state) => state.updateNodeSizeMode);
+  const updateVarianceScaleFactor = structureState((state) => state.updateVarianceScaleFactor);
+  const updateShowEdgeLabels = structureState((state) => state.updateShowEdgeLabels);
+  const updateColorMode = structureState((state) => state.updateColorMode);
+  const updateSelected = structureState((state) => state.updateSelected);
 
   // Always holds the latest nodes, so fitLeft can stay stable
   const allNodesRef = useRef([]);
@@ -241,7 +256,7 @@ function FlowInner() {
   const verticalSpacing = structureState((state) => state.verticalSpacing);
   const horizontalSpacing = structureState((state) => state.horizontalSpacing);
   const explainedVarianceArrays = structureState((state) => state.explainedVarianceArrays);
-  const projectName = coreState.getState().projectName;
+  const projectName = coreState((state) => state.projectName);
   const showCorrelationMatrix = correlationState((state) => state.showCorrelationMatrix);
 
   const layoutOrder = structureState((state) => state.layoutOrder);
@@ -249,28 +264,48 @@ function FlowInner() {
 
   const addHierarchySavedImage = outputState((state) => state.addHierarchySavedImage);
   const statementListsById = structureState((state) => state.statementListsById);
+  const responseArray = structureState((state) => state.responseArray);
 
   const flaggedByFactor = structureState((state) => state.flaggedByFactor);
-  const [selected, setSelected] = useState(null); // { level, factor }
 
   // replace with your real participant names if the app has them
   const getName = (sortIndex) => `Sort ${sortIndex + 1}`;
 
   const displayEdges = useMemo(
-    () => (showEdgeLabels ? edges : edges.map((e) => ({ ...e, label: undefined }))),
-    [edges, showEdgeLabels]
+    () =>
+      edges.map((e) => {
+        let edge = showEdgeLabels ? e : { ...e, label: undefined };
+        if (colorMode !== 'bw') return edge;
+
+        // Negative edges are identified by the colour refreshViz gave them
+        const isNegative = e.data?.negative ?? e.style?.stroke === NEGATIVE_COLOR;
+        const sw = e.style?.strokeWidth ?? 1;
+
+        edge = {
+          ...edge,
+          style: {
+            ...e.style,
+            stroke: BW_COLOR,
+            ...getEdgeDash(sw, isNegative, 'bw'),
+          },
+        };
+        if (e.markerEnd && typeof e.markerEnd === 'object') {
+          edge.markerEnd = { ...e.markerEnd, color: BW_COLOR };
+        }
+        return edge;
+      }),
+    [edges, showEdgeLabels, colorMode]
   );
 
   const handleNodeClick = useCallback((event, node) => {
     const match = /^(\d+)-(\d+)$/.exec(node.id);
-    if (match) setSelected({ level: Number(match[1]), factor: Number(match[2]) });
+    if (match) updateSelected({ level: Number(match[1]), factor: Number(match[2]) });
   }, []);
 
   const handleDownloadCsv = async () => {
-    if (!flaggedByFactor) return;
     await saveCsv(
-      flaggedToCsv(flaggedByFactor, getName),
-      `${getBaseName()}_${getDateTime()}_flagged_participants.csv`
+      factorsToCsv(responseArray, structureCorrelationThreshold, statementListsById),
+      `${getBaseName()}_${getDateTime()}_factors.csv`
     );
   };
 
@@ -298,25 +333,10 @@ function FlowInner() {
   // set loccation of graph in the view area
   const LEFT_MARGIN = 40; // px from the canvas's left edge
   const VERTICAL_PADDING = 40;
-  const MAX_ZOOM = 1.5;
+  const MAX_ZOOM = 1.0;
 
   const { setViewport } = useReactFlow();
   const store = useStoreApi();
-
-  // useEffect(() => {
-  //   const el = flowRef.current;
-  //   if (!el) return;
-  //   let timer;
-  //   const observer = new ResizeObserver(() => {
-  //     clearTimeout(timer);
-  //     timer = setTimeout(() => fitView({ padding: 0.2, duration: 200 }), 150);
-  //   });
-  //   observer.observe(el);
-  //   return () => {
-  //     clearTimeout(timer);
-  //     observer.disconnect();
-  //   };
-  // }, [fitView]);
 
   const notify = async () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
@@ -397,7 +417,7 @@ function FlowInner() {
     if (!base64) return;
 
     const filepath = await window.electronAPI?.showSavePngDialog?.(
-      `${getBaseName()}_${getDateTime()}_(${structureCorrelationThreshold}_${nodeSizeMode}).png`
+      `${getBaseName()}_${getDateTime()}_(${structureCorrelationThreshold}_${nodeSizeMode}_${colorMode}).png`
     );
     if (!filepath) {
       alert('Save operation was canceled.');
@@ -416,7 +436,7 @@ function FlowInner() {
       if (!svgString) return;
 
       const filepath = await window.electronAPI?.showSaveSvgDialog?.(
-        `${getBaseName()}_${getDateTime()}_(${structureCorrelationThreshold}_${nodeSizeMode}).svg`
+        `${getBaseName()}_${getDateTime()}_(${structureCorrelationThreshold}_${nodeSizeMode}_${colorMode}).svg`
       );
       if (!filepath) {
         alert('Save operation was canceled.');
@@ -430,6 +450,7 @@ function FlowInner() {
 
   const handleDownloadDrawio = async () => {
     const drawioXml = generateDrawioString();
+
     const filepath = await window.electronAPI?.showSaveDrawioDialog?.(
       `${getBaseName()}_${getDateTime()}_(${structureCorrelationThreshold}_${nodeSizeMode}).drawio`
     );
@@ -470,7 +491,8 @@ function FlowInner() {
     return `<?xml version="1.0" standalone="no"?>\r\n${svg}`;
   };
 
-  const generateDrawioString = () => exportToDrawio(nodes, displayEdges, { includeLegend: true });
+  const generateDrawioString = () =>
+    exportToDrawio(nodes, displayEdges, { includeLegend: true, colorMode });
 
   const handleSaveToKadeZip = async () => {
     try {
@@ -547,30 +569,6 @@ function FlowInner() {
     return () => clearTimeout(timer);
   }, [fitLeft, nodes, nodeSizeMode, horizontalSpacing, verticalSpacing]);
 
-  // useEffect(() => {
-  //   const el = flowRef.current;
-  //   if (!el) return;
-  //   let timer;
-  //   const observer = new ResizeObserver(() => {
-  //     clearTimeout(timer);
-  //     timer = setTimeout(() => fitLeft(200), 150);
-  //   });
-  //   observer.observe(el);
-  //   return () => {
-  //     clearTimeout(timer);
-  //     observer.disconnect();
-  //   };
-  // }, [fitLeft]);
-
-  // const influencers = useMemo(
-  //   () => computeInfluencers(flaggedByFactor, getName),
-  //   // getName is a plain function defined each render, so omit it from deps
-  //   // eslint-disable-next-line react-hooks/exhaustive-deps
-  //   [flaggedByFactor]
-  // );
-
-  console.log(JSON.stringify(flaggedByFactor)?.slice(0, 600));
-
   if (!showCorrelationMatrix) {
     return (
       <div className="flex flex-col w-110 border-2 border-gray-100 bg-white rounded-lg shadow-lg p-6 items-center justify-center gap-2">
@@ -583,7 +581,7 @@ function FlowInner() {
   return (
     <>
       <ToastContainer transition={Zoom} />
-      <div className="text-4xl mb-2 mt-3">{t('Hierarchical Factor Graph')}</div>
+      <div className="text-4xl mb-2 mt-3">{t('Hierarchical Structure')}</div>
 
       <div className="h-[93%]">
         {/* ── Toolbar (wraps on narrow windows) ── */}
@@ -629,7 +627,7 @@ function FlowInner() {
               </label>
               <select
                 value={nodeSizeMode}
-                onChange={(e) => setNodeSizeMode(e.target.value)}
+                onChange={(e) => updateNodeSizeMode(e.target.value)}
                 className="input input-bordered h-5.5 text-xs px-2 py-0"
               >
                 <option value="constant">Constant</option>
@@ -638,7 +636,7 @@ function FlowInner() {
             </div>
 
             <UserNumberInput
-              onChange={setVarianceScaleFactor}
+              onChange={updateVarianceScaleFactor}
               value={varianceScaleFactor}
               label="Scale"
               placeholder="Scale"
@@ -651,6 +649,29 @@ function FlowInner() {
             />
 
             {/* Download buttons, stacked in pairs like ForceGraph */}
+            <div className="flex flex-col gap-2 items-left">
+              <button
+                type="button"
+                onClick={() => updateShowEdgeLabels(!showEdgeLabels)}
+                aria-pressed={showEdgeLabels}
+                className={`${btnClass} w-50 ${showEdgeLabels ? 'bg-primary-button' : 'bg-grey-button'}`}
+              >
+                {showEdgeLabels ? (
+                  <Eye className="w-5 h-5 shrink-0" />
+                ) : (
+                  <EyeOff className="w-5 h-5 shrink-0" />
+                )}
+                {showEdgeLabels ? t('Hide Edge Values') : t('Show Edge Values')}
+              </button>
+              <button
+                type="button"
+                onClick={() => updateColorMode(colorMode === 'color' ? 'bw' : 'color')}
+                className={btnClass}
+              >
+                <Palette className="w-5 h-5 shrink-0" />
+                {colorMode === 'color' ? t('Black & White') : t('Color')}
+              </button>
+            </div>
             <div className="flex flex-col gap-2 items-left">
               <button onClick={handleDownloadPng} className={btnClass}>
                 <DownloadIcon />
@@ -666,28 +687,15 @@ function FlowInner() {
                 <DownloadIcon />
                 {t('Download SVG')}
               </button>
-              <button onClick={handleSaveToKadeZip} className={btnClass}>
-                <SaveIcon />
-                {t('Save to KADE Zip')}
+              <button onClick={handleDownloadCsv} className={btnClass}>
+                <DownloadIcon />
+                {t('Download Data CSV')}
               </button>
             </div>
             <div className="flex flex-col gap-2 items-left">
-              <button onClick={handleDownloadCsv} className={btnClass}>
+              <button onClick={handleSaveToKadeZip} className={btnClass}>
                 <SaveIcon />
-                {t('Download Data CSV')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowEdgeLabels((v) => !v)}
-                aria-pressed={showEdgeLabels}
-                className={`${btnClass} ${showEdgeLabels ? 'bg-primary-button' : 'bg-grey-button'}`}
-              >
-                {showEdgeLabels ? (
-                  <Eye className="w-5 h-5 shrink-0" />
-                ) : (
-                  <EyeOff className="w-5 h-5 shrink-0" />
-                )}
-                {showEdgeLabels ? t('Hide Edge Values') : t('Show Edge Values')}
+                {t('Save to KADE Zip')}
               </button>
             </div>
           </div>
@@ -710,7 +718,7 @@ function FlowInner() {
                 onEdgesDelete={onEdgesDelete}
                 deleteKeyCode={['Backspace', 'Delete']}
                 onNodeClick={handleNodeClick}
-                onPaneClick={() => setSelected(null)}
+                onPaneClick={() => updateSelected(null)}
                 elementsSelectable={true}
                 edgesFocusable={true}
                 edgesUpdatable={true}
@@ -721,7 +729,7 @@ function FlowInner() {
                 <Background />
                 <Controls className="hidden" />
                 <Panel position="top-right" className="mt-2">
-                  <EdgeLegend />
+                  <EdgeLegend colorMode={colorMode} />
                 </Panel>
               </ReactFlow>
             </div>
@@ -741,12 +749,10 @@ function FlowInner() {
                 selected={selected}
                 flaggedByFactor={flaggedByFactor}
                 getName={getName}
-                onClose={() => setSelected(null)}
+                updateSelected={updateSelected}
+                onClose={() => updateSelected(null)}
                 statementListsById={statementListsById}
               />
-            </div>
-            <div className="flex-1 min-h-0">
-              <InfluencersPanel flaggedByFactor={flaggedByFactor} getName={getName} />
             </div>
           </div>
         </div>

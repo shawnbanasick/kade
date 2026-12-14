@@ -46,6 +46,90 @@ const csvField = (value) => {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
+// "1-1" -> "FUPC", "2-1" -> "2/1"
+const nodeLabel = (id) => {
+  if (id === '1-1') return 'FUPC';
+  const [level, factor] = String(id).split('-');
+  return `${level}/${factor}`;
+};
+
+// -0.97 -> "-.97", 0.5 -> ".50", 1 -> "1.00"
+const formatR = (r) => r.toFixed(2).replace('0.', '.');
+
+/**
+ * format = statementListsById["2-1"] = [{ score, statement|text, zScore|z }, ...]
+ */
+const getStatementRows = (statementListsById, nodeId) =>
+  (statementListsById?.[nodeId] ?? []).map((s) => ({
+    score: s.score ?? s.sortValue ?? '',
+    statement: s.statement ?? s.text ?? '',
+    z: s.zScore ?? s.z ?? s.zscore ?? '',
+  }));
+
+/**
+ * Two sections in one CSV, separated by a blank line:
+ *   1. Factor relationships, one row per link, e.g. FUPC -.97 ->2/1
+ *   2. Statements per factor: Q sort value, statement, z-score
+ *
+ * @param {Array} responseArray - rows of [id, source, target, r]
+ * @param {number} cutoff - only links with |r| >= cutoff are listed
+ * @param {Object} statementListsById
+ */
+export const factorsToCsv = (responseArray, cutoff, statementListsById) => {
+  const toLine = (row) => row.map(csvField).join(',');
+
+  // ---- Section 1: relationships ----
+  const relRows = [['from', 'to', 'r', 'link']];
+  (responseArray ?? [])
+    .filter((item) => Math.abs(item[3]) >= cutoff)
+    .forEach((item) => {
+      const [, source, target, r] = item;
+      relRows.push([
+        nodeLabel(source),
+        nodeLabel(target),
+        r.toFixed(2),
+        `${nodeLabel(source)} ${formatR(r)} ->${nodeLabel(target)}`,
+      ]);
+    });
+
+  // ---- Section 2: statements ----
+  // ---- Section 2: statements ----
+  const stmtRows = [
+    ['factors_in_solution', 'factor', 'factor_id', 'Q sort value', 'statement', 'z_score'],
+  ];
+  const BLANK_ROWS_BETWEEN_FACTORS = 2;
+
+  Object.keys(statementListsById ?? {})
+    .sort((a, b) => {
+      const [al, af] = a.split('-').map(Number);
+      const [bl, bf] = b.split('-').map(Number);
+      return al - bl || af - bf;
+    })
+    .forEach((nodeId) => {
+      const rows = getStatementRows(statementListsById, nodeId);
+      if (rows.length === 0) return;
+
+      // Blank rows before every factor except the first one
+      if (stmtRows.length > 1) {
+        for (let i = 0; i < BLANK_ROWS_BETWEEN_FACTORS; i += 1) stmtRows.push([]);
+      }
+
+      const [level, factor] = nodeId.split('-');
+      rows.forEach(({ score, statement, z }) => {
+        stmtRows.push([
+          level,
+          factor,
+          nodeId,
+          score,
+          statement,
+          typeof z === 'number' ? z.toFixed(3) : z,
+        ]);
+      });
+    });
+
+  return `\uFEFF${relRows.map(toLine).join('\r\n')}\r\n\r\n${stmtRows.map(toLine).join('\r\n')}\r\n`;
+};
+
 /**
  * Long-format CSV: one row per flagged participant per factor.
  * Starts with a UTF-8 BOM so Excel reads non-Latin names correctly.

@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import structureState from '../../GlobalState/structureState';
 
 const PcaScenarios = (props) => {
-  const updatePcaFilter = correlationState((state) => state.updatePcaFilter);
-  const [selected, setSelected] = useState('one');
-  const [resetSelection, setResetSelection] = useState(false);
+  // const updatePcaFilter = correlationState((state) => state.updatePcaFilter);
+  // const [selected, setSelected] = useState('one');
+  // const [resetSelection, setResetSelection] = useState(false);
   const { t } = useTranslation();
   const updateShowAutoFlags = structureState((state) => state.updateShowAutoFlags);
   const updateSelectedPcaScenario = structureState((state) => state.updateSelectedPcaScenario);
@@ -18,10 +18,10 @@ const PcaScenarios = (props) => {
     updateShowAutoFlags(false);
   };
 
-  if (props.isGrayscale !== resetSelection) {
-    updateSelectedPcaScenario('one');
-    setResetSelection(props.isGrayscale);
-  }
+  // if (props.isGrayscale !== resetSelection) {
+  //   updateSelectedPcaScenario('one');
+  //   setResetSelection(props.isGrayscale);
+  // }
 
   const options = [
     { id: 'one', label: '1', value: 0 },

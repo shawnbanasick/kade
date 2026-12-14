@@ -37,9 +37,10 @@ const refreshViz = () => {
       source,
       target: item[2],
       label: formatLabel(r),
-      type: 'straightWithLabel', // custom SVG-native label edge
+      type: 'straightWithLabel',
       interactionWidth: 20,
       labelY: labelOffset,
+      data: { negative: r < 0 },
       style: {
         strokeWidth: getEdgeStrokeWidth(absValue),
         stroke: color,

@@ -1,29 +1,12 @@
-import { NEGATIVE_COLOR, POSITIVE_COLOR, getEdgeStrokeWidth } from './edgeStyle';
+import {
+  NEGATIVE_COLOR,
+  POSITIVE_COLOR,
+  BW_COLOR,
+  getEdgeStrokeWidth,
+  getEdgeDash,
+} from './edgeStyle';
 
-// Mimics the legend of R's ackwards plot: line width for |r|, colour for direction.
-// Renders as pure SVG so it exports correctly with html-to-image.
-
-const WIDTH_ITEMS = [0.4, 0.6, 0.8, 1.0].map((r) => ({
-  key: `abs-${r}`,
-  label: r.toFixed(1),
-  strokeWidth: getEdgeStrokeWidth(r),
-  color: '#000000',
-}));
-
-const DIRECTION_ITEMS = [
-  {
-    key: 'positive',
-    label: 'Positive',
-    strokeWidth: getEdgeStrokeWidth(0.6),
-    color: POSITIVE_COLOR,
-  },
-  {
-    key: 'negative',
-    label: 'Negative',
-    strokeWidth: getEdgeStrokeWidth(0.6),
-    color: NEGATIVE_COLOR,
-  },
-];
+const WIDTH_VALUES = [0.4, 0.6, 0.8, 1.0];
 
 const ARROW_LENGTH = 8;
 const LINE_LENGTH = 34;
@@ -31,14 +14,41 @@ const ROW_HEIGHT = 20;
 const PADDING_X = 12;
 const WIDTH = 130;
 
-const EdgeLegend = () => {
+const EdgeLegend = ({ colorMode = 'color' }) => {
+  const bw = colorMode === 'bw';
+
+  const widthItems = WIDTH_VALUES.map((r) => ({
+    key: `abs-${r}`,
+    label: r.toFixed(1),
+    strokeWidth: getEdgeStrokeWidth(r),
+    color: '#000000',
+    negative: false,
+  }));
+
+  const directionItems = [
+    {
+      key: 'positive',
+      label: 'Positive',
+      strokeWidth: getEdgeStrokeWidth(0.6),
+      color: bw ? BW_COLOR : POSITIVE_COLOR,
+      negative: false,
+    },
+    {
+      key: 'negative',
+      label: 'Negative',
+      strokeWidth: getEdgeStrokeWidth(0.6),
+      color: bw ? BW_COLOR : NEGATIVE_COLOR,
+      negative: true,
+    },
+  ];
+
   const titleHeight = 24;
   const sectionGap = 12;
   const firstTitleY = 10;
   const firstRowsY = firstTitleY + titleHeight;
-  const secondTitleY = firstRowsY + WIDTH_ITEMS.length * ROW_HEIGHT + sectionGap;
+  const secondTitleY = firstRowsY + widthItems.length * ROW_HEIGHT + sectionGap;
   const secondRowsY = secondTitleY + titleHeight;
-  const height = secondRowsY + DIRECTION_ITEMS.length * ROW_HEIGHT + 6;
+  const height = secondRowsY + directionItems.length * ROW_HEIGHT + 6;
 
   const renderRows = (items, startY) =>
     items.map((item, i) => {
@@ -47,9 +57,9 @@ const EdgeLegend = () => {
       const tipX = PADDING_X + LINE_LENGTH;
       const shaftEndX = tipX - ARROW_LENGTH;
 
-      // Snap the line's top edge to the pixel grid so it renders crisp.
       const w = item.strokeWidth;
       const lineY = Math.round(rowY - w / 2) + w / 2;
+      const dash = getEdgeDash(w, item.negative, colorMode);
 
       return (
         <g key={item.key}>
@@ -57,7 +67,7 @@ const EdgeLegend = () => {
             <marker
               id={markerId}
               viewBox="0 0 10 8"
-              markerWidth={ARROW_LENGTH * 1.8}
+              markerWidth={ARROW_LENGTH}
               markerHeight={ARROW_LENGTH * 0.8}
               refX={0}
               refY={4}
@@ -74,6 +84,8 @@ const EdgeLegend = () => {
             y2={lineY}
             stroke={item.color}
             strokeWidth={w}
+            strokeDasharray={dash.strokeDasharray}
+            strokeLinecap={dash.strokeLinecap}
             markerEnd={`url(#${markerId})`}
           />
           <text
@@ -102,16 +114,14 @@ const EdgeLegend = () => {
         strokeWidth={1}
         rx={4}
       />
-
       <text x={PADDING_X} y={firstTitleY} dominantBaseline="hanging" style={titleStyle}>
         |r|
       </text>
-      {renderRows(WIDTH_ITEMS, firstRowsY)}
-
+      {renderRows(widthItems, firstRowsY)}
       <text x={PADDING_X} y={secondTitleY} dominantBaseline="hanging" style={titleStyle}>
         Direction
       </text>
-      {renderRows(DIRECTION_ITEMS, secondRowsY)}
+      {renderRows(directionItems, secondRowsY)}
     </svg>
   );
 };

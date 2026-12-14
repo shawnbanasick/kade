@@ -4,19 +4,17 @@ import { useTranslation } from 'react-i18next';
 import structureState from '../../GlobalState/structureState';
 
 const ForceGraphDataSelectRadio = () => {
-  const updateLinkFilter = correlationState((state) => state.updateLinkFilter);
-  const [selected, setSelected] = useState('positive');
   const { t } = useTranslation();
+
+  const updateLinkFilter = correlationState((state) => state.updateLinkFilter);
+  const selected = correlationState((state) => state.linkFilter); // check the real field name
   const updateShowAutoFlags = structureState((state) => state.updateShowAutoFlags);
   const updateSelectedPcaScenario = structureState((state) => state.updateSelectedPcaScenario);
 
-  // setShowAutoFlags(!showAutoFlags)
-
   const handleSelection = (value) => {
-    setSelected(value);
     updateLinkFilter(value);
-    updateShowAutoFlags(false); // Reset auto-flags when changing correlation link filter
-    updateSelectedPcaScenario('one'); // Reset PCA scenario to 'one' when changing correlation link filter
+    updateShowAutoFlags(false);
+    updateSelectedPcaScenario('one');
   };
 
   const options = [

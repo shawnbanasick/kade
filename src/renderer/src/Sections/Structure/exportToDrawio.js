@@ -1,3 +1,11 @@
+import {
+  POSITIVE_COLOR,
+  NEGATIVE_COLOR,
+  BW_COLOR,
+  getEdgeStrokeWidth,
+  getEdgeDash,
+} from './edgeStyle';
+
 /**
  * Converts ReactFlow graph data to Draw.io (.drawio) XML format
  * Draw.io uses mxGraph XML with embedded compressed/encoded data
@@ -20,63 +28,89 @@ const escapeXml = (str) => {
 // Builds the legend as native, editable mxCells (a background rectangle,
 // a title text cell, and one line+label pair per legend item) instead of
 // an embedded image, so it always renders and can be moved/edited in draw.io.
-const buildLegendCells = (legendX, legendY, startCellId) => {
-  const items = [
-    { label: 'Strong (r > .9)', strokeWidth: 3, dashed: false },
-    { label: 'Weak (r \u2264 .9)', strokeWidth: 1.5, dashed: false },
-    { label: 'Negative (r < 0)', strokeWidth: 1.5, dashed: true },
+const buildLegendCells = (legendX, legendY, startCellId, colorMode = 'color') => {
+  const bw = colorMode === 'bw';
+
+  // Same geometry as EdgeLegend.jsx
+  const lineLength = 34;
+  const rowHeight = 20;
+  const paddingX = 12;
+  const titleHeight = 24;
+  const sectionGap = 12;
+  const width = 130;
+
+  const widthItems = [0.4, 0.6, 0.8, 1.0].map((r) => ({
+    label: r.toFixed(1),
+    strokeWidth: getEdgeStrokeWidth(r),
+    color: BW_COLOR,
+    negative: false,
+  }));
+  const directionItems = [
+    {
+      label: 'Positive',
+      strokeWidth: getEdgeStrokeWidth(0.6),
+      color: bw ? BW_COLOR : POSITIVE_COLOR,
+      negative: false,
+    },
+    {
+      label: 'Negative',
+      strokeWidth: getEdgeStrokeWidth(0.6),
+      color: bw ? BW_COLOR : NEGATIVE_COLOR,
+      negative: true,
+    },
   ];
 
-  const lineLength = 36;
-  const rowHeight = 22;
-  const paddingX = 12;
-  const paddingY = 10;
-  const textOffset = lineLength + 10;
-  const width = 155;
-  const height = items.length * rowHeight + paddingY * 2 + 12;
+  const firstTitleY = 10;
+  const firstRowsY = firstTitleY + titleHeight;
+  const secondTitleY = firstRowsY + widthItems.length * rowHeight + sectionGap;
+  const secondRowsY = secondTitleY + titleHeight;
+  const height = secondRowsY + directionItems.length * rowHeight + 6;
 
   let id = startCellId;
   const cells = [];
 
-  // Background rectangle
-  const bgId = id++;
-  cells.push(`<mxCell id="${bgId}" value="" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;" vertex="1" parent="1">
+  cells.push(`<mxCell id="${id++}" value="" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#cccccc;" vertex="1" parent="1">
           <mxGeometry x="${legendX}" y="${legendY}" width="${width}" height="${height}" as="geometry"/>
         </mxCell>`);
 
-  // Title
-  const titleId = id++;
-  cells.push(`<mxCell id="${titleId}" value="Correlation Links" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=#333333;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="${legendX + paddingX}" y="${legendY + paddingY}" width="${width - paddingX * 2}" height="16" as="geometry"/>
+  const addTitle = (text, y) => {
+    cells.push(`<mxCell id="${id++}" value="${escapeXml(text)}" style="text;html=1;align=left;verticalAlign=top;fontSize=11;fontColor=#000000;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="${legendX + paddingX}" y="${legendY + y}" width="${width - paddingX * 2}" height="16" as="geometry"/>
         </mxCell>`);
+  };
 
-  // One floating line (edge with explicit points, no source/target vertex)
-  // plus a label per legend item.
-  items.forEach((item, i) => {
-    const rowY = legendY + paddingY + 32 + i * rowHeight;
-    const x1 = legendX + paddingX;
-    const x2 = x1 + lineLength;
+  const addRows = (items, startY) => {
+    items.forEach((item, i) => {
+      const rowY = legendY + startY + i * rowHeight + rowHeight / 2;
+      const x1 = legendX + paddingX;
+      const x2 = x1 + lineLength;
 
-    const lineId = id++;
-    const dashStyle = item.dashed ? 'dashed=1;dashPattern=6 3;' : 'dashed=0;';
-    cells.push(`<mxCell id="${lineId}" value="" style="endArrow=classic;html=1;strokeWidth=${item.strokeWidth};${dashStyle}strokeColor=#000000;" edge="1" parent="1">
+      const dash = getEdgeDash(item.strokeWidth, item.negative, colorMode).strokeDasharray;
+      const dashStyle = dash ? `dashed=1;fixDash=1;dashPattern=${dash};` : 'dashed=0;';
+
+      cells.push(`<mxCell id="${id++}" value="" style="html=1;endArrow=block;endFill=1;endSize=4;strokeWidth=${item.strokeWidth};${dashStyle}strokeColor=${item.color};" edge="1" parent="1">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="${x1}" y="${rowY}" as="sourcePoint"/>
             <mxPoint x="${x2}" y="${rowY}" as="targetPoint"/>
           </mxGeometry>
         </mxCell>`);
 
-    const labelId = id++;
-    cells.push(`<mxCell id="${labelId}" value="${escapeXml(item.label)}" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontColor=#333333;fontFamily=Arial;" vertex="1" parent="1">
-          <mxGeometry x="${legendX + paddingX + textOffset}" y="${rowY - 8}" width="120" height="16" as="geometry"/>
+      cells.push(`<mxCell id="${id++}" value="${escapeXml(item.label)}" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontColor=#333333;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="${x2 + 10}" y="${rowY - 8}" width="70" height="16" as="geometry"/>
         </mxCell>`);
-  });
+    });
+  };
+
+  addTitle('|r|', firstTitleY);
+  addRows(widthItems, firstRowsY);
+  addTitle('Direction', secondTitleY);
+  addRows(directionItems, secondRowsY);
 
   return { cells, width, height, nextCellId: id };
 };
 
 const exportToDrawio = (nodes, edges, options = {}) => {
-  const { includeLegend = true } = options;
+  const { includeLegend = true, colorMode = 'color' } = options;
 
   // Draw.io stores coordinates differently - need to scale and offset
   const scale = 1;
@@ -109,18 +143,12 @@ const exportToDrawio = (nodes, edges, options = {}) => {
     const sourceId = nodeIdToMxId[edge.source];
     const targetId = nodeIdToMxId[edge.target];
 
-    // Determine style based on edge properties
-    let strokeWidth = 1;
-    let dashed = 0;
+    const strokeWidth = edge.style?.strokeWidth ?? 1;
+    const strokeColor = edge.style?.stroke || BW_COLOR;
+    const dash = edge.style?.strokeDasharray;
+    const dashStyle = dash ? `dashed=1;fixDash=1;dashPattern=${dash};` : 'dashed=0;';
 
-    if (edge.style?.strokeWidth) {
-      strokeWidth = edge.style.strokeWidth;
-    }
-    if (edge.style?.strokeDasharray) {
-      dashed = 1;
-    }
-
-    const style = `rounded=0;html=1;strokeWidth=${strokeWidth};dashed=${dashed};endArrow=classic;fontFamily=Arial;`;
+    const style = `rounded=0;html=1;strokeWidth=${strokeWidth};strokeColor=${strokeColor};${dashStyle}endArrow=block;endFill=1;fontFamily=Arial;`;
 
     return `<mxCell id="${id}" value="${escapeXml(edge.label || '')}" style="${style}" edge="1" parent="1" source="${sourceId}" target="${targetId}">
           <mxGeometry relative="1" as="geometry"/>
@@ -138,7 +166,7 @@ const exportToDrawio = (nodes, edges, options = {}) => {
     const legendX = maxX + 40;
     const legendY = offsetY;
 
-    const result = buildLegendCells(legendX, legendY, cellId);
+    const result = buildLegendCells(legendX, legendY, cellId, colorMode);
     legendCells = result.cells;
     cellId = result.nextCellId;
   }

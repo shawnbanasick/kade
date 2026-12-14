@@ -15,6 +15,8 @@ import DebouncedNumberInput from './ForceGraphCorrLimitInput';
 import currentDate from '../../../Utils/currentDate1';
 import currentTime from '../../../Utils/currentTime1';
 
+const PCA_IDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
 const getDateTime = () => {
   const date = currentDate();
   const time = currentTime();
@@ -38,8 +40,10 @@ const ForceGraph = ({
 
   const { t } = useTranslation();
 
-  const [isGrayscale, setIsGrayscale] = useState(false);
-  const [forceStrength, setForceStrength] = useState(-5);
+  // const [isGrayscale, setIsGrayscale] = useState(false);
+  // const [forceStrength, setForceStrength] = useState(-5);
+  // const [currentFactorIndex, setCurrentFactorIndex] = useState(0);
+  // const currentFactorIndexRef = useRef(0);
 
   const showAutoFlags = structureState((state) => state.showAutoFlags);
   const updateShowAutoFlags = structureState((state) => state.updateShowAutoFlags);
@@ -48,6 +52,24 @@ const ForceGraph = ({
   const forceGraphFrozen = structureState((state) => state.forceGraphFrozen);
   const freezeForceGraph = structureState((state) => state.freezeForceGraph);
   const unfreezeForceGraph = structureState((state) => state.unfreezeForceGraph);
+
+  // const currentFactorIndex = structureState((s) => s.forceGraphFactorIndex);
+  // const setCurrentFactorIndex = structureState((s) => s.setForceGraphFactorIndex);
+
+  const isGrayscale = structureState((s) => s.forceGraphGrayscale);
+  const setIsGrayscale = structureState((s) => s.setForceGraphGrayscale);
+  const forceStrength = structureState((s) => s.forceGraphStrength);
+  const setForceStrength = structureState((s) => s.setForceGraphStrength);
+  const selectedPcaScenario = structureState((s) => s.selectedPcaScenario);
+  const updateSelectedPcaScenario = structureState((s) => s.updateSelectedPcaScenario);
+
+  // Derived from the store, so the store is the only source of truth
+  const currentFactorIndex = Math.max(0, PCA_IDS.indexOf(selectedPcaScenario));
+  const currentFactorIndexRef = useRef(currentFactorIndex);
+  currentFactorIndexRef.current = currentFactorIndex; // always current when effects run
+
+  // Ref is seeded from the store, so the first D3 render uses the saved scenario
+  // const currentFactorIndexRef = useRef(structureState.getState().forceGraphFactorIndex);
 
   const completeFileName = `${projectName}-correlation_network_${getDateTime()}_(${correlationThreshold})`;
 
@@ -74,9 +96,6 @@ const ForceGraph = ({
   const NODE_RADIUS = 16;
 
   let correlationData = data;
-
-  const [currentFactorIndex, setCurrentFactorIndex] = useState(0);
-  const currentFactorIndexRef = useRef(0);
 
   const shapeGenerators = {
     1: (r) => {
@@ -618,7 +637,8 @@ const ForceGraph = ({
 
   const toggleGrayscale = () => {
     setIsGrayscale(!isGrayscale);
-    updateShowAutoFlags(false); // Auto-flags are only designed for color mode, so
+    updateSelectedPcaScenario('one'); // moved here from PcaScenarios
+    updateShowAutoFlags(false);
   };
 
   const renderLegendFactors = (activeFactors) => {
@@ -1117,7 +1137,6 @@ const ForceGraph = ({
     const factorIndex = Number(value);
 
     currentFactorIndexRef.current = factorIndex;
-    setCurrentFactorIndex(factorIndex);
 
     if (!svgRef.current || !colorScaleRef.current) return;
 
@@ -1176,7 +1195,7 @@ const ForceGraph = ({
   return (
     <>
       <ToastContainer transition={Zoom} />
-      <div className="text-4xl mb-2 mt-3">{t('Correlation Network Graph')}</div>
+      <div className="text-4xl mb-2 mt-3">{t('Correlation Network')}</div>
       <div className="h-[93%]">
         {/* Controls and legend */}
         <div className="flex w-full text-basis h-auto min-h-20 items-center flex-wrap">
@@ -1216,7 +1235,11 @@ const ForceGraph = ({
                 <span>{t('Negative Correlation')}</span>
               </div>
             </div>
-            <PcaScenarios onSelectionChange={handleSelectionChange} isGrayscale={isGrayscale} />
+            <PcaScenarios
+              onSelectionChange={handleSelectionChange}
+              isGrayscale={isGrayscale}
+              selectedIndex={currentFactorIndex}
+            />
             <div className="flex flex-col items-left">
               {/* Autoflag toggle */}
               <div className="flex flex-col items-center ">
