@@ -31,7 +31,7 @@ import exportToDrawio from './exportToDrawio';
 import LevelLabelNode from './LevelLabelNode';
 import { applyBassAckwardsLayout } from './applyBassAckwardsLayout';
 
-import InfluencersPanel, { computeInfluencers } from './InfluencersPanel';
+import InfluencersPanel from './InfluencersPanel';
 import FlaggedParticipantsPanel from './FlaggedParticipantsPanel';
 import { flaggedToCsv } from './flaggedParticipants';
 import { saveCsv } from './saveCsv';
@@ -282,6 +282,7 @@ function FlowInner() {
       skipFonts: true,
       skipAutoScale: true,
       backgroundColor: 'white',
+      pixelRatio: 2,
       filter: exportFilter,
       width: Math.ceil(maxX - minX + EXPORT_PADDING * 2),
       height: Math.ceil(maxY - minY + EXPORT_PADDING_TOP + EXPORT_PADDING),
@@ -561,12 +562,12 @@ function FlowInner() {
   //   };
   // }, [fitLeft]);
 
-  const influencers = useMemo(
-    () => computeInfluencers(flaggedByFactor, getName),
-    // getName is a plain function defined each render, so omit it from deps
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [flaggedByFactor]
-  );
+  // const influencers = useMemo(
+  //   () => computeInfluencers(flaggedByFactor, getName),
+  //   // getName is a plain function defined each render, so omit it from deps
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  //   [flaggedByFactor]
+  // );
 
   console.log(JSON.stringify(flaggedByFactor)?.slice(0, 600));
 
@@ -745,7 +746,7 @@ function FlowInner() {
               />
             </div>
             <div className="flex-1 min-h-0">
-              <InfluencersPanel influencers={influencers} />
+              <InfluencersPanel flaggedByFactor={flaggedByFactor} getName={getName} />
             </div>
           </div>
         </div>

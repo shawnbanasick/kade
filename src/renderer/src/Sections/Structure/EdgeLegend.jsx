@@ -42,17 +42,24 @@ const EdgeLegend = () => {
 
   const renderRows = (items, startY) =>
     items.map((item, i) => {
-      const y = startY + i * ROW_HEIGHT + ROW_HEIGHT / 2;
+      const rowY = startY + i * ROW_HEIGHT + ROW_HEIGHT / 2;
       const markerId = `legend-arrow-${item.key}`;
+      const tipX = PADDING_X + LINE_LENGTH;
+      const shaftEndX = tipX - ARROW_LENGTH;
+
+      // Snap the line's top edge to the pixel grid so it renders crisp.
+      const w = item.strokeWidth;
+      const lineY = Math.round(rowY - w / 2) + w / 2;
+
       return (
         <g key={item.key}>
           <defs>
             <marker
               id={markerId}
               viewBox="0 0 10 8"
-              markerWidth={ARROW_LENGTH}
+              markerWidth={ARROW_LENGTH * 1.8}
               markerHeight={ARROW_LENGTH * 0.8}
-              refX={10}
+              refX={0}
               refY={4}
               markerUnits="userSpaceOnUse"
               orient="auto"
@@ -62,16 +69,16 @@ const EdgeLegend = () => {
           </defs>
           <line
             x1={PADDING_X}
-            y1={y}
-            x2={PADDING_X + LINE_LENGTH}
-            y2={y}
+            y1={lineY}
+            x2={shaftEndX}
+            y2={lineY}
             stroke={item.color}
-            strokeWidth={item.strokeWidth}
+            strokeWidth={w}
             markerEnd={`url(#${markerId})`}
           />
           <text
-            x={PADDING_X + LINE_LENGTH + 10}
-            y={y}
+            x={tipX + 10}
+            y={rowY}
             dominantBaseline="middle"
             style={{ fontSize: 10, fontFamily: 'sans-serif', fill: '#333' }}
           >
