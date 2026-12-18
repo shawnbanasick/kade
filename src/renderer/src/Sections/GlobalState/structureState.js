@@ -31,7 +31,9 @@ const structureState = create(
     tab: 'participants', // 'participants | statements'
     forceGraphGrayscale: false,
     forceGraphStrength: -5,
+    nodeToDataId: {},
 
+    updateNodeToDataId: (inputValue) => set({ nodeToDataId: inputValue }),
     setForceGraphGrayscale: (v) => set({ forceGraphGrayscale: v }),
     setForceGraphStrength: (v) => set({ forceGraphStrength: v }),
     updateIsGrayscale: (inputValue) => set({ isGrayscale: inputValue }),

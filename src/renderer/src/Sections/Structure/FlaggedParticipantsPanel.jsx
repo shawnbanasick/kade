@@ -84,19 +84,24 @@ const FlaggedParticipantsPanel = ({
   getName,
   onClose,
   statementListsById,
+  clickedNode,
 }) => {
   const { t } = useTranslation();
-  // const [tab, setTab] = useState('participants'); // 'participants' | 'statements'
   const [view, setView] = useState('all'); // 'all' | 'top' | 'bottom'
 
   const tab = structureState((state) => state.tab);
   const setTab = structureState((state) => state.updateTab);
+  const nodeId = selected ? `${selected.level}-${selected.factor}` : null;
 
-  // null-safe: selected is null until a factor box is clicked
   const level = selected?.level;
   const factor = selected?.factor;
+  let statementList;
+
   const flagged = selected ? flaggedByFactor?.[level - 1]?.[factor - 1] : undefined;
-  const statementList = selected ? statementListsById?.[`${level}-${factor}`] : undefined;
+
+  if (nodeId) {
+    statementList = statementListsById?.[nodeId];
+  }
 
   useEffect(() => {
     setView('all');

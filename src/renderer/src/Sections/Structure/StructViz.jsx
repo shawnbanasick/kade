@@ -257,6 +257,7 @@ function FlowInner() {
   const horizontalSpacing = structureState((state) => state.horizontalSpacing);
   const explainedVarianceArrays = structureState((state) => state.explainedVarianceArrays);
   const projectName = coreState((state) => state.projectName);
+  const respondentNames = coreState((state) => state.respondentNames);
   const showCorrelationMatrix = correlationState((state) => state.showCorrelationMatrix);
 
   const layoutOrder = structureState((state) => state.layoutOrder);
@@ -267,9 +268,11 @@ function FlowInner() {
   const responseArray = structureState((state) => state.responseArray);
 
   const flaggedByFactor = structureState((state) => state.flaggedByFactor);
+  let clickedNode = '';
 
   // replace with your real participant names if the app has them
-  const getName = (sortIndex) => `Sort ${sortIndex + 1}`;
+  const getName = (sortIndex) =>
+    respondentNames?.[sortIndex] ?? `P${String(sortIndex + 1).padStart(2, '0')}`;
 
   const displayEdges = useMemo(
     () =>
@@ -298,7 +301,9 @@ function FlowInner() {
   );
 
   const handleNodeClick = useCallback((event, node) => {
+    const fresh = structureState.getState().statementListsById;
     const match = /^(\d+)-(\d+)$/.exec(node.id);
+    clickedNode = node.id;
     if (match) updateSelected({ level: Number(match[1]), factor: Number(match[2]) });
   }, []);
 
@@ -752,6 +757,7 @@ function FlowInner() {
                 updateSelected={updateSelected}
                 onClose={() => updateSelected(null)}
                 statementListsById={statementListsById}
+                clickedNode={clickedNode}
               />
             </div>
           </div>
